@@ -175,6 +175,17 @@ def test_widget_types_unwraps_the_envelope(dashboards: Dashboards) -> None:
                     "name": "Number",
                     "chart_models": ["BASIC"],
                     "available": False,
+                    "config_schema": None,
+                },
+                {
+                    "chart_type": "CYCLE_PROGRESS_BAR",
+                    "name": "Cycle Progress Bar",
+                    "chart_models": ["BASIC"],
+                    "available": True,
+                    "config_schema": {
+                        "type": "object",
+                        "properties": {"cycle_ids": {"type": "array", "items": {"type": "string"}}},
+                    },
                 },
             ]
         },
@@ -185,8 +196,14 @@ def test_widget_types_unwraps_the_envelope(dashboards: Dashboards) -> None:
     assert [(row.chart_type, row.available) for row in types] == [
         ("BAR_CHART", True),
         ("NUMBER", False),
+        ("CYCLE_PROGRESS_BAR", True),
     ]
     assert types[0].chart_models == ["BASIC", "STACKED", "GROUPED"]
+    # A key left out (an older server) and a null both read as None.
+    assert types[0].config_schema is None
+    assert types[1].config_schema is None
+    assert types[2].config_schema is not None
+    assert list(types[2].config_schema["properties"]) == ["cycle_ids"]
 
 
 # -- Widgets ------------------------------------------------------------------------

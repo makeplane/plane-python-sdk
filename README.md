@@ -355,7 +355,7 @@ widget = dashboard.widgets.create(
 chart = dashboard.widgets.chart(widget.id)       # chart.data, chart.chart_schema, paging fields
 chart = dashboard.widgets.chart(widget.id, page=2)
 everything = dashboard.widgets.charts()          # every widget's first page in one call
-dashboards.widget_types("acme")                  # chart types, their models, plan availability
+dashboards.widget_types("acme")                  # chart types, their models, plan availability, config_schema
 dashboards.copy("acme", dashboard.id)            # copies settings, filters and widgets
 ```
 
