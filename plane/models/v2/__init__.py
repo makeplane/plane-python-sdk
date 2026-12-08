@@ -289,6 +289,7 @@ from .work_item_relation_definitions import (
 from .work_item_templates import (
     CreateWorkItemTemplate,
     UpdateWorkItemTemplate,
+    UpdateWorkItemTemplateData,
     WorkItemTemplate,
     WorkItemTemplateData,
     WorkItemTemplateUse,
@@ -578,6 +579,7 @@ __all__ = [
     "WorkItemTemplate",
     "WorkItemTemplateData",
     "UpdateWorkItemTemplate",
+    "UpdateWorkItemTemplateData",
     "WorkItemTemplateUse",
     "CreateWorkItemTemplate",
     "WorkItemType",
