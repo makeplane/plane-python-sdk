@@ -107,7 +107,8 @@ class WorkItems(
     ) -> Page[LoadedWorkItem]:
         """One page of work items in this project.
 
-        `**filters` covers `state_id`, `priority`, `assignee_id__in`, `state_group`, `search`."""
+        `**filters` covers `pql`, `archived="only"`, `state_id`, `priority`, `assignee_id__in`,
+        `state_group`, and `search`."""
         page = self._list(
             params={
                 "fields": fields,

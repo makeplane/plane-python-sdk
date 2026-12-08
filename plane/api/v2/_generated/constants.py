@@ -12056,6 +12056,7 @@ class WorkItemTypesSchemaFilters(TypedDict, total=False):
 
 
 class WorkItemsListFilters(TypedDict, total=False):
+    archived: str
     assignee_id: str
     assignee_id__in: Sequence[str]
     assignee_id__isnull: bool
@@ -12076,6 +12077,7 @@ class WorkItemsListFilters(TypedDict, total=False):
     parent_id: str
     parent_id__in: Sequence[str]
     parent_id__isnull: bool
+    pql: str
     priority: str
     priority__in: Sequence[str]
     project_id: str
@@ -12204,6 +12206,7 @@ class WorkspaceWorkItemTypesListFilters(TypedDict, total=False):
 
 
 class WorkspaceWorkItemsListFilters(TypedDict, total=False):
+    archived: str
     assignee_id: str
     assignee_id__in: Sequence[str]
     assignee_id__isnull: bool
@@ -12224,6 +12227,7 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     parent_id: str
     parent_id__in: Sequence[str]
     parent_id__isnull: bool
+    pql: str
     priority: str
     priority__in: Sequence[str]
     project_id: str

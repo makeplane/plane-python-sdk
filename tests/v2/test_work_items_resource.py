@@ -6,6 +6,7 @@ identically either way now that `V2Resource.__init__` binds no scope, and the tr
 wiring itself is proved by `tests/v2/test_tree.py`."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -47,6 +48,17 @@ def work_items(config: Configuration) -> WorkItems:
 
 
 # -- CRUD -------------------------------------------------------------------
+
+
+@responses.activate
+def test_list_sends_pql_and_archive_filter(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    work_items.list("acme", "ENG", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
 
 
 @responses.activate
