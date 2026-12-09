@@ -39,6 +39,7 @@ if TYPE_CHECKING:
         retrieve = staticmethod(bind3(WorkItemAttachments.retrieve))
         get_download_url = staticmethod(bind3(WorkItemAttachments.get_download_url))
         download = staticmethod(bind3(WorkItemAttachments.download))
+        upload_from_bytes = staticmethod(bind3(WorkItemAttachments.upload_from_bytes))
         create = staticmethod(bind3(WorkItemAttachments.create))
         update = staticmethod(bind3(WorkItemAttachments.update))
         delete = staticmethod(bind3(WorkItemAttachments.delete))

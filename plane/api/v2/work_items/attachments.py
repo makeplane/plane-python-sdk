@@ -171,6 +171,43 @@ class WorkItemAttachments(
             work_item_id=work_item,
         )
 
+    def upload_from_bytes(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        *,
+        file_bytes: bytes,
+        name: str,
+        content_type: str,
+    ) -> WorkItemAttachment:
+        """Register, send the signed multipart POST, then confirm the upload."""
+        upload = self.create(
+            slug,
+            project,
+            work_item,
+            CreateWorkItemAttachment(name=name, type=content_type, size=len(file_bytes)),
+        )
+        try:
+            # The API session carries Plane credentials. Storage needs only the signed form.
+            with requests.post(
+                upload.upload_data["url"],
+                data=upload.upload_data["fields"],
+                files={"file": (name, file_bytes, content_type)},
+                timeout=120,
+                allow_redirects=False,
+            ) as response:
+                if not 200 <= response.status_code < 300:
+                    raise PlaneError(
+                        f"Attachment storage returned HTTP {response.status_code}.",
+                        response.status_code,
+                    )
+        except requests.RequestException:
+            raise PlaneError("Failed to upload attachment content to storage.") from None
+        return self.update(
+            slug, project, work_item, upload.asset_id, WorkItemAttachmentConfirm(is_uploaded=True)
+        )
+
     def update(
         self,
         slug: str,
