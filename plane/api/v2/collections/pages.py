@@ -5,16 +5,16 @@ from __future__ import annotations
 import builtins
 from collections.abc import Sequence
 
-from ....models.v2.common import OffsetPage
 from ....models.v2.collections import (
     CollectionAttachedPage,
     CollectionPageMembership,
-    CollectionPageSearch,
     CollectionPagesCursorPage,
+    CollectionPageSearch,
     CollectionPagesManage,
     CollectionPagesManageResult,
     UpdateCollectionPage,
 )
+from ....models.v2.common import OffsetPage
 from .._generated.constants import CollectionsPagesSearchField
 from .._kernel.pagination import PaginateStyle
 from .._kernel.resource import V2Resource
