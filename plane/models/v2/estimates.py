@@ -50,6 +50,7 @@ class CreateEstimate(BaseModel):
     name: str
     description: str | None = None
     type: EstimateType | None = None
+    last_used: bool | None = None
     external_id: str | None = None
     external_source: str | None = None
 
@@ -62,6 +63,7 @@ class UpdateEstimate(BaseModel):
     name: str | None = None
     description: str | None = None
     type: EstimateType | None = None
+    last_used: bool | None = None
     external_id: str | None = None
     external_source: str | None = None
 

@@ -21,6 +21,7 @@ class Project(BaseModel):
     id: str
     name: str | None = None
     description: str | None = None
+    description_html: str | None = None
     identifier: str | None = None
     network: Network | None = None
     priority: Priority | None = None
@@ -63,6 +64,7 @@ class CreateProject(BaseModel):
     identifier: str
     name: str
     description: str | None = None
+    description_html: str | None = None
     network: Network | None = None
     priority: Priority | None = None
     emoji: str | None = None
@@ -100,6 +102,7 @@ class UpdateProject(BaseModel):
     identifier: str | None = None
     name: str | None = None
     description: str | None = None
+    description_html: str | None = None
     network: Network | None = None
     priority: Priority | None = None
     emoji: str | None = None

@@ -21,6 +21,7 @@ import builtins
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
+from pydantic import BaseModel
 from typing_extensions import Unpack
 
 from ...models.v2.common import BulkWriteResponse
@@ -107,6 +108,12 @@ class Projects(
         self.work_item_types = WorkItemTypes(transport)
         self.work_item_properties = WorkItemProperties(transport)
         self.workflows = Workflows(transport)
+
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        payload = super()._write_payload(data)
+        if "description_html" in data.model_fields_set:
+            payload.setdefault("description_html", None)
+        return payload
 
     def list(
         self,

@@ -417,7 +417,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         return self._batch(
             "bulk-create",
             {
-                "items": [item.model_dump(mode="json", exclude_none=True) for item in items],
+                "items": [self._write_payload(item) for item in items],
                 "all_or_none": all_or_none,
             },
             **path_params,
