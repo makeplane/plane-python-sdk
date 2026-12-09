@@ -4822,6 +4822,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4847,6 +4849,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4872,6 +4876,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4902,6 +4908,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_draft",
             "label_ids",
             "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4930,6 +4937,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4956,6 +4965,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -4981,6 +4992,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -5006,6 +5019,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -5031,6 +5046,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -5056,6 +5073,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -6330,6 +6349,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_draft",
             "label_ids",
             "milestone_id",
+            "milestone_membership_id",
             "module_ids",
             "name",
             "parent_id",
@@ -6666,6 +6686,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
             "-completed_at",
             "-created_at",
             "-id",
+            "-milestone_linked_at",
             "-name",
             "-priority",
             "-sequence_id",
@@ -6680,6 +6701,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
             "completed_at",
             "created_at",
             "id",
+            "milestone_linked_at",
             "name",
             "priority",
             "sequence_id",
@@ -6841,13 +6863,13 @@ EXPAND: dict[str, frozenset[str]] = {
     "teamspaces_retrieve": frozenset(["lead"]),
     "work_item_comments_upsert": frozenset(["actor", "agent_run"]),
     "work_items_archive": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_create": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_destroy": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_list": frozenset(
         [
@@ -6863,22 +6885,22 @@ EXPAND: dict[str, frozenset[str]] = {
         ]
     ),
     "work_items_partial_update": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_retrieve": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_retrieve_by_identifier": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_unarchive": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_upsert": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "work_items_use": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
     ),
     "worklogs_create": frozenset(["logged_by"]),
     "worklogs_destroy": frozenset(["logged_by"]),
@@ -10788,6 +10810,8 @@ WorkItemsArchiveField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10811,6 +10835,8 @@ WorkItemsCreateField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10834,6 +10860,8 @@ WorkItemsDestroyField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10862,6 +10890,7 @@ WorkItemsListField = Literal[
     "is_draft",
     "label_ids",
     "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10888,6 +10917,8 @@ WorkItemsPartialUpdateField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10912,6 +10943,8 @@ WorkItemsRetrieveField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10935,6 +10968,8 @@ WorkItemsRetrieveByIdentifierField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10958,6 +10993,8 @@ WorkItemsUnarchiveField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -10981,6 +11018,8 @@ WorkItemsUpsertField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -11004,6 +11043,8 @@ WorkItemsUseField = Literal[
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -12039,6 +12080,7 @@ WorkspaceWorkItemsListField = Literal[
     "is_draft",
     "label_ids",
     "milestone_id",
+    "milestone_membership_id",
     "module_ids",
     "name",
     "parent_id",
@@ -12175,6 +12217,7 @@ WorkItemsListOrderBy = Literal[
     "-completed_at",
     "-created_at",
     "-id",
+    "-milestone_linked_at",
     "-name",
     "-priority",
     "-sequence_id",
@@ -12189,6 +12232,7 @@ WorkItemsListOrderBy = Literal[
     "completed_at",
     "created_at",
     "id",
+    "milestone_linked_at",
     "name",
     "priority",
     "sequence_id",
@@ -12678,6 +12722,9 @@ class WorkItemsListFilters(TypedDict, total=False):
     label_id: str
     label_id__in: Sequence[str]
     label_id__isnull: bool
+    milestone_id: str
+    milestone_id__in: Sequence[str]
+    milestone_id__isnull: bool
     module_id: str
     module_id__in: Sequence[str]
     module_id__isnull: bool
@@ -12835,6 +12882,9 @@ class WorkspaceWorkItemsCountFilters(TypedDict, total=False):
     label_id: str
     label_id__in: Sequence[str]
     label_id__isnull: bool
+    milestone_id: str
+    milestone_id__in: Sequence[str]
+    milestone_id__isnull: bool
     module_id: str
     module_id__in: Sequence[str]
     module_id__isnull: bool
