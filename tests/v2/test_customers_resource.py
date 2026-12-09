@@ -7,7 +7,9 @@ import json
 
 import pytest
 import responses
+from pydantic import ValidationError
 
+from plane.api.v2 import PlaneAPIError
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.customers import Customers
 from plane.config import Configuration
@@ -15,6 +17,7 @@ from plane.models.v2.customers import (
     CreateCustomer,
     CreateCustomerPropertyValues,
     CreateCustomerRequest,
+    CustomerWorkItemManageRequest,
     UpdateCustomer,
     UpdateCustomerRequest,
 )
@@ -120,6 +123,50 @@ def test_work_items_bridge_rejects_empty_or_oversized_ids(customers: Customers) 
         customers.work_items.remove("acme", "cu1", [f"wi-{i}" for i in range(101)])
 
     assert len(responses.calls) == 0
+
+
+@responses.activate
+def test_work_items_manage_posts_both_sides_and_returns_affected_ids(customers: Customers) -> None:
+    url = f"{BASE}/cu1/work-items/"
+    responses.post(url, json={"added": ["new"], "removed": ["direct"]})
+
+    result = customers.work_items.manage(
+        "acme",
+        "cu1",
+        CustomerWorkItemManageRequest(add=["new", "unknown"], remove=["direct", "request"]),
+    )
+
+    assert result.model_dump() == {"added": ["new"], "removed": ["direct"]}
+    [call] = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == {
+        "add": ["new", "unknown"],
+        "remove": ["direct", "request"],
+    }
+
+
+@responses.activate
+def test_work_items_manage_preserves_api_error(customers: Customers) -> None:
+    responses.post(
+        f"{BASE}/cu1/work-items/",
+        status=403,
+        json={"status": 403, "code": "forbidden", "detail": "Permission denied."},
+    )
+
+    with pytest.raises(PlaneAPIError) as error:
+        customers.work_items.manage("acme", "cu1", CustomerWorkItemManageRequest(remove=["direct"]))
+
+    assert (error.value.status, error.value.code) == (403, "forbidden")
+    [call] = responses.calls
+    assert json.loads(call.request.body) == {"remove": ["direct"]}
+
+
+@responses.activate
+def test_work_items_manage_rejects_an_incomplete_response(customers: Customers) -> None:
+    responses.post(f"{BASE}/cu1/work-items/", json={"added": []})
+
+    with pytest.raises(ValidationError, match="removed"):
+        customers.work_items.manage("acme", "cu1", CustomerWorkItemManageRequest(remove=["direct"]))
 
 
 # -- Nested: requests -------------------------------------------------------------

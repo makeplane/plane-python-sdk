@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     class _OwnedCustomerWorkItems(Owned["CustomerWorkItems"]):
         add = staticmethod(bind2(CustomerWorkItems.add))
         remove = staticmethod(bind2(CustomerWorkItems.remove))
+        manage = staticmethod(bind2(CustomerWorkItems.manage))
 
 
 class LoadedCustomer(Loaded, Customer):

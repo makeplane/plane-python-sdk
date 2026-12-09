@@ -14,10 +14,7 @@ class CustomerWorkItems(
         CustomerWorkItemManageResponse, CustomerWorkItemManageRequest, CustomerWorkItemManageRequest
     ]
 ):
-    """Membership bridge between a customer and work items: `add` links work
-    items to the customer, `remove` unlinks them. Both POST to
-    `.../customers/{customer_id}/work-items/` and return the ids actually
-    changed."""
+    """Manage direct customer/work-item links through the v2 membership bridge."""
 
     path = "/workspaces/{slug}/customers/{customer_id}/work-items/"
     model = CustomerWorkItemManageResponse
@@ -25,9 +22,20 @@ class CustomerWorkItems(
         "bridge": "customers_work_items",
     }
 
+    def manage(
+        self, slug: str, customer: str, data: CustomerWorkItemManageRequest
+    ) -> CustomerWorkItemManageResponse:
+        """Add and remove direct links in one POST, returning the affected IDs."""
+        payload = self.transport.request(
+            "POST",
+            self.url_for("bridge", slug=slug, customer_id=customer),
+            json=data.model_dump(mode="json", exclude_none=True),
+        )
+        return CustomerWorkItemManageResponse.model_validate(payload)
+
     def add(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
         """Link 1..100 work items to this customer; returns the ids actually
-        added (already-linked ones are omitted)."""
+        added."""
         return self._bridge(key="add", ids=work_item_ids, slug=slug, customer_id=customer)
 
     def remove(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
