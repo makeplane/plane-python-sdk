@@ -54,6 +54,7 @@ class ProjectFeature(BaseModel):
     is_parallel_cycles_enabled: bool | None = None
     is_project_updates_enabled: bool | None = None
     is_workflow_enabled: bool | None = None
+    is_work_item_types_enabled: bool | None = None
 
 
 class UpdateProjectFeature(BaseModel):

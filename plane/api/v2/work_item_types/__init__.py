@@ -66,6 +66,7 @@ class WorkItemTypes(
     extra_paths = {
         "enable": "/workspaces/{slug}/projects/{project_id}/work-item-types/enable/",
         "import_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
+        "remove_imported_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
     }
     operations = {
         "list": "work_item_types_list",
@@ -211,6 +212,16 @@ class WorkItemTypes(
             project_id=project,
         )
         return None
+
+    def remove_imported_types(self, slug: str, project: str, type_ids: Sequence[str]) -> None:
+        """Remove imported workspace types from a governed project."""
+        self._custom_request(
+            "remove_imported_types",
+            method="DELETE",
+            data=WorkItemTypeImport(work_item_types=list(type_ids)),
+            slug=slug,
+            project_id=project,
+        )
 
     def mark_default(
         self,
