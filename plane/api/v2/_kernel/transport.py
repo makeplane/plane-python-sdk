@@ -39,6 +39,7 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        require_pql_confirmation: bool = False,
     ) -> Any:
         response = self.session.request(
             method,
@@ -48,7 +49,10 @@ class V2Transport:
             json=json,
             timeout=self.config.timeout,
         )
-        return self._handle(response)
+        payload = self._handle(response)
+        if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
+            raise ValueError("Plane API did not confirm PQL. Upgrade the API before using PQL.")
+        return payload
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
