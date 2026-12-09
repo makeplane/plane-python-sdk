@@ -2567,11 +2567,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "project_members_create": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_destroy": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_list": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_retrieve": frozenset(["all", "id", "member_id", "role"]),
+    "project_members_create": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_destroy": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_list": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_partial_update": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_retrieve": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
     "project_pages_create": frozenset(
         [
             "access",
@@ -5469,8 +5479,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "workspace_members_list": frozenset(["all", "id", "member_id", "role"]),
-    "workspace_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
+    "workspace_members_list": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "workspace_members_partial_update": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
     "workspace_pages_create": frozenset(
         [
             "access",
@@ -8382,11 +8396,21 @@ ProjectAutomationsRetrieveField = Literal[
     "status",
     "updated_at",
 ]
-ProjectMembersCreateField = Literal["all", "id", "member_id", "role"]
-ProjectMembersDestroyField = Literal["all", "id", "member_id", "role"]
-ProjectMembersListField = Literal["all", "id", "member_id", "role"]
-ProjectMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
-ProjectMembersRetrieveField = Literal["all", "id", "member_id", "role"]
+ProjectMembersCreateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
+ProjectMembersDestroyField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
+ProjectMembersListField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
+ProjectMembersPartialUpdateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
+ProjectMembersRetrieveField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 ProjectPagesCreateField = Literal[
     "access",
     "all",
@@ -10949,8 +10973,12 @@ WorkspaceAutomationsRetrieveField = Literal[
     "status",
     "updated_at",
 ]
-WorkspaceMembersListField = Literal["all", "id", "member_id", "role"]
-WorkspaceMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
+WorkspaceMembersListField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
+WorkspaceMembersPartialUpdateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 WorkspacePagesCreateField = Literal[
     "access",
     "all",
@@ -11865,6 +11893,11 @@ class ProjectAutomationsListFilters(TypedDict, total=False):
 
 
 class ProjectMembersListFilters(TypedDict, total=False):
+    display_name: str
+    email: str
+    first_name: str
+    is_bot: bool
+    last_name: str
     member_id: str
     member_id__in: Sequence[str]
     role: str
@@ -12136,11 +12169,17 @@ class WorkspaceAutomationsListFilters(TypedDict, total=False):
 
 
 class WorkspaceMembersListFilters(TypedDict, total=False):
+    display_name: str
+    email: str
+    first_name: str
+    is_bot: bool
+    last_name: str
     member_id: str
     member_id__in: Sequence[str]
     role: str
     role__in: Sequence[str]
     search: str
+    status: str
 
 
 class WorkspacePagesListFilters(TypedDict, total=False):

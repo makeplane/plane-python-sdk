@@ -2,6 +2,7 @@
 keyed on email not a row id."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -58,6 +59,39 @@ def test_project_members_list_passes_expand(project_members: ProjectMembers) -> 
     project_members.list("acme", "ENG", expand=["member"])
 
     assert "expand=member" in responses.calls[0].request.url
+
+
+@pytest.mark.parametrize("scope", ["workspace", "project"])
+@pytest.mark.parametrize("is_bot", [True, False, None])
+@responses.activate
+def test_roster_bot_filter_and_member_expansion(
+    scope: str,
+    is_bot: bool | None,
+    workspace_members: WorkspaceMembers,
+    project_members: ProjectMembers,
+) -> None:
+    base = WORKSPACE_BASE if scope == "workspace" else PROJECT_BASE
+    expanded = {"id": "u1", "display_name": "Roster member", "is_bot": is_bot is True}
+    responses.get(
+        f"{base}/",
+        json={
+            "data": [{"id": "m1", "member_id": "u1", "member": expanded}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    filters = {} if is_bot is None else {"is_bot": is_bot}
+    if scope == "workspace":
+        page = workspace_members.list("acme", expand=["member"], **filters)
+    else:
+        page = project_members.list("acme", "ENG", expand=["member"], **filters)
+
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {
+        "expand": ["member"],
+        **({} if is_bot is None else {"is_bot": [str(is_bot).lower()]}),
+    }
+    assert page.data[0].member == expanded
+    assert "email" not in page.data[0].model_dump()["member"]
 
 
 def test_project_members_list_rejects_unknown_expand(project_members: ProjectMembers) -> None:
