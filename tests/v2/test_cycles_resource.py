@@ -3,15 +3,14 @@ bridge (`add`/`remove`)."""
 
 import json
 from datetime import date, datetime
-
 from typing import get_args, get_type_hints
 
 import pytest
 import responses
 
+from plane.api.v2._generated.constants import CyclesListFilters
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
-from plane.api.v2._generated.constants import CyclesListFilters
 from plane.api.v2.cycles import Cycles
 from plane.config import Configuration
 from plane.models.v2.cycles import CreateCycle, UpdateCycle
