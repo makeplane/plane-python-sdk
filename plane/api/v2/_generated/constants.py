@@ -12066,6 +12066,8 @@ class WorkItemsListFilters(TypedDict, total=False):
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    id: str
+    id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
@@ -12214,6 +12216,8 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    id: str
+    id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
