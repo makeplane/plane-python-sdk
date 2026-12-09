@@ -173,6 +173,8 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
                     prepared[key] = value
             elif isinstance(value, list | tuple | set):
                 prepared[key] = ",".join(str(item) for item in value)
+            elif key.endswith("__isnull") and isinstance(value, bool):
+                prepared[key] = str(value).lower()
             else:
                 prepared[key] = value
         return prepared

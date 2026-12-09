@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .agent_runs import AgentRunLite
+from .milestones import Milestone
 
 Priority = Literal["none", "low", "medium", "high", "urgent"]
 CommentAccess = Literal["INTERNAL", "EXTERNAL"]
@@ -33,6 +34,9 @@ class WorkItem(BaseModel):
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None
+    milestone: Milestone | None = None
+    milestone_id: str | None = None
+    milestone_membership_id: str | None = None
     module_ids: list[str] | None = None
     name: str | None = None
     parent_id: str | None = None
