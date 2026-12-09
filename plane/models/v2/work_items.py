@@ -7,6 +7,7 @@ from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import TypedDict
 
 from .agent_runs import AgentRunLite
 
@@ -196,6 +197,13 @@ class WorkItemAttachmentConfirm(BaseModel):
     is_uploaded: bool | None = None
 
 
+class WorkItemAttachmentUploadForm(TypedDict):
+    """Presigned form action and storage-provided multipart fields."""
+
+    url: str
+    fields: dict[str, str]
+
+
 class WorkItemAttachmentUploadResult(BaseModel):
     """The real response to `POST .../attachments/`: the golden documents a bare
     `WorkItemAttachment`, but the live server returns `{upload_data, attachment}`."""
@@ -204,7 +212,7 @@ class WorkItemAttachmentUploadResult(BaseModel):
 
     asset_id: str
     asset_url: str
-    upload_data: dict[str, object]
+    upload_data: WorkItemAttachmentUploadForm
     attachment: WorkItemAttachment
 
 

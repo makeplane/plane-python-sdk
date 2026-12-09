@@ -1,11 +1,12 @@
 """Work item attachments (api_v2). `create` returns presigned upload instructions;
 `update(..., WorkItemAttachmentConfirm(is_uploaded=True))` marks it uploaded.
-This resource only covers the metadata lifecycle, not the upload itself."""
+Use `upload_and_confirm` to transfer bytes to storage and confirm registration."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
+import requests
 from typing_extensions import Unpack
 
 from ....models.v2.work_items import (
@@ -130,6 +131,38 @@ class WorkItemAttachments(
             slug=slug,
             project_id=project,
             work_item_id=work_item,
+        )
+
+    def upload_and_confirm(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        registration: WorkItemAttachmentUploadResult,
+        *,
+        file_bytes: bytes,
+        name: str,
+        content_type: str,
+    ) -> WorkItemAttachment:
+        """POST the bytes using a registration's signed form, then confirm the upload.
+
+        The storage request uses a separate connection without Plane API credentials.
+        If storage rejects the upload, confirmation is never sent.
+        """
+        form = registration.upload_data
+        response = requests.post(
+            form["url"],
+            data=form["fields"],
+            files={"file": (name, file_bytes, content_type)},
+            timeout=120,
+        )
+        response.raise_for_status()
+        return self.update(
+            slug,
+            project,
+            work_item,
+            registration.asset_id,
+            WorkItemAttachmentConfirm(is_uploaded=True),
         )
 
     def update(

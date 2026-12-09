@@ -8,6 +8,7 @@ wiring itself is proved by `tests/v2/test_tree.py`."""
 import json
 
 import pytest
+import requests
 import responses
 
 from plane.api.v2 import V2Namespace
@@ -34,6 +35,7 @@ from plane.models.v2.work_items import (
     UpdateWorkItemSubscribers,
     UpdateWorkItemWorklog,
     WorkItemAttachmentConfirm,
+    WorkItemAttachmentUploadResult,
     WorkItemDependencyCreate,
     WorkItemRelationCreate,
 )
@@ -557,7 +559,7 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
         json={
             "asset_id": "asset-1",
             "asset_url": "https://uploads.example.com/asset-1",
-            "upload_data": {},
+            "upload_data": {"url": "https://uploads.example.com/", "fields": {}},
             "attachment": {"id": "att1", "name": "spec.pdf"},
         },
         status=201,
@@ -587,6 +589,55 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
 
     assert attachments.delete("acme", "ENG", "w1", "att1") is None
     assert responses.calls[4].request.url == f"{BASE}/w1/attachments/att1/"
+
+
+@pytest.mark.parametrize("storage_status", [204, 403])
+@responses.activate
+def test_attachment_upload_confirms_only_after_storage(
+    attachments: WorkItemAttachments, storage_status: int
+) -> None:
+    storage_url = "https://uploads.example.com/bucket"
+    detail_url = f"{BASE}/w1/attachments/att1/"
+    registration = WorkItemAttachmentUploadResult.model_validate(
+        {
+            "asset_id": "att1",
+            "asset_url": "/api/assets/att1/",
+            "upload_data": {"url": storage_url, "fields": {"key": "workspace/notes.txt"}},
+            "attachment": {"id": "att1"},
+        }
+    )
+    responses.post(storage_url, status=storage_status)
+    if storage_status == 204:
+        responses.patch(detail_url, json={"id": "att1", "is_uploaded": True})
+        result = attachments.upload_and_confirm(
+            "acme",
+            "ENG",
+            "w1",
+            registration,
+            file_bytes=b"fixture",
+            name="notes.txt",
+            content_type="text/plain",
+        )
+        assert result.is_uploaded
+        assert json.loads(responses.calls[1].request.body) == {"is_uploaded": True}
+    else:
+        with pytest.raises(requests.HTTPError):
+            attachments.upload_and_confirm(
+                "acme",
+                "ENG",
+                "w1",
+                registration,
+                file_bytes=b"fixture",
+                name="notes.txt",
+                content_type="text/plain",
+            )
+        assert len(responses.calls) == 1
+    uploaded = responses.calls[0].request
+    assert uploaded.url == storage_url
+    assert b"workspace/notes.txt" in uploaded.body
+    assert b"fixture" in uploaded.body
+    assert "X-API-Key" not in uploaded.headers
+    assert "Authorization" not in uploaded.headers
 
 
 @responses.activate
