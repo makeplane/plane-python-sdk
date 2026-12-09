@@ -4759,10 +4759,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "work_items_partial_update": frozenset(
@@ -6052,10 +6055,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspaces_retrieve": frozenset(
@@ -10326,10 +10332,13 @@ WorkItemsListField = Literal[
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkItemsPartialUpdateField = Literal[
     "all",
@@ -11473,10 +11482,13 @@ WorkspaceWorkItemsListField = Literal[
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspacesRetrieveField = Literal[
     "all",

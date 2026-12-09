@@ -114,11 +114,22 @@ def test_uuid_filters_and_cursor_reach_the_list_endpoint(scope: str) -> None:
     )
     if scope == "project":
         page = workspace.projects.work_items.list(
-            "acme", "ENG", paginate="cursor", per_page=1, cursor="previous-page", **project_filters
+            "acme",
+            "ENG",
+            fields=["name", "sort_order", "updated_at", "updated_by_id"],
+            paginate="cursor",
+            per_page=1,
+            cursor="previous-page",
+            **project_filters,
         )
     else:
         page = workspace.work_items.list(
-            "acme", paginate="cursor", per_page=1, cursor="previous-page", **workspace_filters
+            "acme",
+            fields=["name", "sort_order", "updated_at", "updated_by_id"],
+            paginate="cursor",
+            per_page=1,
+            cursor="previous-page",
+            **workspace_filters,
         )
 
     assert [(row.id, row.name) for row in page.data] == [(first, "One")]
@@ -127,6 +138,7 @@ def test_uuid_filters_and_cursor_reach_the_list_endpoint(scope: str) -> None:
     assert request.method == "GET"
     assert request.headers["X-Api-Key"] == "test-key"
     assert parse_qs(urlsplit(request.url).query) == {
+        "fields": ["name,sort_order,updated_at,updated_by_id"],
         "id": [first],
         "id__in": [f"{first},{second}"],
         "paginate": ["cursor"],
