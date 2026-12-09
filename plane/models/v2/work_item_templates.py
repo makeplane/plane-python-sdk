@@ -10,7 +10,7 @@ from .work_items import Priority
 class UpdateWorkItemTemplateData(BaseModel):
     """Partial seed payload for PATCH. The JSON fields keep their opaque values."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="forbid")
 
     name: str | None = None
     description_html: str | None = None
@@ -26,6 +26,8 @@ class UpdateWorkItemTemplateData(BaseModel):
 class WorkItemTemplateData(UpdateWorkItemTemplateData):
     """Seed payload for POST. The work item name is required."""
 
+    model_config = ConfigDict(extra="ignore")
+
     name: str = Field()
 
 
@@ -37,12 +39,15 @@ class WorkItemTemplate(BaseModel):
     description_html: str | None = None
     short_description: str | None = None
     short_id: str | None = None
+    project_id: str | None = None
     slug: str | None = None
     template_type: str | None = None
     template_data: dict[str, object] | None = None
     is_published: bool | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
+    updated_at: datetime | None = None
+    updated_by_id: str | None = None
 
 
 class CreateWorkItemTemplate(BaseModel):

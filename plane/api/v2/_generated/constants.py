@@ -193,6 +193,11 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "project_members_list",
         "project_members_partial_update",
         "project_members_retrieve",
+        "project_page_templates_create",
+        "project_page_templates_destroy",
+        "project_page_templates_list",
+        "project_page_templates_partial_update",
+        "project_page_templates_retrieve",
         "project_pages_create",
         "project_pages_destroy",
         "project_pages_list",
@@ -404,6 +409,11 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_members_list",
         "workspace_members_partial_update",
         "workspace_members_remove",
+        "workspace_page_templates_create",
+        "workspace_page_templates_destroy",
+        "workspace_page_templates_list",
+        "workspace_page_templates_partial_update",
+        "workspace_page_templates_retrieve",
         "workspace_pages_create",
         "workspace_pages_destroy",
         "workspace_pages_list",
@@ -2572,6 +2582,101 @@ FIELDS: dict[str, frozenset[str]] = {
     "project_members_list": frozenset(["all", "id", "member_id", "role"]),
     "project_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
     "project_members_retrieve": frozenset(["all", "id", "member_id", "role"]),
+    "project_page_templates_create": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "project_page_templates_destroy": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "project_page_templates_list": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "project_page_templates_partial_update": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "project_page_templates_retrieve": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
     "project_pages_create": frozenset(
         [
             "access",
@@ -2806,11 +2911,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_work_item_templates_destroy": frozenset(
@@ -2822,11 +2930,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_work_item_templates_list": frozenset(
@@ -2838,11 +2949,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_work_item_templates_partial_update": frozenset(
@@ -2854,11 +2968,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_work_item_templates_retrieve": frozenset(
@@ -2870,11 +2987,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "projects_create": frozenset(
@@ -5471,6 +5591,101 @@ FIELDS: dict[str, frozenset[str]] = {
     ),
     "workspace_members_list": frozenset(["all", "id", "member_id", "role"]),
     "workspace_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
+    "workspace_page_templates_create": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "workspace_page_templates_destroy": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "workspace_page_templates_list": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "workspace_page_templates_partial_update": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
+    "workspace_page_templates_retrieve": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description_html",
+            "id",
+            "is_published",
+            "name",
+            "project_id",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
     "workspace_pages_create": frozenset(
         [
             "access",
@@ -5835,11 +6050,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_templates_destroy": frozenset(
@@ -5851,11 +6069,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_templates_list": frozenset(
@@ -5867,11 +6088,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_templates_partial_update": frozenset(
@@ -5883,11 +6107,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_templates_retrieve": frozenset(
@@ -5899,11 +6126,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "id",
             "is_published",
             "name",
+            "project_id",
             "short_description",
             "short_id",
             "slug",
             "template_data",
             "template_type",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_type_properties_list": frozenset(
@@ -6130,6 +6360,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ["-created_at", "-id", "-name", "created_at", "id", "name"]
     ),
     "project_members_list": frozenset(["-created_at", "-id", "created_at", "id"]),
+    "project_page_templates_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "project_pages_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
@@ -6229,6 +6460,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ["-created_at", "-id", "-name", "created_at", "id", "name"]
     ),
     "workspace_members_list": frozenset(["-created_at", "-id", "created_at", "id"]),
+    "workspace_page_templates_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "workspace_pages_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
@@ -6431,6 +6663,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "project_automation_nodes_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_automations_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_members_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "project_page_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_views_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_work_item_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -6466,6 +6699,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "workspace_automation_nodes_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_automations_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_members_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "workspace_page_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_run_activities_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_views_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -8600,11 +8834,14 @@ ProjectWorkItemTemplatesCreateField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 ProjectWorkItemTemplatesDestroyField = Literal[
     "all",
@@ -8614,11 +8851,14 @@ ProjectWorkItemTemplatesDestroyField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 ProjectWorkItemTemplatesListField = Literal[
     "all",
@@ -8628,11 +8868,14 @@ ProjectWorkItemTemplatesListField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 ProjectWorkItemTemplatesPartialUpdateField = Literal[
     "all",
@@ -8642,11 +8885,14 @@ ProjectWorkItemTemplatesPartialUpdateField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 ProjectWorkItemTemplatesRetrieveField = Literal[
     "all",
@@ -8656,11 +8902,14 @@ ProjectWorkItemTemplatesRetrieveField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 ProjectsCreateField = Literal[
     "all",
@@ -11282,11 +11531,14 @@ WorkspaceWorkItemTemplatesCreateField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspaceWorkItemTemplatesDestroyField = Literal[
     "all",
@@ -11296,11 +11548,14 @@ WorkspaceWorkItemTemplatesDestroyField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspaceWorkItemTemplatesListField = Literal[
     "all",
@@ -11310,11 +11565,14 @@ WorkspaceWorkItemTemplatesListField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspaceWorkItemTemplatesPartialUpdateField = Literal[
     "all",
@@ -11324,11 +11582,14 @@ WorkspaceWorkItemTemplatesPartialUpdateField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspaceWorkItemTemplatesRetrieveField = Literal[
     "all",
@@ -11338,11 +11599,14 @@ WorkspaceWorkItemTemplatesRetrieveField = Literal[
     "id",
     "is_published",
     "name",
+    "project_id",
     "short_description",
     "short_id",
     "slug",
     "template_data",
     "template_type",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspaceWorkItemTypePropertiesListField = Literal[
     "all",
@@ -12192,6 +12456,7 @@ class WorkspaceWorkItemPropertyOptionsListFilters(TypedDict, total=False):
 
 class WorkspaceWorkItemTemplatesListFilters(TypedDict, total=False):
     is_published: bool
+    scope: str
     search: str
     short_id: str
 
@@ -12242,3 +12507,214 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     type_id__in: Sequence[str]
     updated_at__gte: str
     updated_at__lte: str
+
+
+ProjectPageTemplatesCreateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+ProjectPageTemplatesDestroyField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+ProjectPageTemplatesListField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+ProjectPageTemplatesPartialUpdateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+ProjectPageTemplatesRetrieveField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+WorkspacePageTemplatesCreateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+WorkspacePageTemplatesDestroyField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+WorkspacePageTemplatesListField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+WorkspacePageTemplatesPartialUpdateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+WorkspacePageTemplatesRetrieveField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+]
+
+
+ProjectPageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
+
+WorkspacePageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
+
+class ProjectPageTemplatesListFilters(TypedDict, total=False):
+    is_published: bool
+    name: str
+    search: str
+    short_id: str
+
+
+class WorkspacePageTemplatesListFilters(TypedDict, total=False):
+    is_published: bool
+    name: str
+    scope: str
+    search: str
+    short_id: str

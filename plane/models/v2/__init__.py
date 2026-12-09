@@ -186,6 +186,13 @@ from .modules import (
     ModuleStatus,
     UpdateModule,
 )
+from .page_templates import (
+    CreatePageTemplate,
+    PageTemplate,
+    PageTemplateData,
+    UpdatePageTemplate,
+    UpdatePageTemplateData,
+)
 from .pages import (
     CreatePage,
     Page,
@@ -577,6 +584,11 @@ __all__ = [
     "CreateWorkItemRelationDefinition",
     "WorkItemRelationList",
     "WorkItemTemplate",
+    "PageTemplate",
+    "PageTemplateData",
+    "CreatePageTemplate",
+    "UpdatePageTemplate",
+    "UpdatePageTemplateData",
     "WorkItemTemplateData",
     "UpdateWorkItemTemplate",
     "UpdateWorkItemTemplateData",
