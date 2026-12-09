@@ -4,7 +4,7 @@ on `email` (v1 parity), not a detail DELETE keyed on a row id."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 
 from typing_extensions import Unpack
 
@@ -31,6 +31,13 @@ from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
 
 __all__ = ["ProjectMembers", "WorkspaceMembers"]
+
+
+def _roster_filters(filters: Mapping[str, object]) -> Mapping[str, object]:
+    is_bot = filters.get("is_bot")
+    if isinstance(is_bot, bool):
+        return {**filters, "is_bot": str(is_bot).lower()}
+    return filters
 
 
 class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember]):
@@ -70,7 +77,7 @@ class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
             project_id=project,
@@ -98,7 +105,7 @@ class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
             project_id=project,
@@ -195,7 +202,7 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
         )
@@ -221,7 +228,7 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
         )

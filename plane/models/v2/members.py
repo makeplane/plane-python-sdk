@@ -4,6 +4,22 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
+from typing_extensions import TypedDict
+
+
+class MemberUser(TypedDict, total=False):
+    """Expanded roster user. Email may be absent for the current caller."""
+
+    __pydantic_config__ = ConfigDict(extra="allow")
+
+    id: str
+    display_name: str
+    first_name: str
+    last_name: str
+    avatar: str | None
+    avatar_url: str | None
+    email: str
+    is_bot: bool
 
 
 class Member(BaseModel):
@@ -16,6 +32,9 @@ class Member(BaseModel):
     id: str
     member_id: str | None = None
     role: str | None = None
+    role_value: int | None = None
+    is_active: bool | None = None
+    member: MemberUser | None = None
 
 
 class CreateProjectMember(BaseModel):
