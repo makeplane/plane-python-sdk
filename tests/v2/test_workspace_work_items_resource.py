@@ -1,6 +1,8 @@
 """Offline coverage for `WorkspaceWorkItems`; carries `retrieve_by_identifier`, fetching a work
 item by its human-readable key with no project id."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 import responses
 
