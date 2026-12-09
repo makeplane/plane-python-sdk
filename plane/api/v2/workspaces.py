@@ -37,6 +37,7 @@ from .group_sync import GroupSync
 from .initiatives import Initiatives
 from .invitations import Invitations
 from .members import WorkspaceMembers
+from .page_templates import WorkspacePageTemplates
 from .permission_schemes import PermissionSchemes
 from .permissions import WorkspacePermissions
 from .projects import Projects
@@ -92,6 +93,7 @@ class Workspaces(V2Resource[Workspace, Never, Never], LoadsNavigableRows[LoadedW
         self.work_item_properties = WorkspaceWorkItemProperties(transport)
         self.work_item_relation_definitions = WorkItemRelationDefinitions(transport)
         self.work_item_templates = WorkspaceWorkItemTemplates(transport)
+        self.page_templates = WorkspacePageTemplates(transport)
         self.work_item_types = WorkspaceWorkItemTypes(transport)
         self.work_items = WorkspaceWorkItems(transport)
 

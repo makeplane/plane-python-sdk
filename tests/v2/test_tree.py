@@ -49,6 +49,7 @@ from plane.api.v2.labels import Labels
 from plane.api.v2.members import ProjectMembers, WorkspaceMembers
 from plane.api.v2.milestones import Milestones, MilestoneWorkItems
 from plane.api.v2.modules import Modules, ModuleWorkItems
+from plane.api.v2.page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from plane.api.v2.pages import ProjectPages
 from plane.api.v2.permission_schemes import PermissionSchemes
 from plane.api.v2.permissions import ProjectPermissions, WorkspacePermissions
@@ -317,6 +318,12 @@ WORKSPACE_TREE_ATTACHMENTS = [
         "/workspaces/acme/work-item-relation-definitions/",
     ),
     (
+        "page_templates",
+        lambda ws: ws.page_templates,
+        WorkspacePageTemplates,
+        "/workspaces/acme/page-templates/",
+    ),
+    (
         "work_item_templates",
         lambda ws: ws.work_item_templates,
         WorkspaceWorkItemTemplates,
@@ -576,6 +583,12 @@ PROJECT_TREE_ATTACHMENTS = [
         lambda p: p.permissions,
         ProjectPermissions,
         "/workspaces/acme/projects/ENG/permissions/me/",
+    ),
+    (
+        "page_templates",
+        lambda p: p.page_templates,
+        ProjectPageTemplates,
+        "/workspaces/acme/projects/ENG/page-templates/",
     ),
     (
         "work_item_templates",

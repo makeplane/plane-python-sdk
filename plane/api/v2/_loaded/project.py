@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ..members import ProjectMembers
     from ..milestones import Milestones
     from ..modules import Modules
+    from ..page_templates import ProjectPageTemplates
     from ..pages import ProjectPages
     from ..permissions import ProjectPermissions
     from ..projects import Projects
@@ -162,6 +163,14 @@ if TYPE_CHECKING:
     class _OwnedProjectPermissions(Owned["ProjectPermissions"]):
         me = staticmethod(bind2(ProjectPermissions.me))
 
+    class _OwnedProjectPageTemplates(Owned["ProjectPageTemplates"]):
+        list = staticmethod(bind2(ProjectPageTemplates.list))
+        iterate = staticmethod(bind2(ProjectPageTemplates.iterate))
+        retrieve = staticmethod(bind2(ProjectPageTemplates.retrieve))
+        create = staticmethod(bind2(ProjectPageTemplates.create))
+        update = staticmethod(bind2(ProjectPageTemplates.update))
+        delete = staticmethod(bind2(ProjectPageTemplates.delete))
+
     class _OwnedProjectWorkItemTemplates(Owned["ProjectWorkItemTemplates"]):
         list = staticmethod(bind2(ProjectWorkItemTemplates.list))
         iterate = staticmethod(bind2(ProjectWorkItemTemplates.iterate))
@@ -297,6 +306,13 @@ class LoadedProject(Loaded, Project):
         return cast(
             "_OwnedProjectPermissions",
             Owned(self._resources.permissions, self._ids, self._id_names),
+        )
+
+    @property
+    def page_templates(self) -> _OwnedProjectPageTemplates:
+        return cast(
+            "_OwnedProjectPageTemplates",
+            Owned(self._resources.page_templates, self._ids, self._id_names),
         )
 
     @property

@@ -49,6 +49,7 @@ from .labels import Labels
 from .members import ProjectMembers
 from .milestones import Milestones
 from .modules import Modules
+from .page_templates import ProjectPageTemplates
 from .pages import ProjectPages
 from .permissions import ProjectPermissions
 from .states import States
@@ -101,6 +102,7 @@ class Projects(
         self.features = ProjectFeatures(transport)
         self.permissions = ProjectPermissions(transport)
         self.work_item_templates = ProjectWorkItemTemplates(transport)
+        self.page_templates = ProjectPageTemplates(transport)
         self.worklogs = ProjectWorklogs(transport)
         self.pages = ProjectPages(transport)
         self.automations = ProjectAutomations(transport)
