@@ -48,8 +48,13 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        require_pql_confirmation: bool = False,
     ) -> Any:
-        return self._handle(self._send(method, path, params=params, json=json))
+        response = self._send(method, path, params=params, json=json)
+        payload = self._handle(response)
+        if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
+            raise ValueError("Plane API did not confirm the PQL filter. Upgrade the API.")
+        return payload
 
     def request_with_status(
         self,
