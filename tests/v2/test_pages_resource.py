@@ -6,6 +6,7 @@ import json
 import pytest
 import responses
 
+from plane.api.v2._kernel.errors import PlaneAPIError
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.pages import ProjectPages, WikiPages
 from plane.config import Configuration
@@ -164,3 +165,28 @@ def test_workspace_pages_delete_returns_none(workspace_pages: WikiPages) -> None
     responses.delete(f"{WORKSPACE_BASE}/p1/", status=204)
 
     assert workspace_pages.delete("acme", "p1") is None
+
+
+@pytest.mark.parametrize("status", [201, 202])
+@responses.activate
+def test_workspace_child_create_preserves_status(workspace_pages: WikiPages, status: int) -> None:
+    responses.post(f"{WORKSPACE_BASE}/", json={"id": "child", "parent_id": "parent"}, status=status)
+
+    page, actual_status = workspace_pages.create_with_status(
+        "acme", CreatePage(name="Child", parent_id="parent"), fields=["id", "parent_id"]
+    )
+
+    assert (page.id, page.parent_id, actual_status) == ("child", "parent", status)
+    request = responses.calls[0].request
+    assert json.loads(request.body) == {"name": "Child", "parent_id": "parent"}
+    assert "fields=id%2Cparent_id" in request.url
+
+
+@responses.activate
+def test_workspace_child_create_raises_on_live_auth_rejection(workspace_pages: WikiPages) -> None:
+    responses.post(f"{WORKSPACE_BASE}/", json={"detail": "Live rejected the link"}, status=502)
+
+    with pytest.raises(PlaneAPIError) as error:
+        workspace_pages.create_with_status("acme", CreatePage(name="Child", parent_id="parent"))
+
+    assert error.value.status_code == 502

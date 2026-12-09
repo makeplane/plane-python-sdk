@@ -271,6 +271,27 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         explicit private `collection_id`."""
         return self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
 
+    def create_with_status(
+        self,
+        slug: str,
+        data: CreatePage,
+        *,
+        fields: Sequence[WorkspacePagesCreateField] | None = None,
+        expand: Sequence[str] | None = None,
+    ) -> tuple[PageModel, int]:
+        """Create a wiki page and return it with its HTTP status.
+
+        For a sub-page, 201 confirms the embed is stored in the parent document.
+        A 202 means the page exists and its parent link is pending background repair.
+        """
+        payload, status = self.transport.request_with_status(
+            "POST",
+            self._collection_url("create", slug=slug),
+            params=self._query({"fields": fields, "expand": expand}, action="create"),
+            json=data.model_dump(mode="json", exclude_none=True),
+        )
+        return self.model.model_validate(payload), status
+
     def update(
         self,
         slug: str,
