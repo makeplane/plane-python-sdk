@@ -207,6 +207,9 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        return data.model_dump(mode="json", exclude_none=True)
+
     def _create(
         self, data: TWrite, *, params: Mapping[str, Any] | None = None, **path_params: Any
     ) -> TRead:
@@ -214,7 +217,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             self._collection_url("create", **path_params),
             params=self._query(params, action="create"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
@@ -225,7 +228,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "PATCH",
             self._detail_url(pk, "update", **path_params),
             params=self._query(params, action="update"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
@@ -241,7 +244,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             f"{self._collection_url('upsert', **path_params)}upsert/",
             params=self._query(params, action="upsert"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
