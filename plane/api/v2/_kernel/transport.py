@@ -2,12 +2,14 @@
 
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from ....config import Configuration
+from ....errors import PlaneError
 from .errors import PlaneAPIError
 
 API_V2_PREFIX = "/api/v2"
@@ -40,15 +42,57 @@ class V2Transport:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
     ) -> Any:
-        response = self.session.request(
+        return self._handle(self._send(method, path, params=params, json=json))
+
+    def get_redirect_location(self, path: str) -> str:
+        """Read a bodyless 302 from Plane without following it."""
+        try:
+            response = self._send("GET", path, allow_redirects=False)
+        except (requests.exceptions.InvalidURL, ValueError):
+            raise PlaneError("Invalid download redirect.") from None
+
+        if response.status_code != 302:
+            if not 200 <= response.status_code < 300:
+                self._handle(response)
+            raise PlaneError("Expected a download redirect (HTTP 302).", response.status_code)
+
+        location = response.headers.get("Location")
+        if not location:
+            raise PlaneError("Download redirect is missing the Location header.", 302)
+        try:
+            target = urlsplit(location)
+            valid = (
+                target.scheme in ("http", "https")
+                and target.hostname
+                and target.port != 0
+                and target.username is None
+                and not target.fragment
+                and not any(char.isspace() or ord(char) < 32 for char in location)
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise PlaneError("Invalid download redirect Location.", 302)
+        return location
+
+    def _send(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        json: Any = None,
+        allow_redirects: bool = True,
+    ) -> requests.Response:
+        return self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
             headers=self._headers(),
             params=params,
             json=json,
             timeout=self.config.timeout,
+            allow_redirects=allow_redirects,
         )
-        return self._handle(response)
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}

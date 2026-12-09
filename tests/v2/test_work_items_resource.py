@@ -10,7 +10,8 @@ import json
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane import PlaneClient
+from plane.api.v2 import PlaneAPIError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -22,6 +23,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -587,6 +589,109 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
 
     assert attachments.delete("acme", "ENG", "w1", "att1") is None
     assert responses.calls[4].request.url == f"{BASE}/w1/attachments/att1/"
+
+
+ATTACHMENT_DOWNLOAD = f"{BASE}/w1/attachments/att1/download/"
+STORAGE_URL = "https://api.example.com/bucket/fixture.txt?signature=test"
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("credentials", "header", "value"),
+    [
+        ({"api_key": "key"}, "X-Api-Key", "key"),
+        ({"access_token": "token"}, "Authorization", "Bearer token"),
+    ],
+)
+def test_attachment_download_separates_plane_and_storage_requests(
+    credentials: dict[str, str], header: str, value: str
+) -> None:
+    client = PlaneClient(base_url="https://api.example.com", **credentials)
+    attachments = client.v2.workspaces.projects.work_items.attachments
+    attachments.transport.session.cookies.set("sessionid", "plane-session")
+    redirect = responses.get(ATTACHMENT_DOWNLOAD, status=302, headers={"Location": STORAGE_URL})
+    storage = responses.get(STORAGE_URL, body=b"fixture bytes")
+
+    args = ("acme", "ENG", "w1", "att1")
+    assert attachments.get_download_url(*args) == STORAGE_URL
+    assert redirect.call_count == 1
+    assert storage.call_count == 0
+
+    assert attachments.download(*args, max_bytes=13) == b"fixture bytes"
+    assert redirect.call_count == 2
+    assert storage.call_count == 1
+    for call in redirect.calls:
+        assert call.request.headers[header] == value
+        assert call.request.headers["Cookie"] == "sessionid=plane-session"
+    assert {"x-api-key", "authorization", "cookie"}.isdisjoint(
+        name.lower() for name in storage.calls[0].request.headers
+    )
+
+
+@responses.activate
+@pytest.mark.parametrize("status", [401, 403, 404, 500])
+def test_attachment_download_uses_v2_problem_errors(
+    attachments: WorkItemAttachments, status: int
+) -> None:
+    responses.get(
+        ATTACHMENT_DOWNLOAD,
+        status=status,
+        json={"status": status, "code": "fixture_error", "detail": "Download unavailable."},
+        content_type="application/problem+json",
+    )
+
+    with pytest.raises(PlaneAPIError, match="Download unavailable") as error:
+        attachments.download("acme", "ENG", "w1", "att1")
+    assert error.value.status == status
+    assert error.value.code == "fixture_error"
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("status", "location", "message"),
+    [
+        (302, None, "missing the Location"),
+        (302, "None", "Invalid download redirect"),
+        (302, "ftp://storage.example.com/file", "Invalid download redirect"),
+        (302, "https://[broken/file", "Invalid download redirect"),
+        (302, "https://storage.example.com:bad/file", "Invalid download redirect"),
+        (302, "https://user:pass@storage.example.com/file", "Invalid download redirect"),
+        (200, None, "Expected a download redirect"),
+    ],
+)
+def test_attachment_download_rejects_unusable_redirect(
+    attachments: WorkItemAttachments, status: int, location: str | None, message: str
+) -> None:
+    headers = {} if location is None else {"Location": location}
+    responses.get(ATTACHMENT_DOWNLOAD, status=status, headers=headers)
+    with pytest.raises(PlaneError, match=message):
+        attachments.get_download_url("acme", "ENG", "w1", "att1")
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("storage_status", "message"),
+    [
+        (200, "exceeds the 3 byte limit"),
+        (302, "storage returned HTTP 302"),
+        (503, "storage returned HTTP 503"),
+    ],
+)
+def test_attachment_download_rejects_storage_errors_and_over_limit_body(
+    attachments: WorkItemAttachments, storage_status: int, message: str
+) -> None:
+    responses.get(ATTACHMENT_DOWNLOAD, status=302, headers={"Location": STORAGE_URL})
+    responses.get(
+        STORAGE_URL,
+        status=storage_status,
+        headers={"Location": "https://api.example.com/unexpected"},
+        body=b"four",
+    )
+    with pytest.raises(PlaneError, match=message):
+        attachments.download("acme", "ENG", "w1", "att1", max_bytes=3)
+    assert len(responses.calls) == 2
 
 
 @responses.activate

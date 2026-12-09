@@ -1,13 +1,15 @@
 """Work item attachments (api_v2). `create` returns presigned upload instructions;
 `update(..., WorkItemAttachmentConfirm(is_uploaded=True))` marks it uploaded.
-This resource only covers the metadata lifecycle, not the upload itself."""
+Download uses a separate presigned storage URL."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
+import requests
 from typing_extensions import Unpack
 
+from ....errors import PlaneError
 from ....models.v2.work_items import (
     CreateWorkItemAttachment,
     WorkItemAttachment,
@@ -114,6 +116,43 @@ class WorkItemAttachments(
             project_id=project,
             work_item_id=work_item,
         )
+
+    def get_download_url(self, slug: str, project: str, work_item: str, attachment: str) -> str:
+        """Get the time-limited storage URL for a confirmed work-item attachment."""
+        detail = self._detail_url(
+            attachment, "get_download_url", slug=slug, project_id=project, work_item_id=work_item
+        )
+        return self.transport.get_redirect_location(f"{detail}download/")
+
+    def download(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        attachment: str,
+        *,
+        max_bytes: int | None = None,
+    ) -> bytes:
+        """Fetch attachment bytes from storage, with an optional maximum decoded size."""
+        url = self.get_download_url(slug, project, work_item, attachment)
+        try:
+            # The authenticated Plane session can carry headers and cookies.
+            with requests.get(
+                url, timeout=self.transport.config.timeout, allow_redirects=False, stream=True
+            ) as response:
+                if response.status_code != 200:
+                    raise PlaneError(
+                        f"Attachment storage returned HTTP {response.status_code}.",
+                        response.status_code,
+                    )
+                payload = bytearray()
+                for chunk in response.iter_content(chunk_size=64 * 1024):
+                    if max_bytes is not None and len(payload) + len(chunk) > max_bytes:
+                        raise PlaneError(f"Attachment exceeds the {max_bytes} byte limit.")
+                    payload.extend(chunk)
+                return bytes(payload)
+        except requests.RequestException:
+            raise PlaneError("Failed to fetch attachment content from storage.") from None
 
     def create(
         self, slug: str, project: str, work_item: str, data: CreateWorkItemAttachment
