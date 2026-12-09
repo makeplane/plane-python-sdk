@@ -51,7 +51,7 @@ class V2Transport:
         )
         payload = self._handle(response)
         if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
-            raise ValueError("Plane API did not confirm PQL. Upgrade the API before using PQL.")
+            raise ValueError("Plane API did not confirm the PQL filter. Upgrade the API.")
         return payload
 
     def _headers(self) -> dict[str, str]:
