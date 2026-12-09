@@ -694,6 +694,97 @@ def test_attachment_download_rejects_storage_errors_and_over_limit_body(
     assert len(responses.calls) == 2
 
 
+DESCRIPTION_ASSET = f"{BASE}/w1/description-assets/img1/"
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("credentials", "header", "value"),
+    [
+        ({"api_key": "key"}, "X-Api-Key", "key"),
+        ({"access_token": "token"}, "Authorization", "Bearer token"),
+    ],
+)
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Content-Type": "Image/PNG; charset=binary"},
+        {"Content-Type": "", "Content-Disposition": 'attachment; filename="example.png"'},
+    ],
+)
+def test_description_asset_download_uses_a_separate_storage_request(
+    credentials, header, value, headers
+):
+    client = PlaneClient(base_url="https://api.example.com", **credentials)
+    items = client.v2.workspaces.projects.work_items
+    items.transport.session.cookies.set("sessionid", "plane-session")
+    api = responses.get(DESCRIPTION_ASSET, status=302, headers={"Location": STORAGE_URL})
+    storage = responses.get(STORAGE_URL, body=b"fixture", headers=headers)
+
+    result = items.download_description_asset(
+        "acme", "ENG", "w1", "img1", max_bytes=7, allowed_content_types={"image/png"}
+    )
+
+    assert (result.data, result.content_type) == (b"fixture", "image/png")
+    assert len(responses.calls) == 2
+    assert api.calls[0].request.headers[header] == value
+    assert api.calls[0].request.headers["Cookie"] == "sessionid=plane-session"
+    assert {"x-api-key", "authorization", "cookie"}.isdisjoint(
+        name.lower() for name in storage.calls[0].request.headers
+    )
+
+
+@responses.activate
+@pytest.mark.parametrize("status", [403, 404, 500])
+def test_description_asset_api_errors_preserve_problem_status(work_items, status):
+    responses.get(
+        DESCRIPTION_ASSET,
+        status=status,
+        json={"status": status, "code": "fixture_error", "detail": "Download unavailable."},
+    )
+
+    with pytest.raises(PlaneAPIError, match="Download unavailable") as error:
+        work_items.download_description_asset("acme", "ENG", "w1", "img1")
+    assert error.value.status == status
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_missing_description_asset_location_prevents_a_storage_request(work_items):
+    responses.get(DESCRIPTION_ASSET, status=302)
+
+    with pytest.raises(PlaneError, match="missing the Location"):
+        work_items.download_description_asset("acme", "ENG", "w1", "img1")
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("status", "media_type", "message"),
+    [
+        (200, "image/svg+xml", "Unsupported content type"),
+        (200, "image/png", "exceeds the 3 byte limit"),
+        (302, "image/png", "storage returned HTTP 302"),
+        (503, "image/png", "storage returned HTTP 503"),
+    ],
+)
+def test_description_asset_storage_errors_and_limits(work_items, status, media_type, message):
+    responses.get(DESCRIPTION_ASSET, status=302, headers={"Location": STORAGE_URL})
+    responses.get(
+        STORAGE_URL,
+        status=status,
+        content_type=media_type,
+        headers={"Location": "https://api.example.com/unexpected"},
+        body=b"four",
+    )
+
+    with pytest.raises(PlaneError, match=message):
+        work_items.download_description_asset(
+            "acme", "ENG", "w1", "img1", max_bytes=3, allowed_content_types={"image/png"}
+        )
+    assert len(responses.calls) == 2
+
+
 @responses.activate
 def test_work_item_links_take_three_ids(links: WorkItemLinks) -> None:
     responses.get(
