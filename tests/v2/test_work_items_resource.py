@@ -50,6 +50,45 @@ def work_items(config: Configuration) -> WorkItems:
 
 
 @responses.activate
+def test_custom_field_clear_preserves_nested_null_and_omits_other_properties(work_items: WorkItems):
+    responses.patch(f"{BASE}/ENG-1/", json={"id": "wi-1"})
+    work_items.update(
+        "acme", "ENG", "ENG-1", UpdateWorkItem(custom_fields={"notes": None}), fields=["id"]
+    )
+    assert json.loads(responses.calls[0].request.body) == {"custom_fields": {"notes": None}}
+
+
+@responses.activate
+def test_custom_field_rows_are_opt_in_and_can_be_resolved_by_uuid_or_name(work_items: WorkItems):
+    field_id = "34a54c21-5915-4f86-a4d1-0586a214d400"
+    responses.get(
+        f"{BASE}/ENG-1/",
+        json={
+            "id": "wi-1",
+            "custom_fields": {
+                "check": {
+                    "id": field_id,
+                    "value": False,
+                    "value_detail": None,
+                    "value_type": "BOOLEAN",
+                    "rows": [
+                        {"id": "row-1", "value": False, "created_at": "old", "updated_at": "new"}
+                    ],
+                }
+            },
+        },
+    )
+    row = work_items.retrieve(
+        "acme", "ENG", "ENG-1", fields=["id", "custom_fields"], include_custom_field_rows=True
+    )
+    assert "include_custom_field_rows=true" in responses.calls[0].request.url
+    field = row.get_custom_field("check")
+    assert field == row.get_custom_field(field_id.upper())
+    assert field.rows[0].value is False
+    assert row.get_custom_field("missing") is None
+
+
+@responses.activate
 def test_list_work_items(work_items: WorkItems) -> None:
     responses.get(
         f"{BASE}/",
