@@ -4867,23 +4867,32 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
             "module_ids",
             "name",
             "parent_id",
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "work_items_partial_update": frozenset(
@@ -4919,6 +4928,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "created_at",
             "created_by_id",
             "custom_fields",
+            "description_html",
             "cycle_id",
             "id",
             "identifier",
@@ -6270,23 +6280,32 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
             "module_ids",
             "name",
             "parent_id",
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspaces_retrieve": frozenset(
@@ -6591,7 +6610,17 @@ EXPAND: dict[str, frozenset[str]] = {
         ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
     ),
     "work_items_list": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
     ),
     "work_items_partial_update": frozenset(
         ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
@@ -6630,7 +6659,17 @@ EXPAND: dict[str, frozenset[str]] = {
     "workspace_views_partial_update": frozenset(["owned_by"]),
     "workspace_views_retrieve": frozenset(["owned_by"]),
     "workspace_work_items_list": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
     ),
 }
 
@@ -10563,23 +10602,32 @@ WorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
     "module_ids",
     "name",
     "parent_id",
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkItemsPartialUpdateField = Literal[
     "all",
@@ -10611,6 +10659,7 @@ WorkItemsRetrieveField = Literal[
     "created_at",
     "created_by_id",
     "custom_fields",
+    "description_html",
     "cycle_id",
     "id",
     "identifier",
@@ -11725,23 +11774,32 @@ WorkspaceWorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
     "module_ids",
     "name",
     "parent_id",
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspacesRetrieveField = Literal[
     "all",
@@ -12327,11 +12385,15 @@ class WorkItemsListFilters(TypedDict, total=False):
     assignee_id__isnull: bool
     created_at__gte: str
     created_at__lte: str
+    customer_id: str
+    customer_id__in: Sequence[str]
     cycle_id: str
     cycle_id__in: Sequence[str]
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    initiative_id: str
+    initiative_id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
@@ -12347,6 +12409,8 @@ class WorkItemsListFilters(TypedDict, total=False):
     priority__in: Sequence[str]
     project_id: str
     project_id__in: Sequence[str]
+    release_id: str
+    release_id__in: Sequence[str]
     search: str
     sequence_id: int
     start_date__gte: str
@@ -12528,11 +12592,15 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     assignee_id__isnull: bool
     created_at__gte: str
     created_at__lte: str
+    customer_id: str
+    customer_id__in: Sequence[str]
     cycle_id: str
     cycle_id__in: Sequence[str]
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    initiative_id: str
+    initiative_id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
@@ -12548,6 +12616,8 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     priority__in: Sequence[str]
     project_id: str
     project_id__in: Sequence[str]
+    release_id: str
+    release_id__in: Sequence[str]
     search: str
     sequence_id: int
     start_date__gte: str

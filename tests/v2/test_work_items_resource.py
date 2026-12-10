@@ -899,3 +899,38 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         "subscribers",
     ):
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
+
+
+@responses.activate
+def test_list_requires_confirmation_when_the_caller_opts_in(work_items):
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(ValueError, match="did not confirm the PQL filter"):
+        work_items.list("acme", "ENG", pql='priority = "urgent"', require_pql_confirmation=True)
+
+
+@responses.activate
+def test_list_preserves_expansions_with_sparse_fields(work_items):
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [
+                {
+                    "id": "1",
+                    "description_html": "<p>Details</p>",
+                    "state": {"id": "s", "name": "Todo"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+        },
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+    result = work_items.list(
+        "acme",
+        "ENG",
+        fields=["id", "description_html"],
+        expand=["state"],
+        pql='priority = "urgent"',
+        require_pql_confirmation=True,
+    )
+    assert result.data[0].description_html == "<p>Details</p>"
+    assert result.data[0].state["id"] == "s"

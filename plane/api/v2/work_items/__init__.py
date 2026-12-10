@@ -103,6 +103,7 @@ class WorkItems(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkItemsListFilters],
     ) -> Page[LoadedWorkItem]:
         """One page of work items in this project.
@@ -121,10 +122,12 @@ class WorkItems(
                 "count": count,
                 **filters,
             },
+            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        row_fields = [*fields, *expand] if fields and expand else fields
+        return self._load_page(page, slug, project, fields=row_fields)
 
     def iterate(
         self,
