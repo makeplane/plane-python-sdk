@@ -18,6 +18,20 @@ def workspace_work_items(config: Configuration) -> WorkspaceWorkItems:
     return WorkspaceWorkItems(V2Transport(config))
 
 
+@pytest.mark.parametrize(
+    "field", ["archived_at", "completed_at", "name", "start_date", "state__group", "state__name", "target_date"]
+)
+@pytest.mark.parametrize("descending", [False, True])
+@responses.activate
+def test_list_sends_legacy_order_by(workspace_work_items, field, descending) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    order_by = f"-{field}" if descending else field
+
+    workspace_work_items.list("acme", order_by=order_by)
+
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {"order_by": [order_by]}
+
+
 @responses.activate
 def test_list_sends_pql_and_archive_filter(workspace_work_items) -> None:
     responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
