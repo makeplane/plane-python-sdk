@@ -19,7 +19,16 @@ def workspace_work_items(config: Configuration) -> WorkspaceWorkItems:
 
 
 @pytest.mark.parametrize(
-    "field", ["archived_at", "completed_at", "name", "start_date", "state__group", "state__name", "target_date"]
+    "field",
+    [
+        "archived_at",
+        "completed_at",
+        "name",
+        "start_date",
+        "state__group",
+        "state__name",
+        "target_date",
+    ],
 )
 @pytest.mark.parametrize("descending", [False, True])
 @responses.activate
