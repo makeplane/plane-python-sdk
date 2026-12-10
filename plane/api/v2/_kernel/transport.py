@@ -8,7 +8,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from ....config import Configuration
-from .errors import PlaneAPIError
+from .errors import PlaneAPIError, PQLConfirmationError
 
 API_V2_PREFIX = "/api/v2"
 
@@ -51,7 +51,7 @@ class V2Transport:
         )
         payload = self._handle(response)
         if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
-            raise ValueError("Plane API did not confirm the PQL filter. Upgrade the API.")
+            raise PQLConfirmationError("Plane API did not confirm the PQL filter. Upgrade the API.")
         return payload
 
     def _headers(self) -> dict[str, str]:

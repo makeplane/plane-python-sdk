@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -23,6 +23,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -901,11 +902,50 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
 
 
+@pytest.fixture(params=["project", "workspace"])
+def pql_listing(config, request):
+    workspaces = V2Namespace(config).workspaces
+    if request.param == "workspace":
+        return (
+            workspaces.work_items.list,
+            ("acme",),
+            "https://api.example.com/api/v2/workspaces/acme/work-items/",
+        )
+    return workspaces.projects.work_items.list, ("acme", "ENG"), f"{BASE}/"
+
+
 @responses.activate
-def test_list_requires_confirmation_when_the_caller_opts_in(work_items):
-    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
-    with pytest.raises(ValueError, match="did not confirm the PQL filter"):
-        work_items.list("acme", "ENG", pql='priority = "urgent"', require_pql_confirmation=True)
+def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
+        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
+
+    assert isinstance(error.value, PQLConfirmationError)
+    assert isinstance(error.value, ValueError)
+    assert error.value.status_code is None
+
+
+@responses.activate
+def test_list_accepts_a_confirmed_filter(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(
+        url,
+        json={"data": [], "pagination": {"style": "offset"}},
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+
+    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+
+
+@responses.activate
+def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
+
+    with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
+        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+    assert error.value.status_code == 400
 
 
 @responses.activate
