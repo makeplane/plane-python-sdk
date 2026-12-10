@@ -1,6 +1,4 @@
-"""Customer requests (api_v2). `work_item_ids` on `CreateCustomerRequest`/
-`UpdateCustomerRequest` links the request to work items but is write-only,
-not echoed back on `CustomerRequest`."""
+"""Customer requests and request-scoped work item links (api_v2)."""
 
 from __future__ import annotations
 
@@ -8,7 +6,13 @@ from collections.abc import Iterator, Sequence
 
 from typing_extensions import Unpack
 
-from ....models.v2.customers import CreateCustomerRequest, CustomerRequest, UpdateCustomerRequest
+from ....models.v2.customers import (
+    CreateCustomerRequest,
+    CustomerRequest,
+    CustomerWorkItemManageRequest,
+    CustomerWorkItemManageResponse,
+    UpdateCustomerRequest,
+)
 from .._generated.constants import (
     CustomerRequestsCreateField,
     CustomerRequestsListField,
@@ -24,12 +28,14 @@ from .._kernel.resource import V2Resource
 class CustomerRequests(V2Resource[CustomerRequest, CreateCustomerRequest, UpdateCustomerRequest]):
     path = "/workspaces/{slug}/customers/{customer_id}/requests/"
     model = CustomerRequest
+    extra_paths = {"manage_work_items": f"{path}{{request_id}}/work-items/"}
     operations = {
         "list": "customer_requests_list",
         "retrieve": "customer_requests_retrieve",
         "create": "customer_requests_create",
         "update": "customer_requests_partial_update",
         "delete": "customer_requests_destroy",
+        "manage_work_items": "customer_requests_work_items_manage",
     }
 
     def list(
@@ -126,6 +132,17 @@ class CustomerRequests(V2Resource[CustomerRequest, CreateCustomerRequest, Update
             slug=slug,
             customer_id=customer,
         )
+
+    def manage_work_items(
+        self, slug: str, customer: str, request: str, data: CustomerWorkItemManageRequest
+    ) -> CustomerWorkItemManageResponse:
+        """Atomically add or remove eligible links and return the IDs that changed."""
+        payload = self.transport.request(
+            "POST",
+            self.url_for("manage_work_items", slug=slug, customer_id=customer, request_id=request),
+            json=data.model_dump(mode="json", exclude_none=True),
+        )
+        return CustomerWorkItemManageResponse.model_validate(payload)
 
     def delete(self, slug: str, customer: str, request: str) -> None:
         return self._delete(pk=request, slug=slug, customer_id=customer)

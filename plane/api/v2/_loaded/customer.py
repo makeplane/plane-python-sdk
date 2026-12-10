@@ -24,6 +24,7 @@ if TYPE_CHECKING:
         retrieve = staticmethod(bind2(CustomerRequests.retrieve))
         create = staticmethod(bind2(CustomerRequests.create))
         update = staticmethod(bind2(CustomerRequests.update))
+        manage_work_items = staticmethod(bind2(CustomerRequests.manage_work_items))
         delete = staticmethod(bind2(CustomerRequests.delete))
 
     class _OwnedCustomerPropertyValues(Owned["CustomerPropertyValues"]):

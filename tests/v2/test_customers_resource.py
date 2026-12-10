@@ -146,6 +146,23 @@ def test_work_items_manage_posts_both_sides_and_returns_affected_ids(customers: 
 
 
 @responses.activate
+def test_customer_request_manage_work_items_posts_one_atomic_delta(customers: Customers) -> None:
+    responses.get(f"{BASE}/cu1/", json={"id": "cu1", "name": "Acme Inc"})
+    url = f"{BASE}/cu1/requests/cr1/work-items/"
+    responses.post(url, json={"added": ["new"], "removed": ["old"]})
+
+    customer = customers.retrieve("acme", "cu1")
+    result = customer.requests.manage_work_items(
+        "cr1", CustomerWorkItemManageRequest(add=["new"], remove=["old"])
+    )
+
+    assert result.model_dump() == {"added": ["new"], "removed": ["old"]}
+    _, call = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == {"add": ["new"], "remove": ["old"]}
+
+
+@responses.activate
 def test_work_items_manage_preserves_api_error(customers: Customers) -> None:
     responses.post(
         f"{BASE}/cu1/work-items/",
