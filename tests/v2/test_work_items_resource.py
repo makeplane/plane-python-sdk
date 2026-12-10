@@ -948,8 +948,10 @@ def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
     assert error.value.status_code == 400
 
 
+@pytest.mark.parametrize("fields", [["id", "description_html"], "id, description_html"])
+@pytest.mark.parametrize("expand", [["state"], "state"])
 @responses.activate
-def test_list_preserves_expansions_with_sparse_fields(work_items):
+def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand):
     responses.get(
         f"{BASE}/",
         json={
@@ -967,8 +969,8 @@ def test_list_preserves_expansions_with_sparse_fields(work_items):
     result = work_items.list(
         "acme",
         "ENG",
-        fields=["id", "description_html"],
-        expand=["state"],
+        fields=fields,
+        expand=expand,
         pql='priority = "urgent"',
         require_pql_confirmation=True,
     )

@@ -126,7 +126,11 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        row_fields = [*fields, *expand] if fields and expand else fields
+        row_fields = fields
+        if fields and expand:
+            requested = fields.split(",") if isinstance(fields, str) else fields
+            expanded = expand.split(",") if isinstance(expand, str) else expand
+            row_fields = [name.strip() for name in (*requested, *expanded) if name.strip()]
         return self._load_page(page, slug, project, fields=row_fields)
 
     def iterate(
