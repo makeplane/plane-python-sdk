@@ -23,6 +23,7 @@ from .._generated.constants import (
 )
 from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
+from .work_items import _manage_customer_work_items
 
 
 class CustomerRequests(V2Resource[CustomerRequest, CreateCustomerRequest, UpdateCustomerRequest]):
@@ -137,12 +138,11 @@ class CustomerRequests(V2Resource[CustomerRequest, CreateCustomerRequest, Update
         self, slug: str, customer: str, request: str, data: CustomerWorkItemManageRequest
     ) -> CustomerWorkItemManageResponse:
         """Atomically add or remove eligible links and return the IDs that changed."""
-        payload = self.transport.request(
-            "POST",
+        return _manage_customer_work_items(
+            self.transport,
             self.url_for("manage_work_items", slug=slug, customer_id=customer, request_id=request),
-            json=data.model_dump(mode="json", exclude_none=True),
+            data,
         )
-        return CustomerWorkItemManageResponse.model_validate(payload)
 
     def delete(self, slug: str, customer: str, request: str) -> None:
         return self._delete(pk=request, slug=slug, customer_id=customer)

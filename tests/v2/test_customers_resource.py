@@ -162,6 +162,17 @@ def test_customer_request_manage_work_items_posts_one_atomic_delta(customers: Cu
     assert json.loads(call.request.body) == {"add": ["new"], "remove": ["old"]}
 
 
+@pytest.mark.parametrize("side", ["add", "remove"])
+@responses.activate
+def test_combined_customer_bridges_reject_oversized_lists(customers, side):
+    data = CustomerWorkItemManageRequest(**{side: [f"wi-{i}" for i in range(101)]})
+    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
+        customers.work_items.manage("acme", "cu1", data)
+    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
+        customers.requests.manage_work_items("acme", "cu1", "cr1", data)
+    assert not responses.calls
+
+
 @responses.activate
 def test_work_items_manage_preserves_api_error(customers: Customers) -> None:
     responses.post(
