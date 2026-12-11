@@ -50,12 +50,16 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customer_requests_retrieve",
         "customer_requests_work_items_manage",
         "customers_create",
+        "customers_delete_by_external_reference",
         "customers_destroy",
         "customers_list",
         "customers_partial_update",
         "customers_retrieve",
         "customers_upsert",
+        "customers_upsert_by_name",
         "customers_work_items",
+        "customers_work_items_list",
+        "customers_work_items_manage_all_links",
         "cycles_archive",
         "cycles_bulk_create",
         "cycles_bulk_delete",
@@ -1082,6 +1086,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
+            "updated_at",
+            "updated_by_id",
             "website_url",
         ]
     ),
@@ -1158,6 +1164,66 @@ FIELDS: dict[str, frozenset[str]] = {
             "revenue",
             "stage",
             "website_url",
+        ]
+    ),
+    "customers_upsert_by_name": frozenset(
+        [
+            "all",
+            "archived_at",
+            "contract_status",
+            "created_at",
+            "created_by_id",
+            "customer_request_count",
+            "description",
+            "description_html",
+            "domain",
+            "email",
+            "employees",
+            "external_id",
+            "external_source",
+            "id",
+            "logo_asset_id",
+            "logo_props",
+            "logo_url",
+            "name",
+            "revenue",
+            "stage",
+            "updated_at",
+            "updated_by_id",
+            "website_url",
+        ]
+    ),
+    "customers_work_items_list": frozenset(
+        [
+            "all",
+            "archived_at",
+            "assignee_ids",
+            "completed_at",
+            "created_at",
+            "created_by_id",
+            "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
+            "id",
+            "identifier",
+            "is_draft",
+            "label_ids",
+            "milestone_id",
+            "module_ids",
+            "name",
+            "parent_id",
+            "priority",
+            "project_id",
+            "sequence_id",
+            "sort_order",
+            "start_date",
+            "state_id",
+            "target_date",
+            "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "cycles_create": frozenset(
@@ -6286,6 +6352,19 @@ EXPAND: dict[str, frozenset[str]] = {
     "comments_list": frozenset(["actor", "agent_run"]),
     "comments_partial_update": frozenset(["actor", "agent_run"]),
     "comments_retrieve": frozenset(["actor", "agent_run"]),
+    "customers_work_items_list": frozenset(
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
+    ),
     "cycles_create": frozenset(["owned_by"]),
     "cycles_destroy": frozenset(["owned_by"]),
     "cycles_list": frozenset(["owned_by"]),
@@ -6418,6 +6497,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "customer_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "customer_requests_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "customers_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "customers_work_items_list": frozenset(["count", "offset", "per_page"]),
     "cycles_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "dashboards_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "estimate_points_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -7072,6 +7152,8 @@ CustomersListField = Literal[
     "name",
     "revenue",
     "stage",
+    "updated_at",
+    "updated_by_id",
     "website_url",
 ]
 CustomersPartialUpdateField = Literal[
@@ -7120,6 +7202,32 @@ CustomersRetrieveField = Literal[
     "stage",
     "website_url",
 ]
+CustomersUpsertByNameField = Literal[
+    "all",
+    "archived_at",
+    "contract_status",
+    "created_at",
+    "created_by_id",
+    "customer_request_count",
+    "description",
+    "description_html",
+    "domain",
+    "email",
+    "employees",
+    "external_id",
+    "external_source",
+    "id",
+    "logo_asset_id",
+    "logo_props",
+    "logo_url",
+    "name",
+    "revenue",
+    "stage",
+    "updated_at",
+    "updated_by_id",
+    "website_url",
+]
+
 CustomersUpsertField = Literal[
     "all",
     "archived_at",
@@ -7143,6 +7251,38 @@ CustomersUpsertField = Literal[
     "stage",
     "website_url",
 ]
+CustomersWorkItemsListField = Literal[
+    "all",
+    "archived_at",
+    "assignee_ids",
+    "completed_at",
+    "created_at",
+    "created_by_id",
+    "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
+    "id",
+    "identifier",
+    "is_draft",
+    "label_ids",
+    "milestone_id",
+    "module_ids",
+    "name",
+    "parent_id",
+    "priority",
+    "project_id",
+    "sequence_id",
+    "sort_order",
+    "start_date",
+    "state_id",
+    "target_date",
+    "type_id",
+    "updated_at",
+    "updated_by_id",
+]
+
 CyclesCreateField = Literal[
     "all",
     "created_at",
@@ -11724,14 +11864,25 @@ class CustomerRequestsListFilters(TypedDict, total=False):
     search: str
 
 
+class CustomersDeleteByExternalReferenceFilters(TypedDict, total=False):
+    external_id: str
+    external_source: str
+
+
 class CustomersListFilters(TypedDict, total=False):
     contract_status: str
     domain: str
     external_id: str
     external_source: str
     name: str
+    name__icontains: str
     search: str
     stage: str
+
+
+class CustomersWorkItemsListFilters(TypedDict, total=False):
+    customer_request_id: str
+    work_item_search: str
 
 
 class CyclesListFilters(TypedDict, total=False):
