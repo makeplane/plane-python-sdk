@@ -12096,6 +12096,14 @@ class WorkItemsListFilters(TypedDict, total=False):
     updated_at__lte: str
 
 
+class WorkItemsPartialUpdateFilters(TypedDict, total=False):
+    include_custom_field_rows: bool
+
+
+class WorkItemsRetrieveFilters(TypedDict, total=False):
+    include_custom_field_rows: bool
+
+
 class WorkflowsListFilters(TypedDict, total=False):
     search: str
 
