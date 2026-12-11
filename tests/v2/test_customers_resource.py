@@ -411,8 +411,6 @@ def test_customer_work_item_listing_can_expand_and_skip_count(customers: Custome
     )
     page = customers.work_items.list("acme", "cu1", expand=("state",), count=False)
     assert page.data[0].id == "wi1"
-    assert body == {"values": {"prop-1": ["Enterprise"]}}
-    assert responses.calls[0].request.url == f"{BASE}/cu1/property-values/"
 
 
 @responses.activate
