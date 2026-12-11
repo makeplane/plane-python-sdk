@@ -1,5 +1,4 @@
-"""Module models for api_v2; `member_ids` is read-only -- module membership management is out of
-scope for this resource."""
+"""Module models for API v2."""
 
 from __future__ import annotations
 
@@ -44,6 +43,8 @@ class CreateModule(BaseModel):
     """Must not be earlier than `start_date`."""
     status: ModuleStatus | None = None
     lead_id: str | None = None
+    member_ids: list[str] | None = None
+    """Replacement membership. Omit to preserve it or pass [] to clear it."""
     sort_order: float | None = None
     logo_props: dict[str, object] | None = None
     external_id: str | None = None
@@ -61,6 +62,8 @@ class UpdateModule(BaseModel):
     target_date: date | None = None
     status: ModuleStatus | None = None
     lead_id: str | None = None
+    member_ids: list[str] | None = None
+    """Replacement membership. Omit to preserve it or pass [] to clear it."""
     sort_order: float | None = None
     logo_props: dict[str, object] | None = None
     external_id: str | None = None

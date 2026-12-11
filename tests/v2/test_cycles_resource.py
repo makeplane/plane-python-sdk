@@ -2,6 +2,7 @@
 bridge (`add`/`remove`)."""
 
 import json
+from datetime import date, datetime
 
 import pytest
 import responses
@@ -256,3 +257,95 @@ def test_work_items_bridge_rejects_empty_or_oversized_ids(cycles: Cycles) -> Non
         cycles.work_items.remove("acme", "ENG", "1", [f"wi-{i}" for i in range(101)])
 
     assert len(responses.calls) == 0
+
+
+@responses.activate
+def test_date_only_cycle_writes_preserve_the_calendar_date(cycles: Cycles) -> None:
+    responses.post(f"{BASE}/", json={"id": "1"}, status=201)
+    responses.patch(f"{BASE}/1/", json={"id": "1"})
+    responses.post(f"{BASE}/upsert/", json={"id": "1"})
+
+    cycles.create(
+        "acme",
+        "ENG",
+        CreateCycle.model_validate(
+            {"name": "Sprint", "start_date": "2026-12-30", "end_date": "2026-12-31"}
+        ),
+    )
+    cycles.update("acme", "ENG", "1", UpdateCycle(end_date=date(2027, 1, 1)))
+    cycles.upsert(
+        "acme",
+        "ENG",
+        CreateCycle.model_validate(
+            {
+                "name": "Sprint",
+                "external_source": "source",
+                "external_id": "cycle",
+                "end_date": "2027-01-01",
+            }
+        ),
+    )
+
+    assert json.loads(responses.calls[0].request.body) == {
+        "name": "Sprint",
+        "start_date": "2026-12-30",
+        "end_date": "2026-12-31",
+    }
+    assert json.loads(responses.calls[1].request.body) == {"end_date": "2027-01-01"}
+    assert json.loads(responses.calls[2].request.body) == {
+        "name": "Sprint",
+        "external_source": "source",
+        "external_id": "cycle",
+        "end_date": "2027-01-01",
+    }
+
+
+def test_cycle_write_models_keep_explicit_midnight_timestamps() -> None:
+    model = UpdateCycle.model_validate(
+        {
+            "start_date": "2026-12-31T00:00:00",
+            "end_date": "2026-12-31T00:00:00-08:00",
+        }
+    )
+
+    assert isinstance(model.start_date, datetime)
+    assert isinstance(model.end_date, datetime)
+    assert model.model_dump(mode="json", exclude_none=True) == {
+        "start_date": "2026-12-31T00:00:00",
+        "end_date": "2026-12-31T00:00:00-08:00",
+    }
+
+
+@pytest.mark.parametrize("complete_running", [False, True])
+@responses.activate
+def test_archive_cycle(cycles: Cycles, complete_running: bool) -> None:
+    responses.post(f"{BASE}/1/archive/", status=204)
+
+    assert cycles.archive("acme", "ENG", "1", complete_running=complete_running) is None
+    request = responses.calls[0].request
+    if complete_running:
+        assert json.loads(request.body) == {"complete_running": True}
+    else:
+        assert request.body is None
+
+
+@responses.activate
+def test_cycle_writes_distinguish_omission_from_null(cycles: Cycles) -> None:
+    row = {"id": "1", "name": "Sprint"}
+    responses.post(f"{BASE}/", status=201, json=row)
+    responses.patch(f"{BASE}/1/", json=row)
+    responses.post(f"{BASE}/upsert/", status=200, json=row)
+
+    cycles.create("acme", "ENG", CreateCycle(name="Sprint", start_date=None))
+    cycles.update("acme", "ENG", "1", UpdateCycle(end_date=None))
+    cycles.upsert(
+        "acme",
+        "ENG",
+        CreateCycle(name="Sprint", external_source="test", external_id="1", end_date=None),
+    )
+
+    assert [json.loads(call.request.body) for call in responses.calls] == [
+        {"name": "Sprint", "start_date": None},
+        {"end_date": None},
+        {"name": "Sprint", "external_source": "test", "external_id": "1", "end_date": None},
+    ]

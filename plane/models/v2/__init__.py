@@ -75,9 +75,11 @@ from .customer_properties import (
     CreateCustomerProperty,
     CreateCustomerPropertyOption,
     CustomerProperty,
+    CustomerPropertyOption,
     CustomerPropertyRelationType,
     CustomerPropertyType,
     UpdateCustomerProperty,
+    UpdateCustomerPropertyOption,
 )
 from .customers import (
     CreateCustomer,
@@ -205,8 +207,10 @@ from .projects import (
     CreateProject,
     Network,
     Project,
+    ProjectSettings,
     ProjectSummary,
     UpdateProject,
+    UpdateProjectSettings,
 )
 from .releases import (
     CreateRelease,
@@ -400,8 +404,10 @@ __all__ = [
     "Customer",
     "UpdateCustomer",
     "CustomerProperty",
+    "CustomerPropertyOption",
     "CreateCustomerPropertyOption",
     "UpdateCustomerProperty",
+    "UpdateCustomerPropertyOption",
     "CustomerPropertyRelationType",
     "CustomerPropertyType",
     "CustomerPropertyValueMap",
@@ -488,7 +494,9 @@ __all__ = [
     "UpdateProjectMember",
     "UpdateWorkspaceMember",
     "CreateProjectMember",
+    "ProjectSettings",
     "UpdateProject",
+    "UpdateProjectSettings",
     "ProjectRoleDistribution",
     "ProjectRoleDistributionEntry",
     "ProjectSummary",

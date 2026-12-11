@@ -13,7 +13,7 @@ CustomerPropertyRelationType = Literal["ISSUE", "USER"]
 
 
 class CreateCustomerPropertyOption(BaseModel):
-    """One inline option in a customer property write request."""
+    """A new option. The API assigns its ID."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -24,8 +24,21 @@ class CreateCustomerPropertyOption(BaseModel):
     is_default: bool | None = None
 
 
+class UpdateCustomerPropertyOption(BaseModel):
+    """Edit an option by ID or append a new option by name."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str | None = None
+    name: str | None = None
+    description: str | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+    is_default: bool | None = None
+
+
 class CustomerPropertyOption(BaseModel):
-    """One option on a returned customer property."""
+    """An option returned with its stable ID."""
 
     model_config = ConfigDict(extra="allow")
 
@@ -104,7 +117,7 @@ class UpdateCustomerProperty(BaseModel):
     is_multi: bool | None = None
     is_required: bool | None = None
     default_value: list[str] | None = None
-    options: list[CreateCustomerPropertyOption] | None = None
+    options: list[UpdateCustomerPropertyOption | CreateCustomerPropertyOption] | None = None
     relation_type: CustomerPropertyRelationType | None = None
     settings: Any | None = None
     logo_props: Any | None = None
