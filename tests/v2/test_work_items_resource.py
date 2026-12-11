@@ -6,6 +6,7 @@ identically either way now that `V2Resource.__init__` binds no scope, and the tr
 wiring itself is proved by `tests/v2/test_tree.py`."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -926,3 +927,33 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         "subscribers",
     ):
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
+
+
+@pytest.mark.parametrize("workspace_scope", [False, True])
+@responses.activate
+def test_milestone_filters_and_membership_fields_serialize(config, workspace_scope):
+    client = V2Namespace(config)
+    work_items = (
+        client.workspaces.work_items if workspace_scope else client.workspaces.projects.work_items
+    )
+    args = ("acme",) if workspace_scope else ("acme", "ENG")
+    url = BASE.replace("/projects/ENG", "") if workspace_scope else BASE
+    milestone = "49c2afcf-9154-59fa-9711-3903f81344cb"
+    other = "40a48b6d-07fa-56be-92cd-328785c436e1"
+    responses.get(
+        f"{url}/",
+        json={
+            "data": [{"id": "one", "milestone_membership_id": "membership"}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    for filters, expected in (
+        ({"milestone_id": milestone}, {"milestone_id": [milestone]}),
+        ({"milestone_id__in": [milestone, other]}, {"milestone_id__in": [f"{milestone},{other}"]}),
+        ({"milestone_id__isnull": True}, {"milestone_id__isnull": ["true"]}),
+        ({"milestone_id__isnull": False}, {"milestone_id__isnull": ["false"]}),
+    ):
+        page = work_items.list(*args, fields=["id", "milestone_membership_id"], **filters)
+        assert page.data[0].milestone_membership_id == "membership"
+        query = parse_qs(urlsplit(responses.calls[-1].request.url).query)
+        assert query == {"fields": ["id,milestone_membership_id"], **expected}
