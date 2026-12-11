@@ -36,13 +36,17 @@ class Customers(
     model = Customer
     loaded_model = LoadedCustomer
     loaded_names = ("slug", "customer")
-    extra_paths = {"delete_by_external_reference": f"{path}by-external-reference/"}
+    extra_paths = {
+        "delete_by_external_reference": f"{path}by-external-reference/",
+        "upsert_by_name": f"{path}upsert-by-name/",
+    }
     operations = {
         "list": "customers_list",
         "retrieve": "customers_retrieve",
         "create": "customers_create",
         "update": "customers_partial_update",
         "upsert": "customers_upsert",
+        "upsert_by_name": "customers_upsert_by_name",
         "delete": "customers_destroy",
         "delete_by_external_reference": "customers_delete_by_external_reference",
     }
@@ -169,3 +173,8 @@ class Customers(
         """Reconciles on (external_source, external_id) when both are set."""
         row = self._upsert(data, params={"fields": fields}, slug=slug)
         return self._load(row, slug, fields=fields)
+
+    def upsert_by_name(self, slug: str, data: CreateCustomer) -> LoadedCustomer:
+        """Reconcile by external reference first, then by exact name."""
+        row = self._custom_action("upsert_by_name", model=Customer, data=data, slug=slug)
+        return self._load(row, slug)

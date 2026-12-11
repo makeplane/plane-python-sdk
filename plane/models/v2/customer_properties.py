@@ -13,8 +13,7 @@ CustomerPropertyRelationType = Literal["ISSUE", "USER"]
 
 
 class CreateCustomerPropertyOption(BaseModel):
-    """One entry of `CreateCustomerProperty.options` / `UpdateCustomerProperty.options`
-    (write-only -- the read side returns `options` as an opaque list)."""
+    """One inline option in a customer property write request."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -23,6 +22,29 @@ class CreateCustomerPropertyOption(BaseModel):
     external_id: str | None = None
     external_source: str | None = None
     is_default: bool | None = None
+
+
+class CustomerPropertyOption(BaseModel):
+    """One option on a returned customer property."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    is_default: bool | None = None
+    sort_order: float | None = None
+    logo_props: Any | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+    parent_id: str | None = None
+    property_id: str | None = None
+    workspace_id: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    created_by_id: str | None = None
+    updated_by_id: str | None = None
 
 
 class CustomerProperty(BaseModel):
@@ -38,7 +60,7 @@ class CustomerProperty(BaseModel):
     is_multi: bool | None = None
     is_required: bool | None = None
     default_value: list[str] | None = None
-    options: list[Any] | None = None
+    options: list[CustomerPropertyOption] | None = None
     logo_props: Any | None = None
     settings: Any | None = None
     validation_rules: Any | None = None
