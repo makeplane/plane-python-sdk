@@ -246,6 +246,10 @@ class WorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    workspace_id: str | None = None
+    project_id: str | None = None
+    logged_at: datetime | None = None
+    updated_by_id: str | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
     description: str | None = None
@@ -259,6 +263,7 @@ class CreateWorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     duration: int
+    logged_at: date | datetime | None = None
     description: str | None = None
 
 
@@ -266,6 +271,7 @@ class UpdateWorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     duration: int | None = None
+    logged_at: date | datetime | None = None
     description: str | None = None
 
 
