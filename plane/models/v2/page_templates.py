@@ -17,11 +17,15 @@ class UpdatePageTemplateData(BaseModel):
     view_props: object | None = None
     logo_props: object | None = None
 
+    id: str | None = None
+    workspace: str | None = None
+    project: str | None = None
+    children: list[dict[str, object]] | None = None
+    sort_order: float | None = None
+
 
 class PageTemplateData(UpdatePageTemplateData):
     """Root seed for POST. The seed name is required."""
-
-    model_config = ConfigDict(extra="ignore")
 
     name: str = Field()
 
@@ -38,6 +42,8 @@ class PageTemplate(BaseModel):
     short_id: str | None = None
     slug: str | None = None
     project_id: str | None = None
+    workspace_id: str | None = None
+    page_count: int | None = None
     template_type: str | None = None
     template_data: dict[str, object] | None = None
     is_published: bool | None = None

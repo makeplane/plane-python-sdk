@@ -4,6 +4,7 @@ only offered on the project-scoped variant (`ProjectWorkItemTemplates.use`)."""
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
+from typing import Literal
 
 from typing_extensions import Unpack
 
@@ -49,6 +50,7 @@ class WorkspaceWorkItemTemplates(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        scope: Literal["all"] | None = None,
         **filters: Unpack[WorkspaceWorkItemTemplatesListFilters],
     ) -> Page[WorkItemTemplate]:
         """One page of workspace-level templates. `**filters` covers
@@ -62,6 +64,7 @@ class WorkspaceWorkItemTemplates(
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
+                "scope": scope,
                 **filters,
             },
             slug=slug,
@@ -76,6 +79,7 @@ class WorkspaceWorkItemTemplates(
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
+        scope: Literal["all"] | None = None,
         **filters: Unpack[WorkspaceWorkItemTemplatesListFilters],
     ) -> Iterator[WorkItemTemplate]:
         """Every workspace-level template, following pages automatically."""
@@ -86,6 +90,7 @@ class WorkspaceWorkItemTemplates(
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
+                "scope": scope,
                 **filters,
             },
             slug=slug,

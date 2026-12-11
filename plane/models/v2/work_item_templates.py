@@ -21,12 +21,11 @@ class UpdateWorkItemTemplateData(BaseModel):
     properties: object | None = None
     state: object | None = None
     type: object | None = None
+    sub_workitems: list[dict[str, object]] | None = None
 
 
 class WorkItemTemplateData(UpdateWorkItemTemplateData):
     """Seed payload for POST. The work item name is required."""
-
-    model_config = ConfigDict(extra="ignore")
 
     name: str = Field()
 
@@ -40,6 +39,7 @@ class WorkItemTemplate(BaseModel):
     short_description: str | None = None
     short_id: str | None = None
     project_id: str | None = None
+    workspace_id: str | None = None
     slug: str | None = None
     template_type: str | None = None
     template_data: dict[str, object] | None = None
