@@ -5661,9 +5661,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "description",
             "duration",
             "id",
+            "logged_at",
             "logged_by_id",
+            "project_id",
             "updated_at",
+            "updated_by_id",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "worklogs_destroy": frozenset(
@@ -5674,9 +5678,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "description",
             "duration",
             "id",
+            "logged_at",
             "logged_by_id",
+            "project_id",
             "updated_at",
+            "updated_by_id",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "worklogs_list": frozenset(
@@ -5687,9 +5695,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "description",
             "duration",
             "id",
+            "logged_at",
             "logged_by_id",
+            "project_id",
             "updated_at",
+            "updated_by_id",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "worklogs_partial_update": frozenset(
@@ -5700,9 +5712,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "description",
             "duration",
             "id",
+            "logged_at",
             "logged_by_id",
+            "project_id",
             "updated_at",
+            "updated_by_id",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "worklogs_retrieve": frozenset(
@@ -5713,9 +5729,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "description",
             "duration",
             "id",
+            "logged_at",
             "logged_by_id",
+            "project_id",
             "updated_at",
+            "updated_by_id",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "workspace_automation_activities_list": frozenset(
@@ -6822,6 +6842,40 @@ FIELDS: dict[str, frozenset[str]] = {
             "sequence",
             "updated_at",
             "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_worklogs_list": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description",
+            "duration",
+            "id",
+            "logged_at",
+            "logged_by_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
+            "workspace_id",
+        ]
+    ),
+    "workspace_worklogs_list": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "description",
+            "duration",
+            "id",
+            "logged_at",
+            "logged_by_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
             "workspace_id",
         ]
     ),
@@ -12129,9 +12183,13 @@ WorklogsCreateField = Literal[
     "description",
     "duration",
     "id",
+    "logged_at",
     "logged_by_id",
+    "project_id",
     "updated_at",
+    "updated_by_id",
     "work_item_id",
+    "workspace_id",
 ]
 WorklogsDestroyField = Literal[
     "all",
@@ -12140,9 +12198,13 @@ WorklogsDestroyField = Literal[
     "description",
     "duration",
     "id",
+    "logged_at",
     "logged_by_id",
+    "project_id",
     "updated_at",
+    "updated_by_id",
     "work_item_id",
+    "workspace_id",
 ]
 WorklogsListField = Literal[
     "all",
@@ -12151,9 +12213,13 @@ WorklogsListField = Literal[
     "description",
     "duration",
     "id",
+    "logged_at",
     "logged_by_id",
+    "project_id",
     "updated_at",
+    "updated_by_id",
     "work_item_id",
+    "workspace_id",
 ]
 WorklogsPartialUpdateField = Literal[
     "all",
@@ -12162,9 +12228,13 @@ WorklogsPartialUpdateField = Literal[
     "description",
     "duration",
     "id",
+    "logged_at",
     "logged_by_id",
+    "project_id",
     "updated_at",
+    "updated_by_id",
     "work_item_id",
+    "workspace_id",
 ]
 WorklogsRetrieveField = Literal[
     "all",
@@ -12173,9 +12243,13 @@ WorklogsRetrieveField = Literal[
     "description",
     "duration",
     "id",
+    "logged_at",
     "logged_by_id",
+    "project_id",
     "updated_at",
+    "updated_by_id",
     "work_item_id",
+    "workspace_id",
 ]
 WorkspaceAutomationActivitiesListField = Literal[
     "actor_id",
