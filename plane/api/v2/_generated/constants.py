@@ -6110,7 +6110,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "dashboards_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
-    "estimate_points_list": frozenset(["-created_at", "-id", "-key", "created_at", "id", "key"]),
+    "estimate_points_list": frozenset(["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]),
     "estimates_list": frozenset(["-created_at", "-id", "-name", "created_at", "id", "name"]),
     "group_sync_project_mappings_list": frozenset(
         ["-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"]
@@ -11540,7 +11540,7 @@ CyclesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "
 DashboardsListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
-EstimatePointsListOrderBy = Literal["-created_at", "-id", "-key", "created_at", "id", "key"]
+EstimatePointsListOrderBy = Literal["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]
 EstimatesListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
 GroupSyncProjectMappingsListOrderBy = Literal[
     "-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"

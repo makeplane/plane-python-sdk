@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from .common import BulkWriteResponse
+
 EstimateType = Literal["categories", "points", "time"]
 
 
@@ -24,6 +26,10 @@ class EstimatePoint(BaseModel):
     external_source: str | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
+
+
+class EstimatePointBulkCreateResponse(BulkWriteResponse):
+    points: list[EstimatePoint] | None = None
 
 
 class Estimate(BaseModel):
