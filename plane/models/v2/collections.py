@@ -8,6 +8,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .common import CursorPage
+from .pages import Page
+
 CollectionAccess = Literal[0, 1]  # 0 = Public, 1 = Private
 CollectionMemberAccess = Literal[0, 1, 2]  # 0 = View, 1 = Comment, 2 = Edit
 CollectionMemberSource = Literal["manual", "group_sync"]
@@ -149,6 +152,19 @@ class CollectionPagesManageResult(BaseModel):
     added: list[str] = []
     removed: list[str] = []
     memberships: list[CollectionPageMembership] = Field(default_factory=list)
+
+
+class CollectionAttachedPage(Page):
+    """A visible attached page with optional collection metadata and summary."""
+
+    page_summary: dict[str, object] | None = None
+
+
+class CollectionPagesCursorPage(CursorPage[CollectionAttachedPage]):
+    """Keyset page with optional filtered total and a reverse cursor."""
+
+    prev_cursor: str | None = None
+    total_count: int | None = None
 
 
 class CollectionPageSearch(BaseModel):

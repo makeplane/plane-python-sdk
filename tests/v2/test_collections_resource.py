@@ -351,3 +351,81 @@ def test_delete_can_keep_public_pages_unarchived(collections: Collections) -> No
     responses.delete(f"{BASE}/c1/", status=204)
     collections.delete("acme", "c1", archive_pages=False)
     assert responses.calls[0].request.url == f"{BASE}/c1/?archive_pages=false"
+
+
+@responses.activate
+def test_list_attached_pages_with_filters_and_offset(collections: Collections) -> None:
+    responses.get(
+        f"{BASE}/c1/pages/",
+        json={
+            "data": [
+                {
+                    "id": "p2",
+                    "parent_id": "p0",
+                    "page_collection_id": "link2",
+                    "page_summary": {"id": "p2", "name": "Migration & setup"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+            "total_count": 3,
+            "next": 2,
+            "previous": 0,
+        },
+    )
+    page = collections.pages.list(
+        "acme",
+        "c1",
+        search="Migration & setup",
+        parent_id="p0",
+        per_page=1,
+        offset=1,
+        include_page_summary=True,
+    )
+
+    assert page.data[0].page_collection_id == "link2"
+    assert page.data[0].page_summary == {"id": "p2", "name": "Migration & setup"}
+    assert page.pagination.style == "offset"
+    assert page.total_count == 3 and page.next == 2 and page.previous == 0
+    assert dict(responses.calls[0].request.params) == {
+        "search": "Migration & setup",
+        "parent_id": "p0",
+        "per_page": "1",
+        "offset": "1",
+        "fields": "collection_id,page_collection_id,collection_sort_order,parent_id,page_summary",
+    }
+
+
+@responses.activate
+def test_list_attached_pages_with_counted_cursor(collections: Collections) -> None:
+    responses.get(
+        f"{BASE}/c1/pages/",
+        json={
+            "data": [{"id": "p2", "parent_id": "p0"}],
+            "pagination": {"style": "cursor"},
+            "has_more": True,
+            "next_cursor": "next",
+            "prev_cursor": "previous",
+            "total_count": 3,
+        },
+    )
+    page = collections.pages.list(
+        "acme",
+        "c1",
+        search="Migration",
+        parent_id="p0",
+        per_page=1,
+        cursor="current",
+        paginate="cursor",
+        count=True,
+    )
+    assert page.pagination.style == "cursor"
+    assert page.prev_cursor == "previous" and page.next_cursor == "next"
+    assert page.total_count == 3 and page.data[0].id == "p2"
+    assert dict(responses.calls[0].request.params) == {
+        "search": "Migration",
+        "parent_id": "p0",
+        "per_page": "1",
+        "cursor": "current",
+        "paginate": "cursor",
+        "count": "True",
+    }
