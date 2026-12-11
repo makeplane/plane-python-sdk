@@ -50,9 +50,9 @@ class Loaded:
                 requested = {part.strip() for part in fields.split(",") if part.strip()}
             else:
                 requested = set(fields)
-            # A caller that asked for fewer fields than the server sent still sees only
-            # what it asked for; `id` is always available.
-            returned &= requested | {"id"}
+            # A sparse request narrows the result; "all" keeps the fields the API returned.
+            if "all" not in requested:
+                returned &= requested | {"id"}
         # Read values straight off `row` rather than `row.model_dump()`: a dump
         # recursively flattens nested models (e.g. `Estimate.points:
         # list[EstimatePoint]`) into plain dicts, and `model_construct` below does

@@ -65,7 +65,9 @@ class WorkItemTypes(
     loaded_names = ("slug", "project", "type")
     extra_paths = {
         "enable": "/workspaces/{slug}/projects/{project_id}/work-item-types/enable/",
+        "resolve": "/workspaces/{slug}/projects/{project_id}/work-item-types/resolve/",
         "import_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
+        "remove_imported_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
     }
     operations = {
         "list": "work_item_types_list",
@@ -74,6 +76,7 @@ class WorkItemTypes(
         "update": "work_item_types_partial_update",
         "delete": "work_item_types_destroy",
         "enable": "work_item_types_enable",
+        "resolve": "work_item_types_resolve",
         "import_types": "work_item_types_import",
         "mark-default": "work_item_types_mark_default",
         "schema": "work_item_types_schema",
@@ -199,6 +202,28 @@ class WorkItemTypes(
         )
         return self._load(row, slug, project, fields=fields)
 
+    def resolve(self, slug: str, project: str, name: str) -> LoadedWorkItemType:
+        """Find or create a project-owned type atomically by exact name."""
+        row = self._custom_action(
+            "resolve", model=self.model, data=CreateWorkItemType(name=name),
+            slug=slug, project_id=project,
+        )
+        return self._load(row, slug, project)
+
+    def import_types_confirmed(
+        self, slug: str, project: str, type_ids: Sequence[str]
+    ) -> builtins.list[LoadedWorkItemType]:
+        """Import a batch and return the project type rows confirmed by the API."""
+        payload = self._custom_request(
+            "import_types",
+            data=WorkItemTypeImport(work_item_types=list(type_ids)),
+            slug=slug,
+            project_id=project,
+        )
+        if not isinstance(payload, list):
+            raise ValueError("The Plane API did not return an imported type list.")
+        return [self._load(self.model.model_validate(row), slug, project) for row in payload]
+
     def import_types(self, slug: str, project: str, type_ids: builtins.list[str]) -> None:
         """Import the given (global/system) work item type ids into this project.
         Collection-level (no `{pk}`), so this goes through the kernel's
@@ -211,6 +236,16 @@ class WorkItemTypes(
             project_id=project,
         )
         return None
+
+    def remove_imported_types(self, slug: str, project: str, type_ids: Sequence[str]) -> None:
+        """Remove imported workspace types from a governed project."""
+        self._custom_request(
+            "remove_imported_types",
+            method="DELETE",
+            data=WorkItemTypeImport(work_item_types=list(type_ids)),
+            slug=slug,
+            project_id=project,
+        )
 
     def mark_default(
         self,

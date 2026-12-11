@@ -40,15 +40,30 @@ class V2Transport:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
     ) -> Any:
+        payload, _ = self.request_with_status(method, path, params=params, json=json)
+        return payload
+
+    def request_with_status(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        json: Any = None,
+        idempotency_key: str | None = None,
+    ) -> tuple[Any, int]:
+        headers = self._headers()
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
         response = self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
-            headers=self._headers(),
+            headers=headers,
             params=params,
             json=json,
             timeout=self.config.timeout,
         )
-        return self._handle(response)
+        return self._handle(response), response.status_code
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
