@@ -149,7 +149,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
             f"{self._collection_url('list', slug=slug)}search/",
             params={"query": query, "limit": limit},
         )
-        return [WorkItemSearchResult.model_validate(row) for row in payload]
+        return [WorkItemSearchResult.model_validate(row) for row in payload["results"]]
 
     def retrieve_by_identifier(
         self,
