@@ -61,6 +61,7 @@ class CreateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None
@@ -114,6 +115,7 @@ class UpdateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None
