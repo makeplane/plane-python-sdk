@@ -15,6 +15,7 @@ from .._generated.constants import (
     CustomersListOrderBy,
     CustomersPartialUpdateField,
     CustomersRetrieveField,
+    CustomersUpsertByNameField,
     CustomersUpsertField,
 )
 from .._kernel.loaded import LoadsNavigableRows
@@ -174,7 +175,15 @@ class Customers(
         row = self._upsert(data, params={"fields": fields}, slug=slug)
         return self._load(row, slug, fields=fields)
 
-    def upsert_by_name(self, slug: str, data: CreateCustomer) -> LoadedCustomer:
+    def upsert_by_name(
+        self,
+        slug: str,
+        data: CreateCustomer,
+        *,
+        fields: Sequence[CustomersUpsertByNameField] | None = None,
+    ) -> LoadedCustomer:
         """Reconcile by external reference first, then by exact name."""
-        row = self._custom_action("upsert_by_name", model=Customer, data=data, slug=slug)
-        return self._load(row, slug)
+        row = self._custom_action(
+            "upsert_by_name", model=Customer, data=data, params={"fields": fields}, slug=slug
+        )
+        return self._load(row, slug, fields=fields)
