@@ -332,3 +332,19 @@ def test_property_values_create_bulk_sets_and_returns_none(customers: Customers)
     body = json.loads(responses.calls[0].request.body)
     assert body == {"values": {"prop-1": ["Enterprise"]}}
     assert responses.calls[0].request.url == f"{BASE}/cu1/property-values/"
+
+
+@responses.activate
+def test_manage_all_customer_links_uses_one_explicit_post(customers: Customers) -> None:
+    from plane.models.v2.customers import CustomerWorkItemManageRequest
+
+    responses.post(
+        f"{BASE}/cu1/work-items/all-links/",
+        match=[responses.matchers.json_params_matcher({"add": ["new"], "remove": ["old"]})],
+        json={"added": ["new"], "removed": ["old"]},
+    )
+    result = customers.work_items.manage_all_links(
+        "acme", "cu1", CustomerWorkItemManageRequest(add=["new"], remove=["old"])
+    )
+    assert result.added == ["new"] and result.removed == ["old"]
+    assert len(responses.calls) == 1
