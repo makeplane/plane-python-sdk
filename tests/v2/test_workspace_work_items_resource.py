@@ -1,6 +1,8 @@
 """Offline coverage for `WorkspaceWorkItems`; carries `retrieve_by_identifier`, fetching a work
 item by its human-readable key with no project id."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 import responses
 
@@ -110,3 +112,50 @@ def test_retrieve_by_identifier_uses_the_readable_key_route(
 
     assert row.id == "w1"
     assert responses.calls[0].request.url.endswith("/work-items/ENG-12/")
+
+
+@responses.activate
+def test_count_sends_project_pql_and_grouping_on_one_request(
+    workspace_work_items: WorkspaceWorkItems,
+) -> None:
+    responses.get(
+        f"{BASE}/count/",
+        json={
+            "grouped_by": "priority",
+            "sub_grouped_by": "labels__id",
+            "total_count": 1,
+            "grouped_counts": {
+                "urgent": {"count": 1, "sub_grouped_counts": {"None": {"count": 1}}}
+            },
+        },
+    )
+    pql = 'priority = "urgent"'
+    result = workspace_work_items.count(
+        "acme", project_id="project", pql=pql, group_by="priority", sub_group_by="labels__id"
+    )
+    assert len(responses.calls) == 1
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "project_id": ["project"],
+        "pql": [pql],
+        "group_by": ["priority"],
+        "sub_group_by": ["labels__id"],
+    }
+    assert result.total_count == 1
+    nested = result.grouped_counts["urgent"].sub_grouped_counts
+    assert nested is not None and nested["None"].count == 1
+
+
+@responses.activate
+def test_count_without_grouping(workspace_work_items: WorkspaceWorkItems) -> None:
+    responses.get(
+        f"{BASE}/count/",
+        json={
+            "grouped_by": None,
+            "sub_grouped_by": None,
+            "total_count": 0,
+            "grouped_counts": {},
+        },
+    )
+    result = workspace_work_items.count("acme")
+    assert result.total_count == 0 and result.grouped_counts == {}
+    assert responses.calls[0].request.url == f"{BASE}/count/"

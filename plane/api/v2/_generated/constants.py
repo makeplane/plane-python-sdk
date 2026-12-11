@@ -450,6 +450,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_work_item_types_mark_default",
         "workspace_work_item_types_partial_update",
         "workspace_work_item_types_retrieve",
+        "workspace_work_items_count",
         "workspace_work_items_list",
         "workspaces_artifacts_create",
         "workspaces_artifacts_publish_create",
@@ -12486,6 +12487,56 @@ class WorkspaceWorkItemTypesListFilters(TypedDict, total=False):
     external_source: str
     name: str
     search: str
+
+
+class WorkspaceWorkItemsCountFilters(TypedDict, total=False):
+    assignee_id: str
+    assignee_id__in: Sequence[str]
+    assignee_id__isnull: bool
+    created_at__gte: str
+    created_at__lte: str
+    customer_id: str
+    customer_id__in: Sequence[str]
+    cycle_id: str
+    cycle_id__in: Sequence[str]
+    cycle_id__isnull: bool
+    external_id: str
+    external_source: str
+    group_by: str
+    initiative_id: str
+    initiative_id__in: Sequence[str]
+    is_draft: bool
+    label_id: str
+    label_id__in: Sequence[str]
+    label_id__isnull: bool
+    module_id: str
+    module_id__in: Sequence[str]
+    module_id__isnull: bool
+    parent_id: str
+    parent_id__in: Sequence[str]
+    parent_id__isnull: bool
+    pql: str
+    priority: str
+    priority__in: Sequence[str]
+    project_id: str
+    project_id__in: Sequence[str]
+    release_id: str
+    release_id__in: Sequence[str]
+    search: str
+    sequence_id: int
+    start_date__gte: str
+    start_date__lte: str
+    state_group: str
+    state_group__in: Sequence[str]
+    state_id: str
+    state_id__in: Sequence[str]
+    sub_group_by: str
+    target_date__gte: str
+    target_date__lte: str
+    type_id: str
+    type_id__in: Sequence[str]
+    updated_at__gte: str
+    updated_at__lte: str
 
 
 class WorkspaceWorkItemsListFilters(TypedDict, total=False):
