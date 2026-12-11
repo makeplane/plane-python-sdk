@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from typing import Any, ClassVar, Generic, TypeVar
 from urllib.parse import quote
 
@@ -219,13 +219,23 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
     def _update(
-        self, data: TPatch, *, pk: Any, params: Mapping[str, Any] | None = None, **path_params: Any
+        self,
+        data: TPatch,
+        *,
+        pk: Any,
+        params: Mapping[str, Any] | None = None,
+        nullable_fields: Collection[str] = (),
+        **path_params: Any,
     ) -> TRead:
+        body = data.model_dump(mode="json", exclude_none=True)
+        for field in data.model_fields_set.intersection(nullable_fields):
+            if field not in body:
+                body[field] = None
         payload = self.transport.request(
             "PATCH",
             self._detail_url(pk, "update", **path_params),
             params=self._query(params, action="update"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=body,
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
