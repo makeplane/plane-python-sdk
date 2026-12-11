@@ -51,6 +51,29 @@ def work_items(config: Configuration) -> WorkItems:
 # -- CRUD -------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        "archived_at",
+        "completed_at",
+        "name",
+        "start_date",
+        "state__group",
+        "state__name",
+        "target_date",
+    ],
+)
+@pytest.mark.parametrize("descending", [False, True])
+@responses.activate
+def test_list_sends_legacy_order_by(work_items, field, descending) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    order_by = f"-{field}" if descending else field
+
+    work_items.list("acme", "ENG", order_by=order_by)
+
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {"order_by": [order_by]}
+
+
 @responses.activate
 def test_custom_field_clear_preserves_nested_null_and_omits_other_properties(work_items: WorkItems):
     responses.patch(f"{BASE}/ENG-1/", json={"id": "wi-1"})
