@@ -398,3 +398,21 @@ def test_cycle_writes_distinguish_omission_from_null(cycles: Cycles) -> None:
         {"end_date": None},
         {"name": "Sprint", "external_source": "test", "external_id": "1", "end_date": None},
     ]
+
+
+@responses.activate
+def test_cycle_manage_sends_mixed_membership_once(cycles: Cycles) -> None:
+    responses.post(f"{BASE}/c1/work-items/", json={"added": ["a"], "removed": ["b"]})
+    result = cycles.work_items.manage("acme", "ENG", "c1", add=["a"], remove=["b"])
+    assert result.added == ["a"]
+    assert result.removed == ["b"]
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"add": ["a"], "remove": ["b"]}
+
+
+@responses.activate
+def test_cycle_unarchive_posts_without_body(cycles: Cycles) -> None:
+    responses.post(f"{BASE}/c1/unarchive/", status=204)
+    assert cycles.unarchive("acme", "ENG", "c1") is None
+    assert len(responses.calls) == 1
+    assert responses.calls[0].request.body is None

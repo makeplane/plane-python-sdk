@@ -70,6 +70,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "cycles_partial_update",
         "cycles_retrieve",
         "cycles_transfer",
+        "cycles_unarchive",
         "cycles_upsert",
         "cycles_work_items_manage",
         "dashboards_copy",
@@ -4837,24 +4838,37 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "attachment_count",
+            "bridge_id",
+            "link_count",
+            "sub_issues_count",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
             "module_ids",
             "name",
             "parent_id",
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "work_items_partial_update": frozenset(
@@ -6131,23 +6145,32 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
             "label_ids",
+            "milestone_id",
             "module_ids",
             "name",
             "parent_id",
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspaces_retrieve": frozenset(
@@ -6307,19 +6330,33 @@ ORDER_BY: dict[str, frozenset[str]] = {
     ),
     "work_items_list": frozenset(
         [
+            "-archived_at",
+            "-completed_at",
             "-created_at",
             "-id",
+            "-name",
             "-priority",
             "-sequence_id",
             "-sort_order",
+            "-start_date",
+            "-state__group",
+            "-state__name",
             "-state_group",
+            "-target_date",
             "-updated_at",
+            "archived_at",
+            "completed_at",
             "created_at",
             "id",
+            "name",
             "priority",
             "sequence_id",
             "sort_order",
+            "start_date",
+            "state__group",
+            "state__name",
             "state_group",
+            "target_date",
             "updated_at",
         ]
     ),
@@ -6358,19 +6395,33 @@ ORDER_BY: dict[str, frozenset[str]] = {
     ),
     "workspace_work_items_list": frozenset(
         [
+            "-archived_at",
+            "-completed_at",
             "-created_at",
             "-id",
+            "-name",
             "-priority",
             "-sequence_id",
             "-sort_order",
+            "-start_date",
+            "-state__group",
+            "-state__name",
             "-state_group",
+            "-target_date",
             "-updated_at",
+            "archived_at",
+            "completed_at",
             "created_at",
             "id",
+            "name",
             "priority",
             "sequence_id",
             "sort_order",
+            "start_date",
+            "state__group",
+            "state__name",
             "state_group",
+            "target_date",
             "updated_at",
         ]
     ),
@@ -6478,7 +6529,17 @@ EXPAND: dict[str, frozenset[str]] = {
         ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
     ),
     "work_items_list": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
     ),
     "work_items_partial_update": frozenset(
         ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
@@ -6517,7 +6578,17 @@ EXPAND: dict[str, frozenset[str]] = {
     "workspace_views_partial_update": frozenset(["owned_by"]),
     "workspace_views_retrieve": frozenset(["owned_by"]),
     "workspace_work_items_list": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
     ),
 }
 
@@ -10518,23 +10589,36 @@ WorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
     "module_ids",
     "name",
     "parent_id",
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
+    "attachment_count",
+    "bridge_id",
+    "link_count",
+    "sub_issues_count",
 ]
 WorkItemsPartialUpdateField = Literal[
     "all",
@@ -11665,23 +11749,32 @@ WorkspaceWorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
     "label_ids",
+    "milestone_id",
     "module_ids",
     "name",
     "parent_id",
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
 WorkspacesRetrieveField = Literal[
     "all",
@@ -11816,19 +11909,33 @@ WorkItemTypesListOrderBy = Literal[
     "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
 ]
 WorkItemsListOrderBy = Literal[
+    "-archived_at",
+    "-completed_at",
     "-created_at",
     "-id",
+    "-name",
     "-priority",
     "-sequence_id",
     "-sort_order",
+    "-start_date",
+    "-state__group",
+    "-state__name",
     "-state_group",
+    "-target_date",
     "-updated_at",
+    "archived_at",
+    "completed_at",
     "created_at",
     "id",
+    "name",
     "priority",
     "sequence_id",
     "sort_order",
+    "start_date",
+    "state__group",
+    "state__name",
     "state_group",
+    "target_date",
     "updated_at",
 ]
 WorkflowStatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
@@ -11863,19 +11970,33 @@ WorkspaceWorkItemTypesListOrderBy = Literal[
     "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
 ]
 WorkspaceWorkItemsListOrderBy = Literal[
+    "-archived_at",
+    "-completed_at",
     "-created_at",
     "-id",
+    "-name",
     "-priority",
     "-sequence_id",
     "-sort_order",
+    "-start_date",
+    "-state__group",
+    "-state__name",
     "-state_group",
+    "-target_date",
     "-updated_at",
+    "archived_at",
+    "completed_at",
     "created_at",
     "id",
+    "name",
     "priority",
     "sequence_id",
     "sort_order",
+    "start_date",
+    "state__group",
+    "state__name",
     "state_group",
+    "target_date",
     "updated_at",
 ]
 
@@ -12298,16 +12419,21 @@ class WorkItemTypesSchemaFilters(TypedDict, total=False):
 
 
 class WorkItemsListFilters(TypedDict, total=False):
+    archived: str
     assignee_id: str
     assignee_id__in: Sequence[str]
     assignee_id__isnull: bool
     created_at__gte: str
     created_at__lte: str
+    customer_id: str
+    customer_id__in: Sequence[str]
     cycle_id: str
     cycle_id__in: Sequence[str]
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    initiative_id: str
+    initiative_id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
@@ -12318,10 +12444,13 @@ class WorkItemsListFilters(TypedDict, total=False):
     parent_id: str
     parent_id__in: Sequence[str]
     parent_id__isnull: bool
+    pql: str
     priority: str
     priority__in: Sequence[str]
     project_id: str
     project_id__in: Sequence[str]
+    release_id: str
+    release_id__in: Sequence[str]
     search: str
     sequence_id: int
     start_date__gte: str
@@ -12450,16 +12579,21 @@ class WorkspaceWorkItemTypesListFilters(TypedDict, total=False):
 
 
 class WorkspaceWorkItemsListFilters(TypedDict, total=False):
+    archived: str
     assignee_id: str
     assignee_id__in: Sequence[str]
     assignee_id__isnull: bool
     created_at__gte: str
     created_at__lte: str
+    customer_id: str
+    customer_id__in: Sequence[str]
     cycle_id: str
     cycle_id__in: Sequence[str]
     cycle_id__isnull: bool
     external_id: str
     external_source: str
+    initiative_id: str
+    initiative_id__in: Sequence[str]
     is_draft: bool
     label_id: str
     label_id__in: Sequence[str]
@@ -12470,10 +12604,13 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     parent_id: str
     parent_id__in: Sequence[str]
     parent_id__isnull: bool
+    pql: str
     priority: str
     priority__in: Sequence[str]
     project_id: str
     project_id__in: Sequence[str]
+    release_id: str
+    release_id__in: Sequence[str]
     search: str
     sequence_id: int
     start_date__gte: str

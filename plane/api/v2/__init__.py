@@ -20,6 +20,7 @@ from ._kernel.errors import (
     MultipleMatchesFound,
     NoMatchFound,
     PlaneAPIError,
+    PQLConfirmationError,
 )
 from ._kernel.transport import V2Transport
 from ._loaded.agent_run import LoadedAgentRun
@@ -144,6 +145,7 @@ __all__ = [
     "PermissionSchemes",
     "ProjectPermissions",
     "WorkspacePermissions",
+    "PQLConfirmationError",
     "PlaneAPIError",
     "ProjectFeatures",
     "ProjectMembers",

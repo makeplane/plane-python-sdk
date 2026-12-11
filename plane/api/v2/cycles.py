@@ -54,6 +54,27 @@ class CycleWorkItems(
         "bridge": "cycles_work_items_manage",
     }
 
+    def manage(
+        self,
+        slug: str,
+        project: str,
+        cycle: str,
+        *,
+        add: Sequence[str] = (),
+        remove: Sequence[str] = (),
+    ) -> CycleWorkItemManageResult:
+        """Add and remove in one request. An ID present in both is removed."""
+        if not add and not remove:
+            raise ValueError("Provide at least one work item to add or remove.")
+        return self._custom_action(
+            "bridge",
+            model=CycleWorkItemManageResult,
+            data=CycleWorkItemManage(add=list(add) or None, remove=list(remove) or None),
+            slug=slug,
+            project_id=project,
+            cycle_id=cycle,
+        )
+
     def add(
         self, slug: str, project: str, cycle: str, work_item_ids: Sequence[str]
     ) -> builtins.list[str]:
@@ -88,6 +109,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         "bulk_update": "cycles_bulk_update",
         "bulk_delete": "cycles_bulk_delete",
         "archive": "cycles_archive",
+        "unarchive": "cycles_unarchive",
         "transfer": "cycles_transfer",
     }
 
@@ -274,6 +296,10 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         """Archive an ended cycle or opt in to completing it in the same write."""
         data = CycleArchive(complete_running=True) if complete_running else None
         return self._void_action("archive", pk=cycle, data=data, slug=slug, project_id=project)
+
+    def unarchive(self, slug: str, project: str, cycle: str) -> None:
+        """Restore an archived cycle via the bodyless v2 action."""
+        return self._void_action("unarchive", pk=cycle, slug=slug, project_id=project)
 
     def transfer(self, slug: str, project: str, cycle: str, new_cycle: str) -> CycleTransferResult:
         """Move `cycle`'s incomplete work items into `new_cycle`. The source cycle

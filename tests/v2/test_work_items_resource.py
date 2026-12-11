@@ -6,11 +6,12 @@ identically either way now that `V2Resource.__init__` binds no scope, and the tr
 wiring itself is proved by `tests/v2/test_tree.py`."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -22,6 +23,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -47,6 +49,40 @@ def work_items(config: Configuration) -> WorkItems:
 
 
 # -- CRUD -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "archived_at",
+        "completed_at",
+        "name",
+        "start_date",
+        "state__group",
+        "state__name",
+        "target_date",
+    ],
+)
+@pytest.mark.parametrize("descending", [False, True])
+@responses.activate
+def test_list_sends_legacy_order_by(work_items, field, descending) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    order_by = f"-{field}" if descending else field
+
+    work_items.list("acme", "ENG", order_by=order_by)
+
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {"order_by": [order_by]}
+
+
+@responses.activate
+def test_list_sends_pql_and_archive_filter(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    work_items.list("acme", "ENG", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
 
 
 @responses.activate
@@ -887,3 +923,79 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         "subscribers",
     ):
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
+
+
+@pytest.fixture(params=["project", "workspace"])
+def pql_listing(config, request):
+    workspaces = V2Namespace(config).workspaces
+    if request.param == "workspace":
+        return (
+            workspaces.work_items.list,
+            ("acme",),
+            "https://api.example.com/api/v2/workspaces/acme/work-items/",
+        )
+    return workspaces.projects.work_items.list, ("acme", "ENG"), f"{BASE}/"
+
+
+@responses.activate
+def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
+        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
+
+    assert isinstance(error.value, PQLConfirmationError)
+    assert isinstance(error.value, ValueError)
+    assert error.value.status_code is None
+
+
+@responses.activate
+def test_list_accepts_a_confirmed_filter(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(
+        url,
+        json={"data": [], "pagination": {"style": "offset"}},
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+
+    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+
+
+@responses.activate
+def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
+
+    with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
+        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+    assert error.value.status_code == 400
+
+
+@pytest.mark.parametrize("fields", [["id", "description_html"], "id, description_html"])
+@pytest.mark.parametrize("expand", [["state"], "state"])
+@responses.activate
+def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand):
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [
+                {
+                    "id": "1",
+                    "description_html": "<p>Details</p>",
+                    "state": {"id": "s", "name": "Todo"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+        },
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+    result = work_items.list(
+        "acme",
+        "ENG",
+        fields=fields,
+        expand=expand,
+        pql='priority = "urgent"',
+        require_pql_confirmation=True,
+    )
+    assert result.data[0].description_html == "<p>Details</p>"
+    assert result.data[0].state["id"] == "s"
