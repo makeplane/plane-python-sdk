@@ -218,7 +218,9 @@ def test_property_values_create_bulk_sets_and_returns_none(customers: Customers)
 @responses.activate
 def test_property_values_list_scopes_one_definition(customers: Customers) -> None:
     url = f"{BASE}/cu1/property-values/"
-    responses.get(url, json={}, match=[responses.matchers.query_param_matcher({"property_id": "prop-1"})])
+    responses.get(
+        url, json={}, match=[responses.matchers.query_param_matcher({"property_id": "prop-1"})]
+    )
 
     assert customers.property_values.list("acme", "cu1", property_id="prop-1").model_dump() == {}
     assert len(responses.calls) == 1

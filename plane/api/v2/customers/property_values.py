@@ -18,7 +18,9 @@ class CustomerPropertyValues(
         "create": "customer_property_values_create",
     }
 
-    def list(self, slug: str, customer: str, *, property_id: str | None = None) -> CustomerPropertyValueMap:
+    def list(
+        self, slug: str, customer: str, *, property_id: str | None = None
+    ) -> CustomerPropertyValueMap:
         """Read all customer property values or scope to one workspace definition.
 
         A valid definition with no stored value is absent from the mapping.
