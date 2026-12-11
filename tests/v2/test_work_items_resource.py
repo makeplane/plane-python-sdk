@@ -36,6 +36,7 @@ from plane.models.v2.work_items import (
     UpdateWorkItemLink,
     UpdateWorkItemSubscribers,
     UpdateWorkItemWorklog,
+    WorkItemAttachment,
     WorkItemAttachmentConfirm,
     WorkItemDependencyCreate,
     WorkItemRelationCreate,
@@ -633,7 +634,7 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
         json={
             "asset_id": "asset-1",
             "asset_url": "https://uploads.example.com/asset-1",
-            "upload_data": {},
+            "upload_data": {"url": "https://uploads.example.com/", "fields": {}},
             "attachment": {"id": "att1", "name": "spec.pdf"},
         },
         status=201,
@@ -663,6 +664,52 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
 
     assert attachments.delete("acme", "ENG", "w1", "att1") is None
     assert responses.calls[4].request.url == f"{BASE}/w1/attachments/att1/"
+
+
+@pytest.mark.parametrize("storage_status", [204, 307, 403])
+@responses.activate
+def test_upload_from_bytes_confirms_only_after_storage_succeeds(storage_status: int) -> None:
+    client = PlaneClient(base_url="https://api.example.com", api_key="plane-secret")
+    attachments = client.v2.workspaces.projects.work_items.attachments
+    attachments.transport.session.cookies.set("sessionid", "plane-session")
+    api_url = f"{BASE}/w1/attachments/"
+    storage = "https://uploads.example.com/"
+    responses.post(
+        api_url,
+        json={
+            "asset_id": "att1",
+            "asset_url": "https://plane.example.test/asset",
+            "upload_data": {"url": storage, "fields": {"key": "signed-object"}},
+            "attachment": {"id": "att1", "is_uploaded": False},
+        },
+    )
+    responses.post(storage, status=storage_status)
+    if storage_status == 204:
+        responses.patch(f"{api_url}att1/", json={"id": "att1", "is_uploaded": True})
+
+    def upload() -> WorkItemAttachment:
+        return attachments.upload_from_bytes(
+            "acme",
+            "ENG",
+            "w1",
+            file_bytes=b"fixture bytes",
+            name="fixture.txt",
+            content_type="text/plain",
+        )
+
+    if storage_status == 204:
+        assert upload().is_uploaded is True
+        assert json.loads(responses.calls[2].request.body) == {"is_uploaded": True}
+    else:
+        with pytest.raises(PlaneError, match=f"HTTP {storage_status}"):
+            upload()
+        assert len(responses.calls) == 2
+    storage_request = responses.calls[1].request
+    assert "X-API-Key" not in storage_request.headers
+    assert "Authorization" not in storage_request.headers
+    assert "Cookie" not in storage_request.headers
+    assert b"signed-object" in storage_request.body
+    assert b"fixture bytes" in storage_request.body
 
 
 ATTACHMENT_DOWNLOAD = f"{BASE}/w1/attachments/att1/download/"
