@@ -6,6 +6,8 @@ import builtins
 from collections.abc import Sequence
 
 from ....models.v2.customers import CustomerWorkItemManageRequest, CustomerWorkItemManageResponse
+from ....models.v2.work_items import WorkItem
+from .._kernel.pagination import Page, PaginateStyle, parse_page
 from .._kernel.resource import V2Resource
 
 
@@ -22,8 +24,40 @@ class CustomerWorkItems(
     path = "/workspaces/{slug}/customers/{customer_id}/work-items/"
     model = CustomerWorkItemManageResponse
     operations = {
+        "list": "customers_work_items_list",
         "bridge": "customers_work_items",
     }
+
+    def list(
+        self,
+        slug: str,
+        customer: str,
+        *,
+        customer_request_id: str | None = None,
+        work_item_search: str | None = None,
+        fields: Sequence[str] | None = None,
+        per_page: int | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
+        offset: int | None = None,
+    ) -> Page[WorkItem]:
+        """List one page of visible work items linked to the customer or a customer request."""
+        payload = self._custom_request(
+            "list",
+            method="GET",
+            params={
+                "customer_request_id": customer_request_id,
+                "work_item_search": work_item_search,
+                "fields": fields,
+                "per_page": per_page,
+                "paginate": paginate,
+                "cursor": cursor,
+                "offset": offset,
+            },
+            slug=slug,
+            customer_id=customer,
+        )
+        return parse_page(payload, WorkItem)
 
     def add(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
         """Link 1..100 work items to this customer; returns the ids actually
