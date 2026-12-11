@@ -303,6 +303,17 @@ class WorkItemRelationList(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class WorkItemRelationCreatedItem(BaseModel):
+    """Hydrated work item returned for a newly committed relation edge."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str
+    project_id: str
+    relation_type: str
+
+
 class WorkItemRelationCreate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
