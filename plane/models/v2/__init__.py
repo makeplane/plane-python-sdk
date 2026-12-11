@@ -75,9 +75,11 @@ from .customer_properties import (
     CreateCustomerProperty,
     CreateCustomerPropertyOption,
     CustomerProperty,
+    CustomerPropertyOption,
     CustomerPropertyRelationType,
     CustomerPropertyType,
     UpdateCustomerProperty,
+    UpdateCustomerPropertyOption,
 )
 from .customers import (
     CreateCustomer,
@@ -410,8 +412,10 @@ __all__ = [
     "Customer",
     "UpdateCustomer",
     "CustomerProperty",
+    "CustomerPropertyOption",
     "CreateCustomerPropertyOption",
     "UpdateCustomerProperty",
+    "UpdateCustomerPropertyOption",
     "CustomerPropertyRelationType",
     "CustomerPropertyType",
     "CustomerPropertyValueMap",

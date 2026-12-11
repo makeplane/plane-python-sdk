@@ -22,6 +22,12 @@ class CycleTransferResult(BaseModel):
     new_cycle_id: str | None = None
 
 
+class CycleArchive(BaseModel):
+    """Opt in to completing a running cycle as part of archiving it."""
+
+    complete_running: bool
+
+
 class CycleWorkItemManage(BaseModel):
     """POST body for `.../cycles/{id}/work-items/` -- bulk set-style membership:
     `add` moves the listed work items into this cycle (re-homing from any other
