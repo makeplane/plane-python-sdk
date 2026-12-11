@@ -184,11 +184,11 @@ def test_workspace_members_has_no_detail_crud(workspace_members: WorkspaceMember
 def test_workspace_members_update_changes_role(workspace_members: WorkspaceMembers) -> None:
     responses.patch(f"{WORKSPACE_BASE}/m1/", json={"id": "m1", "member_id": "u1", "role": "guest"})
 
-    updated = workspace_members.update("acme", "m1", UpdateWorkspaceMember(role="guest"))
+    updated = workspace_members.update("acme", "m1", UpdateWorkspaceMember(role_id="r1"))
 
     assert updated.role == "guest"
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/m1/"
-    assert json.loads(responses.calls[0].request.body) == {"role": "guest"}
+    assert json.loads(responses.calls[0].request.body) == {"role_id": "r1"}
 
 
 @responses.activate
@@ -205,3 +205,21 @@ def test_remove_posts_to_remove_sub_path_keyed_by_email(
     body = json.loads(responses.calls[0].request.body)
     assert body == {"email": "gone@example.com", "remove_seat": True}
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/remove/"
+
+
+@responses.activate
+def test_resolve_workspace_role_change_target(workspace_members: WorkspaceMembers) -> None:
+    responses.get(
+        f"{WORKSPACE_BASE}/role-change-target/", json={"membership_id": "m1", "role_id": "r1"}
+    )
+    result = workspace_members.resolve_role_change_target("acme", member_id="u1", role_slug="guest")
+    assert result.membership_id == "m1"
+    assert result.role_id == "r1"
+    assert responses.calls[0].request.url.endswith("?member_id=u1&role_slug=guest")
+
+
+@responses.activate
+def test_update_project_member_by_role_id(project_members: ProjectMembers) -> None:
+    responses.patch(f"{PROJECT_BASE}/m1/", json={"id": "m1", "role": "custom"})
+    project_members.update("acme", "ENG", "m1", UpdateProjectMember(role_id="r1"))
+    assert json.loads(responses.calls[0].request.body) == {"role_id": "r1"}

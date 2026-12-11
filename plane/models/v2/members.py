@@ -54,14 +54,20 @@ class UpdateProjectMember(BaseModel):
 
     member_id: str | None = None
     role: str | None = None
+    role_id: str | None = None
 
 
 class UpdateWorkspaceMember(BaseModel):
-    """PATCH body -- change a workspace member's role, by slug (custom roles too)."""
+    """PATCH body identifying the workspace role by UUID."""
 
     model_config = ConfigDict(extra="ignore")
 
-    role: str
+    role_id: str
+
+
+class WorkspaceRoleChangeTarget(BaseModel):
+    membership_id: str
+    role_id: str
 
 
 class WorkspaceMemberRemove(BaseModel):
