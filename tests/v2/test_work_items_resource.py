@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -23,6 +23,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -87,6 +88,17 @@ def test_custom_field_rows_are_opt_in_and_can_be_resolved_by_uuid_or_name(work_i
     assert field == row.get_custom_field(field_id.upper())
     assert field.rows[0].value is False
     assert row.get_custom_field("missing") is None
+
+
+@responses.activate
+def test_list_sends_pql_and_archive_filter(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    work_items.list("acme", "ENG", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
 
 
 @responses.activate
@@ -957,3 +969,79 @@ def test_milestone_filters_and_membership_fields_serialize(config, workspace_sco
         assert page.data[0].milestone_membership_id == "membership"
         query = parse_qs(urlsplit(responses.calls[-1].request.url).query)
         assert query == {"fields": ["id,milestone_membership_id"], **expected}
+
+
+@pytest.fixture(params=["project", "workspace"])
+def pql_listing(config, request):
+    workspaces = V2Namespace(config).workspaces
+    if request.param == "workspace":
+        return (
+            workspaces.work_items.list,
+            ("acme",),
+            "https://api.example.com/api/v2/workspaces/acme/work-items/",
+        )
+    return workspaces.projects.work_items.list, ("acme", "ENG"), f"{BASE}/"
+
+
+@responses.activate
+def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
+        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
+
+    assert isinstance(error.value, PQLConfirmationError)
+    assert isinstance(error.value, ValueError)
+    assert error.value.status_code is None
+
+
+@responses.activate
+def test_list_accepts_a_confirmed_filter(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(
+        url,
+        json={"data": [], "pagination": {"style": "offset"}},
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+
+    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+
+
+@responses.activate
+def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
+
+    with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
+        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+    assert error.value.status_code == 400
+
+
+@pytest.mark.parametrize("fields", [["id", "description_html"], "id, description_html"])
+@pytest.mark.parametrize("expand", [["state"], "state"])
+@responses.activate
+def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand):
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [
+                {
+                    "id": "1",
+                    "description_html": "<p>Details</p>",
+                    "state": {"id": "s", "name": "Todo"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+        },
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+    result = work_items.list(
+        "acme",
+        "ENG",
+        fields=fields,
+        expand=expand,
+        pql='priority = "urgent"',
+        require_pql_confirmation=True,
+    )
+    assert result.data[0].description_html == "<p>Details</p>"
+    assert result.data[0].state["id"] == "s"

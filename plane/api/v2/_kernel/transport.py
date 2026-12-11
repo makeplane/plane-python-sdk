@@ -8,7 +8,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from ....config import Configuration
-from .errors import PlaneAPIError
+from .errors import PlaneAPIError, PQLConfirmationError
 
 API_V2_PREFIX = "/api/v2"
 
@@ -39,8 +39,11 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        require_pql_confirmation: bool = False,
     ) -> Any:
-        payload, _ = self.request_with_status(method, path, params=params, json=json)
+        payload, _ = self.request_with_status(
+            method, path, params=params, json=json, require_pql_confirmation=require_pql_confirmation
+        )
         return payload
 
     def request_with_status(
@@ -50,6 +53,7 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        require_pql_confirmation: bool = False,
     ) -> tuple[Any, int]:
         response = self.session.request(
             method,
@@ -59,7 +63,10 @@ class V2Transport:
             json=json,
             timeout=self.config.timeout,
         )
-        return self._handle(response), response.status_code
+        payload = self._handle(response)
+        if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
+            raise PQLConfirmationError("Plane API did not confirm the PQL filter. Upgrade the API.")
+        return payload, response.status_code
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}

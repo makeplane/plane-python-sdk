@@ -19,6 +19,17 @@ def workspace_work_items(config: Configuration) -> WorkspaceWorkItems:
 
 
 @responses.activate
+def test_list_sends_pql_and_archive_filter(workspace_work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    workspace_work_items.list("acme", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
+
+
+@responses.activate
 def test_list_hits_the_workspace_level_path_not_the_project_one(
     workspace_work_items: WorkspaceWorkItems,
 ) -> None:

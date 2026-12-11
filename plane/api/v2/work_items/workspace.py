@@ -79,6 +79,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkspaceWorkItemsListFilters],
     ) -> Page[WorkItem]:
         """One page of work items across every project in the workspace the caller
@@ -98,6 +99,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
                 "count": count,
                 **filters,
             },
+            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
         )
 

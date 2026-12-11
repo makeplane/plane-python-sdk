@@ -103,11 +103,13 @@ class WorkItems(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkItemsListFilters],
     ) -> Page[LoadedWorkItem]:
         """One page of work items in this project.
 
-        `**filters` covers `state_id`, `priority`, `assignee_id__in`, `state_group`, `search`."""
+        `**filters` covers `pql`, `archived="only"`, `state_id`, `priority`, `assignee_id__in`,
+        `state_group`, and `search`."""
         page = self._list(
             params={
                 "fields": fields,
@@ -120,10 +122,16 @@ class WorkItems(
                 "count": count,
                 **filters,
             },
+            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        row_fields = fields
+        if fields and expand:
+            requested = fields.split(",") if isinstance(fields, str) else fields
+            expanded = expand.split(",") if isinstance(expand, str) else expand
+            row_fields = [name.strip() for name in (*requested, *expanded) if name.strip()]
+        return self._load_page(page, slug, project, fields=row_fields)
 
     def iterate(
         self,
