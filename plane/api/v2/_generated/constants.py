@@ -463,6 +463,11 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_pages_destroy",
         "work_item_pages_list",
         "work_item_pages_retrieve",
+        "workspace_states_create",
+        "workspace_states_destroy",
+        "workspace_states_list",
+        "workspace_states_partial_update",
+        "workspace_states_retrieve",
     ]
 )
 
@@ -4035,7 +4040,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "states_destroy": frozenset(
@@ -4052,7 +4061,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "states_list": frozenset(
@@ -4069,7 +4082,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "states_partial_update": frozenset(
@@ -4086,7 +4103,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "states_retrieve": frozenset(
@@ -4103,7 +4124,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "states_upsert": frozenset(
@@ -4120,7 +4145,11 @@ FIELDS: dict[str, frozenset[str]] = {
             "is_default",
             "is_triage",
             "name",
+            "project_id",
             "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "stickies_create": frozenset(
@@ -6691,6 +6720,111 @@ FIELDS: dict[str, frozenset[str]] = {
             "workspace_id",
         ]
     ),
+    "workspace_states_create": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "description",
+            "external_id",
+            "external_source",
+            "group",
+            "id",
+            "is_default",
+            "is_triage",
+            "name",
+            "project_id",
+            "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "workspace_states_destroy": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "description",
+            "external_id",
+            "external_source",
+            "group",
+            "id",
+            "is_default",
+            "is_triage",
+            "name",
+            "project_id",
+            "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "workspace_states_list": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "description",
+            "external_id",
+            "external_source",
+            "group",
+            "id",
+            "is_default",
+            "is_triage",
+            "name",
+            "project_id",
+            "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "workspace_states_partial_update": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "description",
+            "external_id",
+            "external_source",
+            "group",
+            "id",
+            "is_default",
+            "is_triage",
+            "name",
+            "project_id",
+            "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "workspace_states_retrieve": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "description",
+            "external_id",
+            "external_source",
+            "group",
+            "id",
+            "is_default",
+            "is_triage",
+            "name",
+            "project_id",
+            "sequence",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
 }
 
 ORDER_BY: dict[str, frozenset[str]] = {
@@ -6915,6 +7049,9 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ]
     ),
     "work_item_pages_list": frozenset(["-created_at", "-id", "created_at", "id"]),
+    "workspace_states_list": frozenset(
+        ["-created_at", "-id", "-name", "-sequence", "created_at", "id", "name", "sequence"]
+    ),
 }
 
 EXPAND: dict[str, frozenset[str]] = {
@@ -7332,6 +7469,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "workspace_work_item_types_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "workspace_states_list": frozenset(["count", "offset", "paginate", "per_page"]),
 }
 
 ERROR_CODES: frozenset[str] = frozenset(
@@ -10538,7 +10676,11 @@ StatesCreateField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StatesDestroyField = Literal[
     "all",
@@ -10553,7 +10695,11 @@ StatesDestroyField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StatesListField = Literal[
     "all",
@@ -10568,7 +10714,11 @@ StatesListField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StatesPartialUpdateField = Literal[
     "all",
@@ -10583,7 +10733,11 @@ StatesPartialUpdateField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StatesRetrieveField = Literal[
     "all",
@@ -10598,7 +10752,11 @@ StatesRetrieveField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StatesUpsertField = Literal[
     "all",
@@ -10613,7 +10771,11 @@ StatesUpsertField = Literal[
     "is_default",
     "is_triage",
     "name",
+    "project_id",
     "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 StickiesCreateField = Literal[
     "all",
@@ -13697,3 +13859,123 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     type_id__in: Sequence[str]
     updated_at__gte: str
     updated_at__lte: str
+
+
+WorkspaceStatesCreateField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "description",
+    "external_id",
+    "external_source",
+    "group",
+    "id",
+    "is_default",
+    "is_triage",
+    "name",
+    "project_id",
+    "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+
+WorkspaceStatesDestroyField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "description",
+    "external_id",
+    "external_source",
+    "group",
+    "id",
+    "is_default",
+    "is_triage",
+    "name",
+    "project_id",
+    "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+
+WorkspaceStatesListField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "description",
+    "external_id",
+    "external_source",
+    "group",
+    "id",
+    "is_default",
+    "is_triage",
+    "name",
+    "project_id",
+    "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+
+WorkspaceStatesPartialUpdateField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "description",
+    "external_id",
+    "external_source",
+    "group",
+    "id",
+    "is_default",
+    "is_triage",
+    "name",
+    "project_id",
+    "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+
+WorkspaceStatesRetrieveField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "description",
+    "external_id",
+    "external_source",
+    "group",
+    "id",
+    "is_default",
+    "is_triage",
+    "name",
+    "project_id",
+    "sequence",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+
+WorkspaceStatesListOrderBy = Literal[
+    "-created_at", "-id", "-name", "-sequence", "created_at", "id", "name", "sequence"
+]
+
+
+class WorkspaceStatesListFilters(TypedDict, total=False):
+    external_id: str
+    external_source: str
+    group: str
+    group__in: Sequence[str]
+    name: str
+    project_id: str
+    search: str
