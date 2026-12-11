@@ -887,3 +887,23 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         "subscribers",
     ):
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
+
+
+@responses.activate
+def test_patch_distinguishes_explicit_null_zero_and_omission(work_items: WorkItems) -> None:
+    responses.patch(f"{BASE}/1/", json={"id": "1"})
+    work_items.update("acme", "ENG", "1", UpdateWorkItem(point=0, parent_id=None, label_ids=[]))
+    assert json.loads(responses.calls[0].request.body) == {"point": 0, "parent_id": None, "label_ids": []}
+
+
+@responses.activate
+def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    search = WorkspaceWorkItems(V2Transport(config))
+    url = "https://api.example.com/api/v2/workspaces/acme/work-items/search/"
+    responses.get(url, json={"results": [
+        {"id": "1", "name": "Task", "project_id": "project", "project_identifier": "ENG", "sequence_id": 3}
+    ]})
+    assert [row.id for row in search.search("acme", "ENG-3")] == ["1"]
+    assert responses.calls[0].request.params == {"query": "ENG-3", "limit": "10"}
