@@ -65,6 +65,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "cycles_partial_update",
         "cycles_retrieve",
         "cycles_transfer",
+        "cycles_unarchive",
         "cycles_upsert",
         "cycles_work_items_manage",
         "dashboards_copy",
