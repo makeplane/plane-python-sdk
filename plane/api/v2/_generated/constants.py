@@ -1265,8 +1265,14 @@ FIELDS: dict[str, frozenset[str]] = {
     "cycles_list": frozenset(
         [
             "all",
+            "archived_at",
+            "backlog_issues",
+            "cancelled_issues",
+            "completed_estimates",
+            "completed_issues",
             "created_at",
             "created_by_id",
+            "deleted_by_id",
             "description",
             "end_date",
             "external_id",
@@ -1275,9 +1281,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "progress_snapshot",
+            "project_id",
             "sort_order",
             "start_date",
+            "started_estimates",
+            "started_issues",
             "timezone",
+            "total_estimates",
+            "total_issues",
+            "unstarted_issues",
+            "updated_at",
+            "updated_by_id",
+            "version",
+            "view_props",
+            "workspace_id",
         ]
     ),
     "cycles_partial_update": frozenset(
@@ -6160,7 +6178,22 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "customer_requests_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "customers_list": frozenset(["-created_at", "-id", "-name", "created_at", "id", "name"]),
     "cycles_list": frozenset(
-        ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+        [
+            "-created_at",
+            "-end_date",
+            "-id",
+            "-name",
+            "-sort_order",
+            "-start_date",
+            "-updated_at",
+            "created_at",
+            "end_date",
+            "id",
+            "name",
+            "sort_order",
+            "start_date",
+            "updated_at",
+        ]
     ),
     "dashboards_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
@@ -7317,8 +7350,14 @@ CyclesDestroyField = Literal[
 ]
 CyclesListField = Literal[
     "all",
+    "archived_at",
+    "backlog_issues",
+    "cancelled_issues",
+    "completed_estimates",
+    "completed_issues",
     "created_at",
     "created_by_id",
+    "deleted_by_id",
     "description",
     "end_date",
     "external_id",
@@ -7327,9 +7366,21 @@ CyclesListField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "progress_snapshot",
+    "project_id",
     "sort_order",
     "start_date",
+    "started_estimates",
+    "started_issues",
     "timezone",
+    "total_estimates",
+    "total_issues",
+    "unstarted_issues",
+    "updated_at",
+    "updated_by_id",
+    "version",
+    "view_props",
+    "workspace_id",
 ]
 CyclesPartialUpdateField = Literal[
     "all",
@@ -11654,7 +11705,22 @@ CustomerPropertiesListOrderBy = Literal[
 ]
 CustomerRequestsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 CustomersListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
-CyclesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+CyclesListOrderBy = Literal[
+    "-created_at",
+    "-end_date",
+    "-id",
+    "-name",
+    "-sort_order",
+    "-start_date",
+    "-updated_at",
+    "created_at",
+    "end_date",
+    "id",
+    "name",
+    "sort_order",
+    "start_date",
+    "updated_at",
+]
 DashboardsListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
@@ -11851,6 +11917,10 @@ class CommentsListFilters(TypedDict, total=False):
     search: str
 
 
+class CustomerPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
+
+
 class CustomerPropertiesListFilters(TypedDict, total=False):
     display_name: str
     is_active: bool
@@ -11893,7 +11963,7 @@ class CyclesListFilters(TypedDict, total=False):
     name: str
     owned_by_id: str
     search: str
-    status: str
+    status: Literal["completed", "current", "draft", "incomplete", "upcoming"]
 
 
 class DashboardsListFilters(TypedDict, total=False):
@@ -12192,6 +12262,10 @@ class WidgetsListFilters(TypedDict, total=False):
     search: str
 
 
+class WorkItemPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
+
+
 class WorkItemPropertiesListFilters(TypedDict, total=False):
     display_name: str
     external_id: str
@@ -12341,6 +12415,10 @@ class WorkspaceViewsListFilters(TypedDict, total=False):
     name: str
     owned_by_id: str
     search: str
+
+
+class WorkspaceWorkItemPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
 
 
 class WorkspaceWorkItemPropertiesListFilters(TypedDict, total=False):

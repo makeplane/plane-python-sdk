@@ -18,14 +18,15 @@ class CustomerPropertyValues(
         "create": "customer_property_values_create",
     }
 
-    def list(self, slug: str, customer: str) -> CustomerPropertyValueMap:
-        """Every property value set on a customer, keyed by property id.
-        Properties with no value set are absent from the mapping. GETs the
-        collection URL directly -- `_retrieve_singleton` under a `list` action,
-        the same URL a hand-rolled `transport.request` built, plus `_query`'s
-        validation of anything the golden declares on
-        `customer_property_values_list` (see `WorkItemRelations.list`)."""
-        return self._retrieve_singleton(action="list", slug=slug, customer_id=customer)
+    def list(self, slug: str, customer: str, *, property_id: str | None = None) -> CustomerPropertyValueMap:
+        """Read all customer property values or scope to one workspace definition.
+
+        A valid definition with no stored value is absent from the mapping.
+        An unknown or out-of-workspace definition returns HTTP 404.
+        """
+        return self._retrieve_singleton(
+            action="list", params={"property_id": property_id}, slug=slug, customer_id=customer
+        )
 
     def create(self, slug: str, customer: str, data: CreateCustomerPropertyValues) -> None:
         """Bulk-set several of a customer's property values at once (upsert;
