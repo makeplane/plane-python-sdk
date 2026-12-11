@@ -15,7 +15,6 @@ class Page(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
-    anchor: str | None = None
     access: PageAccess | None = None
     archived_at: datetime | None = None
     collection_id: str | None = None

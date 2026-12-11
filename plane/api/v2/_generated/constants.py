@@ -2820,7 +2820,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -2852,7 +2851,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -2884,7 +2882,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -2916,7 +2913,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -2948,7 +2944,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -5901,7 +5896,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -5933,7 +5927,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -5965,7 +5958,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -5997,7 +5989,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -6029,7 +6020,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "access",
             "all",
-            "anchor",
             "archived_at",
             "collection_id",
             "collection_sort_order",
@@ -9249,7 +9239,6 @@ ProjectMembersRetrieveField = Literal[
 ProjectPagesCreateField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -9279,7 +9268,6 @@ ProjectPagesCreateField = Literal[
 ProjectPagesDestroyField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -9309,7 +9297,6 @@ ProjectPagesDestroyField = Literal[
 ProjectPagesListField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -9339,7 +9326,6 @@ ProjectPagesListField = Literal[
 ProjectPagesPartialUpdateField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -9369,7 +9355,6 @@ ProjectPagesPartialUpdateField = Literal[
 ProjectPagesRetrieveField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -11991,7 +11976,6 @@ WorkspaceMembersPartialUpdateField = Literal[
 WorkspacePagesCreateField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -12021,7 +12005,6 @@ WorkspacePagesCreateField = Literal[
 WorkspacePagesDestroyField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -12051,7 +12034,6 @@ WorkspacePagesDestroyField = Literal[
 WorkspacePagesListField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -12081,7 +12063,6 @@ WorkspacePagesListField = Literal[
 WorkspacePagesPartialUpdateField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
@@ -12111,7 +12092,6 @@ WorkspacePagesPartialUpdateField = Literal[
 WorkspacePagesRetrieveField = Literal[
     "access",
     "all",
-    "anchor",
     "archived_at",
     "collection_id",
     "collection_sort_order",
