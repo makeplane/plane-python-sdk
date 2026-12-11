@@ -200,3 +200,14 @@ def test_workspace_create_passes_caller_idempotency_key(workspace_pages: WikiPag
     page, status = workspace_pages.create_with_status("acme", data, idempotency_key="same-key")
     assert page.id == "page-1" and status == 201
     assert responses.calls[0].request.headers["Idempotency-Key"] == "same-key"
+
+
+@pytest.mark.parametrize("verb", ["archive", "unarchive"])
+@responses.activate
+def test_page_lifecycle_posts_without_body(project_pages, workspace_pages, verb):
+    for prefix in (PROJECT_BASE, WORKSPACE_BASE):
+        responses.post(f"{prefix}/p1/{verb}/", status=204)
+    assert getattr(project_pages, verb)("acme", "ENG", "p1") is None
+    assert getattr(workspace_pages, verb)("acme", "p1") is None
+    assert len(responses.calls) == 2
+    assert all(call.request.body is None for call in responses.calls)
