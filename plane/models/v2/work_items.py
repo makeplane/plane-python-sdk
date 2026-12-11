@@ -33,6 +33,7 @@ class WorkItem(BaseModel):
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None
+    bridge_id: str | None = None
     module_ids: list[str] | None = None
     name: str | None = None
     parent_id: str | None = None

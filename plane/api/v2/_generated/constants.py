@@ -4678,6 +4678,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4703,6 +4704,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4728,6 +4730,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4753,6 +4756,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4777,6 +4781,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4802,6 +4807,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4827,6 +4833,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4852,6 +4859,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4877,6 +4885,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -4902,6 +4911,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -6046,6 +6056,7 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "bridge_id",
             "assignee_ids",
             "created_at",
             "created_by_id",
@@ -10257,6 +10268,7 @@ WorkItemTypesRetrieveField = Literal[
 WorkItemsArchiveField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10280,6 +10292,7 @@ WorkItemsArchiveField = Literal[
 WorkItemsCreateField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10303,6 +10316,7 @@ WorkItemsCreateField = Literal[
 WorkItemsDestroyField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10326,6 +10340,7 @@ WorkItemsDestroyField = Literal[
 WorkItemsListField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10348,6 +10363,7 @@ WorkItemsListField = Literal[
 WorkItemsPartialUpdateField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10371,6 +10387,7 @@ WorkItemsPartialUpdateField = Literal[
 WorkItemsRetrieveField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10394,6 +10411,7 @@ WorkItemsRetrieveField = Literal[
 WorkItemsRetrieveByIdentifierField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10417,6 +10435,7 @@ WorkItemsRetrieveByIdentifierField = Literal[
 WorkItemsUnarchiveField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10440,6 +10459,7 @@ WorkItemsUnarchiveField = Literal[
 WorkItemsUpsertField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -10463,6 +10483,7 @@ WorkItemsUpsertField = Literal[
 WorkItemsUseField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
@@ -11473,6 +11494,7 @@ WorkspaceWorkItemTypesRetrieveField = Literal[
 WorkspaceWorkItemsListField = Literal[
     "all",
     "archived_at",
+    "bridge_id",
     "assignee_ids",
     "created_at",
     "created_by_id",
