@@ -82,7 +82,9 @@ class ReleaseLabel(BaseModel):
     id: str
     name: str | None = None
     color: str | None = None
-    sort_order: int | None = None
+    sort_order: float | None = None
+    workspace_id: str | None = None
+    project_id: str | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
 
@@ -92,7 +94,7 @@ class CreateReleaseLabel(BaseModel):
 
     name: str
     color: str | None = None
-    sort_order: int | None = None
+    sort_order: float | None = None
 
 
 class UpdateReleaseLabel(BaseModel):
@@ -100,7 +102,7 @@ class UpdateReleaseLabel(BaseModel):
 
     name: str | None = None
     color: str | None = None
-    sort_order: int | None = None
+    sort_order: float | None = None
 
 
 # -- Tags (workspace-level catalog) ----------------------------------------------
