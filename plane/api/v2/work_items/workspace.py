@@ -11,8 +11,10 @@ from collections.abc import Iterator, Sequence
 from typing_extensions import Unpack
 
 from ....models.v2.work_items import CreateWorkItem, UpdateWorkItem, WorkItem
+from ....models.work_items import WorkItemGroupedCountResponse
 from .._generated.constants import (
     WorkItemsRetrieveByIdentifierField,
+    WorkspaceWorkItemsCountFilters,
     WorkspaceWorkItemsListField,
     WorkspaceWorkItemsListFilters,
     WorkspaceWorkItemsListOrderBy,
@@ -54,10 +56,14 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
     """
 
     path = "/workspaces/{slug}/work-items/"
-    extra_paths = {"retrieve_by_identifier": "/workspaces/{slug}/work-items/{identifier}/"}
+    extra_paths = {
+        "count": "/workspaces/{slug}/work-items/count/",
+        "retrieve_by_identifier": "/workspaces/{slug}/work-items/{identifier}/",
+    }
     model = WorkItem
     operations = {
         "list": "workspace_work_items_list",
+        "count": "workspace_work_items_count",
         "retrieve_by_identifier": "work_items_retrieve_by_identifier",
     }
 
@@ -73,6 +79,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkspaceWorkItemsListFilters],
     ) -> Page[WorkItem]:
         """One page of work items across every project in the workspace the caller
@@ -92,6 +99,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
                 "count": count,
                 **filters,
             },
+            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
         )
 
@@ -119,6 +127,18 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
                 "cursor": cursor,
                 **filters,
             },
+            slug=slug,
+        )
+
+    def count(
+        self, slug: str, **filters: Unpack[WorkspaceWorkItemsCountFilters]
+    ) -> WorkItemGroupedCountResponse:
+        """Count matching work items, optionally grouped by one or two fields."""
+        return self._custom_action(
+            "count",
+            model=WorkItemGroupedCountResponse,
+            method="GET",
+            params=filters,
             slug=slug,
         )
 

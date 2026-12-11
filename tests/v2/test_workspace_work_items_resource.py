@@ -1,6 +1,8 @@
 """Offline coverage for `WorkspaceWorkItems`; carries `retrieve_by_identifier`, fetching a work
 item by its human-readable key with no project id."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 import responses
 
@@ -14,6 +16,40 @@ BASE = "https://api.example.com/api/v2/workspaces/acme/work-items"
 @pytest.fixture
 def workspace_work_items(config: Configuration) -> WorkspaceWorkItems:
     return WorkspaceWorkItems(V2Transport(config))
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "archived_at",
+        "completed_at",
+        "name",
+        "start_date",
+        "state__group",
+        "state__name",
+        "target_date",
+    ],
+)
+@pytest.mark.parametrize("descending", [False, True])
+@responses.activate
+def test_list_sends_legacy_order_by(workspace_work_items, field, descending) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    order_by = f"-{field}" if descending else field
+
+    workspace_work_items.list("acme", order_by=order_by)
+
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {"order_by": [order_by]}
+
+
+@responses.activate
+def test_list_sends_pql_and_archive_filter(workspace_work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    workspace_work_items.list("acme", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
 
 
 @responses.activate
@@ -110,3 +146,50 @@ def test_retrieve_by_identifier_uses_the_readable_key_route(
 
     assert row.id == "w1"
     assert responses.calls[0].request.url.endswith("/work-items/ENG-12/")
+
+
+@responses.activate
+def test_count_sends_project_pql_and_grouping_on_one_request(
+    workspace_work_items: WorkspaceWorkItems,
+) -> None:
+    responses.get(
+        f"{BASE}/count/",
+        json={
+            "grouped_by": "priority",
+            "sub_grouped_by": "labels__id",
+            "total_count": 1,
+            "grouped_counts": {
+                "urgent": {"count": 1, "sub_grouped_counts": {"None": {"count": 1}}}
+            },
+        },
+    )
+    pql = 'priority = "urgent"'
+    result = workspace_work_items.count(
+        "acme", project_id="project", pql=pql, group_by="priority", sub_group_by="labels__id"
+    )
+    assert len(responses.calls) == 1
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "project_id": ["project"],
+        "pql": [pql],
+        "group_by": ["priority"],
+        "sub_group_by": ["labels__id"],
+    }
+    assert result.total_count == 1
+    nested = result.grouped_counts["urgent"].sub_grouped_counts
+    assert nested is not None and nested["None"].count == 1
+
+
+@responses.activate
+def test_count_without_grouping(workspace_work_items: WorkspaceWorkItems) -> None:
+    responses.get(
+        f"{BASE}/count/",
+        json={
+            "grouped_by": None,
+            "sub_grouped_by": None,
+            "total_count": 0,
+            "grouped_counts": {},
+        },
+    )
+    result = workspace_work_items.count("acme")
+    assert result.total_count == 0 and result.grouped_counts == {}
+    assert responses.calls[0].request.url == f"{BASE}/count/"
