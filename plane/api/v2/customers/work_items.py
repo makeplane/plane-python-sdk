@@ -7,6 +7,7 @@ from collections.abc import Sequence
 
 from ....models.v2.customers import CustomerWorkItemManageRequest, CustomerWorkItemManageResponse
 from ....models.v2.work_items import WorkItem
+from .._generated.constants import CustomersWorkItemsListField
 from .._kernel.pagination import Page, PaginateStyle, parse_page
 from .._kernel.resource import BRIDGE_MAX_IDS, V2Resource
 from .._kernel.transport import V2Transport
@@ -45,11 +46,13 @@ class CustomerWorkItems(
         *,
         customer_request_id: str | None = None,
         work_item_search: str | None = None,
-        fields: Sequence[str] | None = None,
+        fields: Sequence[CustomersWorkItemsListField] | None = None,
+        expand: Sequence[str] | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         offset: int | None = None,
+        count: bool | None = None,
     ) -> Page[WorkItem]:
         """List one page of visible work items linked to the customer or a customer request."""
         payload = self._custom_request(
@@ -59,10 +62,12 @@ class CustomerWorkItems(
                 "customer_request_id": customer_request_id,
                 "work_item_search": work_item_search,
                 "fields": fields,
+                "expand": expand,
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
                 "offset": offset,
+                "count": count,
             },
             slug=slug,
             customer_id=customer,

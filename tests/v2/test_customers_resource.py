@@ -387,3 +387,27 @@ def test_customer_list_preserves_filter_confirmation_and_html(
     assert page.data[0].description_html == "<p>Acme</p>"
     assert page.data[1].description_html == ""
     assert "description_html" not in page.data[2].model_fields_set
+
+
+@responses.activate
+def test_name_upsert_accepts_the_documented_projection(customers: Customers) -> None:
+    responses.post(
+        f"{BASE}/upsert-by-name/",
+        match=[responses.matchers.query_param_matcher({"fields": "name"})],
+        json={"id": "cu1", "name": "Acme"},
+    )
+    assert (
+        customers.upsert_by_name("acme", CreateCustomer(name="Acme"), fields=("name",)).name
+        == "Acme"
+    )
+
+
+@responses.activate
+def test_customer_work_item_listing_can_expand_and_skip_count(customers: Customers) -> None:
+    responses.get(
+        f"{BASE}/cu1/work-items/",
+        match=[responses.matchers.query_param_matcher({"expand": "state", "count": "False"})],
+        json={"data": [{"id": "wi1"}], "pagination": {"style": "offset"}},
+    )
+    page = customers.work_items.list("acme", "cu1", expand=("state",), count=False)
+    assert page.data[0].id == "wi1"
