@@ -234,3 +234,28 @@ def test_work_items_bridge_rejects_empty_or_oversized_ids(modules: Modules) -> N
         modules.work_items.remove("acme", "ENG", "mod-1", [f"wi-{i}" for i in range(101)])
 
     assert len(responses.calls) == 0
+
+
+@responses.activate
+def test_manage_membership_combines_both_sides(modules: Modules) -> None:
+    url = (
+        modules.transport.config.api_root
+        + "/api/v2/workspaces/acme/projects/p1/modules/m1/work-items/"
+    )
+    responses.post(url, json={"added": ["a"], "removed": ["b"]})
+    result = modules.work_items.manage("acme", "p1", "m1", add=["a", "b"], remove=["b"])
+    assert (result.added, result.removed) == (["a"], ["b"])
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"add": ["a", "b"], "remove": ["b"]}
+
+
+@responses.activate
+def test_archive_verbs_use_post(modules: Modules) -> None:
+    base = modules.transport.config.api_root + "/api/v2/workspaces/acme/projects/p1/modules/m1/"
+    for verb in ("archive", "unarchive"):
+        responses.post(base + verb + "/", status=204)
+        assert getattr(modules, verb)("acme", "p1", "m1") is None
+    assert [call.request.url for call in responses.calls] == [
+        base + "archive/",
+        base + "unarchive/",
+    ]

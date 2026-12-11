@@ -190,3 +190,13 @@ def test_workspace_child_create_raises_on_live_auth_rejection(workspace_pages: W
         workspace_pages.create_with_status("acme", CreatePage(name="Child", parent_id="parent"))
 
     assert error.value.status_code == 502
+
+
+@responses.activate
+def test_workspace_create_passes_caller_idempotency_key(workspace_pages: WikiPages) -> None:
+    url = workspace_pages.transport.config.api_root + "/api/v2/workspaces/acme/pages/"
+    responses.post(url, json={"id": "page-1"}, status=201)
+    data = CreatePage(name="Child", parent_id="parent-1")
+    page, status = workspace_pages.create_with_status("acme", data, idempotency_key="same-key")
+    assert page.id == "page-1" and status == 201
+    assert responses.calls[0].request.headers["Idempotency-Key"] == "same-key"

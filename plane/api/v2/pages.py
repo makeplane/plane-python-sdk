@@ -265,11 +265,15 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         *,
         fields: Sequence[WorkspacePagesCreateField] | None = None,
         expand: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> PageModel:
         """Create a workspace wiki page. Omitting `data.collection_id` auto-assigns
         the default (public) collection (confirmed live) -- a private page needs an
         explicit private `collection_id`."""
-        return self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
+        page, _ = self.create_with_status(
+            slug, data, fields=fields, expand=expand, idempotency_key=idempotency_key
+        )
+        return page
 
     def create_with_status(
         self,
@@ -278,6 +282,7 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         *,
         fields: Sequence[WorkspacePagesCreateField] | None = None,
         expand: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> tuple[PageModel, int]:
         """Create a wiki page and return it with its HTTP status.
 
@@ -289,6 +294,7 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
             self._collection_url("create", slug=slug),
             params=self._query({"fields": fields, "expand": expand}, action="create"),
             json=data.model_dump(mode="json", exclude_none=True),
+            idempotency_key=idempotency_key,
         )
         return self.model.model_validate(payload), status
 
