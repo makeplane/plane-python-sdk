@@ -3501,19 +3501,67 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "release_labels_create": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_destroy": frozenset(
         ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
     ),
     "release_labels_list": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_partial_update": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_retrieve": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_links_create": frozenset(
         ["all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"]
@@ -10040,19 +10088,59 @@ ReleaseCommentsRetrieveField = Literal[
     "release_id",
 ]
 ReleaseLabelsCreateField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 ReleaseLabelsDestroyField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
 ReleaseLabelsListField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 ReleaseLabelsPartialUpdateField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 ReleaseLabelsRetrieveField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 ReleaseLinksCreateField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
