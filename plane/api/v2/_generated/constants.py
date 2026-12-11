@@ -555,6 +555,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_automations_status",
         "workspace_features_retrieve",
         "workspace_features_update",
+        "workspace_features_update_plan_checked",
         "workspace_labels_bulk_create",
         "workspace_labels_bulk_delete",
         "workspace_labels_bulk_update",
