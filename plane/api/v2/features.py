@@ -29,7 +29,10 @@ class WorkspaceFeatures(V2Resource[WorkspaceFeature, Never, UpdateWorkspaceFeatu
     operations = {
         "retrieve": "workspace_features_retrieve",
         "update": "workspace_features_update",
+        "update_plan_checked": "workspace_features_update_plan_checked",
     }
+
+    extra_paths = {"update_plan_checked": "/workspaces/{slug}/features/plan-checked/"}
 
     def retrieve(self, slug: str) -> WorkspaceFeature:
         """`retrieve`, not `get`: a singleton has no primary key, but reading one is
@@ -39,6 +42,10 @@ class WorkspaceFeatures(V2Resource[WorkspaceFeature, Never, UpdateWorkspaceFeatu
 
     def update(self, slug: str, data: UpdateWorkspaceFeature) -> WorkspaceFeature:
         return self._update_singleton(data, action="update", slug=slug)
+
+    def update_plan_checked(self, slug: str, data: UpdateWorkspaceFeature) -> WorkspaceFeature:
+        """Write toggles only on an API that supports the public plan checks."""
+        return self._update_singleton(data, action="update_plan_checked", slug=slug)
 
 
 class ProjectFeatures(V2Resource[ProjectFeature, UpdateProjectFeature, UpdateProjectFeature]):
