@@ -2,6 +2,7 @@
 unlike `WorkspaceFeature`."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -21,6 +22,7 @@ class WorkspaceFeature(BaseModel):
     is_wiki_enabled: bool | None = None
     is_work_item_types_enabled: bool | None = None
     is_workitem_hierarchy_enabled: bool | None = None
+    workspace_governance_status: Literal[0, 1, 2] | None = None
     work_item_type_default_level: int | None = None
     created_at: datetime | None = None
 

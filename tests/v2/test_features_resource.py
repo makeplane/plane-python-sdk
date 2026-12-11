@@ -77,3 +77,12 @@ def test_plan_checked_workspace_update(workspace_features: WorkspaceFeatures) ->
     (call,) = responses.calls
     assert call.request.url == route
     assert json.loads(call.request.body) == {"is_wiki_enabled": False}
+
+
+@pytest.mark.parametrize("status", [0, 1, 2])
+@responses.activate
+def test_workspace_features_carries_governance_status(workspace_features, status):
+    responses.get(WORKSPACE_URL, json={"id": "1", "workspace_governance_status": status})
+    assert workspace_features.retrieve("acme").workspace_governance_status == status
+    (call,) = responses.calls
+    assert call.request.url == WORKSPACE_URL
