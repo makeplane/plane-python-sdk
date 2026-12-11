@@ -404,6 +404,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_members_list",
         "workspace_members_partial_update",
         "workspace_members_remove",
+        "workspace_members_role_change_target",
         "workspace_pages_create",
         "workspace_pages_destroy",
         "workspace_pages_list",
@@ -3392,10 +3393,42 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "roles_list": frozenset(
-        ["all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"]
+        [
+            "all",
+            "based_on_id",
+            "created_at",
+            "description",
+            "id",
+            "is_system",
+            "level",
+            "name",
+            "namespace",
+            "permission_scheme_ids",
+            "permissions",
+            "slug",
+            "sort_order",
+            "status",
+            "updated_at",
+        ]
     ),
     "roles_retrieve": frozenset(
-        ["all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"]
+        [
+            "all",
+            "based_on_id",
+            "created_at",
+            "description",
+            "id",
+            "is_system",
+            "level",
+            "name",
+            "namespace",
+            "permission_scheme_ids",
+            "permissions",
+            "slug",
+            "sort_order",
+            "status",
+            "updated_at",
+        ]
     ),
     "run_activities_create": frozenset(
         [
@@ -9114,10 +9147,38 @@ ReleasesRetrieveField = Literal[
     "target_date",
 ]
 RolesListField = Literal[
-    "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
+    "all",
+    "based_on_id",
+    "created_at",
+    "description",
+    "id",
+    "is_system",
+    "level",
+    "name",
+    "namespace",
+    "permission_scheme_ids",
+    "permissions",
+    "slug",
+    "sort_order",
+    "status",
+    "updated_at",
 ]
 RolesRetrieveField = Literal[
-    "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
+    "all",
+    "based_on_id",
+    "created_at",
+    "description",
+    "id",
+    "is_system",
+    "level",
+    "name",
+    "namespace",
+    "permission_scheme_ids",
+    "permissions",
+    "slug",
+    "sort_order",
+    "status",
+    "updated_at",
 ]
 RunActivitiesCreateField = Literal[
     "actor_id",
@@ -11988,6 +12049,7 @@ class RolesListFilters(TypedDict, total=False):
     namespace: str
     search: str
     slug: str
+    workspace_only: bool
 
 
 class RunActivitiesListFilters(TypedDict, total=False):
