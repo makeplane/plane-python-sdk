@@ -22,6 +22,7 @@ class Page(BaseModel):
     created_at: datetime | None = None
     created_by_id: str | None = None
     description_html: str | None = None
+    description_json: dict[str, object] | None = None
     description_stripped: str | None = None
     external_id: str | None = None
     external_source: str | None = None
@@ -33,6 +34,8 @@ class Page(BaseModel):
     owned_by_id: str | None = None
     page_collection_id: str | None = None
     parent_id: str | None = None
+    project_ids: list[str] | None = None
+    workspace_id: str | None = None
     sort_order: float | None = None
     view_props: dict[str, object] | None = None
 
