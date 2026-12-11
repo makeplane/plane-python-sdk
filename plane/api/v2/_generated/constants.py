@@ -49,11 +49,13 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customer_requests_partial_update",
         "customer_requests_retrieve",
         "customers_create",
+        "customers_delete_by_external_reference",
         "customers_destroy",
         "customers_list",
         "customers_partial_update",
         "customers_retrieve",
         "customers_upsert",
+        "customers_upsert_by_name",
         "customers_work_items",
         "cycles_bulk_create",
         "cycles_bulk_delete",
@@ -1080,6 +1082,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
+            "updated_at",
+            "updated_by_id",
             "website_url",
         ]
     ),
@@ -1155,6 +1159,33 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
+            "website_url",
+        ]
+    ),
+    "customers_upsert_by_name": frozenset(
+        [
+            "all",
+            "archived_at",
+            "contract_status",
+            "created_at",
+            "created_by_id",
+            "customer_request_count",
+            "description",
+            "description_html",
+            "domain",
+            "email",
+            "employees",
+            "external_id",
+            "external_source",
+            "id",
+            "logo_asset_id",
+            "logo_props",
+            "logo_url",
+            "name",
+            "revenue",
+            "stage",
+            "updated_at",
+            "updated_by_id",
             "website_url",
         ]
     ),
@@ -7064,6 +7095,8 @@ CustomersListField = Literal[
     "name",
     "revenue",
     "stage",
+    "updated_at",
+    "updated_by_id",
     "website_url",
 ]
 CustomersPartialUpdateField = Literal[
@@ -7112,6 +7145,32 @@ CustomersRetrieveField = Literal[
     "stage",
     "website_url",
 ]
+CustomersUpsertByNameField = Literal[
+    "all",
+    "archived_at",
+    "contract_status",
+    "created_at",
+    "created_by_id",
+    "customer_request_count",
+    "description",
+    "description_html",
+    "domain",
+    "email",
+    "employees",
+    "external_id",
+    "external_source",
+    "id",
+    "logo_asset_id",
+    "logo_props",
+    "logo_url",
+    "name",
+    "revenue",
+    "stage",
+    "updated_at",
+    "updated_by_id",
+    "website_url",
+]
+
 CustomersUpsertField = Literal[
     "all",
     "archived_at",
@@ -11710,12 +11769,18 @@ class CustomerRequestsListFilters(TypedDict, total=False):
     search: str
 
 
+class CustomersDeleteByExternalReferenceFilters(TypedDict, total=False):
+    external_id: str
+    external_source: str
+
+
 class CustomersListFilters(TypedDict, total=False):
     contract_status: str
     domain: str
     external_id: str
     external_source: str
     name: str
+    name__icontains: str
     search: str
     stage: str
 
