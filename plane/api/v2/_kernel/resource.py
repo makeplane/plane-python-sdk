@@ -71,6 +71,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
     path: ClassVar[str]
     model: ClassVar[type[BaseModel]]
     operations: ClassVar[dict[str, str]]
+    patch_exclude_unset: ClassVar[bool] = False
     extra_paths: ClassVar[dict[str, str]] = {}
     """Per-method override templates: a method name that POSTs (or otherwise builds
     its URL) somewhere other than `path` (a catalog resource like release labels
@@ -225,7 +226,11 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "PATCH",
             self._detail_url(pk, "update", **path_params),
             params=self._query(params, action="update"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=data.model_dump(
+                mode="json",
+                exclude_unset=self.patch_exclude_unset,
+                exclude_none=not self.patch_exclude_unset,
+            ),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 

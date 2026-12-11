@@ -2,19 +2,17 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .work_items import Priority
 
 
-class WorkItemTemplateData(BaseModel):
-    """Seed payload for a template's work item;
-    `assignees`/`labels`/`modules`/`properties`/`state`/`type` are schemaless, left as opaque
-    JSON."""
+class UpdateWorkItemTemplateData(BaseModel):
+    """Partial seed payload for PATCH. The JSON fields keep their opaque values."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="forbid")
 
-    name: str
+    name: str | None = None
     description_html: str | None = None
     priority: Priority | None = None
     assignees: object | None = None
@@ -25,6 +23,14 @@ class WorkItemTemplateData(BaseModel):
     type: object | None = None
 
 
+class WorkItemTemplateData(UpdateWorkItemTemplateData):
+    """Seed payload for POST. The work item name is required."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    name: str = Field()
+
+
 class WorkItemTemplate(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -33,12 +39,15 @@ class WorkItemTemplate(BaseModel):
     description_html: str | None = None
     short_description: str | None = None
     short_id: str | None = None
+    project_id: str | None = None
     slug: str | None = None
     template_type: str | None = None
     template_data: dict[str, object] | None = None
     is_published: bool | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
+    updated_at: datetime | None = None
+    updated_by_id: str | None = None
 
 
 class CreateWorkItemTemplate(BaseModel):
@@ -59,7 +68,7 @@ class UpdateWorkItemTemplate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     name: str | None = None
-    template_data: WorkItemTemplateData | None = None
+    template_data: UpdateWorkItemTemplateData | None = None
     description_html: str | None = None
     short_description: str | None = None
     is_published: bool | None = None
