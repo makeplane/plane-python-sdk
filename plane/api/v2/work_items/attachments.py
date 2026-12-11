@@ -6,8 +6,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
+import requests
 from typing_extensions import Unpack
 
+from ....errors import PlaneError
 from ....models.v2.work_items import (
     CreateWorkItemAttachment,
     WorkItemAttachment,
