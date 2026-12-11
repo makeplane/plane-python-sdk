@@ -40,6 +40,8 @@ class ProjectPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         "create": "project_pages_create",
         "update": "project_pages_partial_update",
         "delete": "project_pages_destroy",
+        "archive": "project_pages_archive",
+        "unarchive": "project_pages_unarchive",
     }
 
     def list(
@@ -160,6 +162,14 @@ class ProjectPages(V2Resource[PageModel, CreatePage, UpdatePage]):
             project_id=project,
         )
 
+    def archive(self, slug: str, project: str, page: str) -> None:
+        """Archive the page and its descendants."""
+        self._void_action("archive", pk=page, slug=slug, project_id=project)
+
+    def unarchive(self, slug: str, project: str, page: str) -> None:
+        """Unarchive the page when its parent is active."""
+        self._void_action("unarchive", pk=page, slug=slug, project_id=project)
+
     def delete(self, slug: str, project: str, page: str) -> None:
         return self._delete(pk=page, slug=slug, project_id=project)
 
@@ -176,6 +186,8 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         "create": "workspace_pages_create",
         "update": "workspace_pages_partial_update",
         "delete": "workspace_pages_destroy",
+        "archive": "workspace_pages_archive",
+        "unarchive": "workspace_pages_unarchive",
     }
 
     def list(
@@ -265,11 +277,15 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         *,
         fields: Sequence[WorkspacePagesCreateField] | None = None,
         expand: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> PageModel:
         """Create a workspace wiki page. Omitting `data.collection_id` auto-assigns
         the default (public) collection (confirmed live) -- a private page needs an
         explicit private `collection_id`."""
-        return self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
+        page, _ = self.create_with_status(
+            slug, data, fields=fields, expand=expand, idempotency_key=idempotency_key
+        )
+        return page
 
     def create_with_status(
         self,
@@ -278,6 +294,7 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         *,
         fields: Sequence[WorkspacePagesCreateField] | None = None,
         expand: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> tuple[PageModel, int]:
         """Create a wiki page and return it with its HTTP status.
 
@@ -289,6 +306,7 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
             self._collection_url("create", slug=slug),
             params=self._query({"fields": fields, "expand": expand}, action="create"),
             json=data.model_dump(mode="json", exclude_none=True),
+            idempotency_key=idempotency_key,
         )
         return self.model.model_validate(payload), status
 
@@ -302,6 +320,14 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         expand: Sequence[str] | None = None,
     ) -> PageModel:
         return self._update(data, pk=page, params={"fields": fields, "expand": expand}, slug=slug)
+
+    def archive(self, slug: str, page: str) -> None:
+        """Archive the page and its descendants."""
+        self._void_action("archive", pk=page, slug=slug)
+
+    def unarchive(self, slug: str, page: str) -> None:
+        """Unarchive the page when its parent is active."""
+        self._void_action("unarchive", pk=page, slug=slug)
 
     def delete(self, slug: str, page: str) -> None:
         return self._delete(pk=page, slug=slug)

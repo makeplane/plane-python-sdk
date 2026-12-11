@@ -50,11 +50,15 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        idempotency_key: str | None = None,
     ) -> tuple[Any, int]:
+        headers = self._headers()
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
         response = self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
-            headers=self._headers(),
+            headers=headers,
             params=params,
             json=json,
             timeout=self.config.timeout,

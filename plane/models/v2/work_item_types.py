@@ -33,6 +33,7 @@ class WorkItemType(BaseModel):
     name: str | None = None
     description: str | None = None
     is_active: bool | None = None
+    is_active_in_project: bool | None = None
     is_default: bool | None = None
     is_epic: bool | None = None
     level: float | None = None
