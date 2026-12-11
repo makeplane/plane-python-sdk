@@ -223,3 +223,22 @@ def test_initiative_child_list_projections_reach_the_wire(config: Configuration)
         "paginate": ["cursor"],
         "cursor": ["token"],
     }
+
+
+@responses.activate
+def test_list_initiatives_all_keeps_the_server_fields(config: Configuration) -> None:
+    base = "https://api.example.com/api/v2/workspaces/acme/initiatives/"
+    responses.get(
+        base,
+        json={
+            "data": [{"id": "in1", "name": "Roadmap", "description_html": "<p>Roadmap</p>"}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    result = Initiatives(V2Transport(config)).list("acme", fields=["all"])
+    assert result.data[0].model_dump(exclude_unset=True) == {
+        "id": "in1",
+        "name": "Roadmap",
+        "description_html": "<p>Roadmap</p>",
+    }
+    assert responses.calls[0].request.url == f"{base}?fields=all"
