@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 ReleaseStatus = Literal["unreleased", "released", "cancelled"]
 
@@ -236,8 +236,8 @@ class ReleaseChildManageRequest(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    add: list[str] | None = None
-    remove: list[str] | None = None
+    add: list[str] | None = Field(default=None, max_length=100)
+    remove: list[str] | None = Field(default=None, max_length=100)
 
 
 class ReleaseChildManageResult(BaseModel):
