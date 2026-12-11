@@ -4838,10 +4838,6 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
-            "attachment_count",
-            "bridge_id",
-            "link_count",
-            "sub_issues_count",
             "assignee_ids",
             "completed_at",
             "created_at",
@@ -10615,10 +10611,6 @@ WorkItemsListField = Literal[
     "type_id",
     "updated_at",
     "updated_by_id",
-    "attachment_count",
-    "bridge_id",
-    "link_count",
-    "sub_issues_count",
 ]
 WorkItemsPartialUpdateField = Literal[
     "all",
