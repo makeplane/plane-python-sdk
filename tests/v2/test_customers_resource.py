@@ -273,3 +273,16 @@ def test_customer_list_preserves_filter_confirmation_and_html(
     assert page.data[0].description_html == "<p>Acme</p>"
     assert page.data[1].description_html == ""
     assert "description_html" not in page.data[2].model_fields_set
+
+
+@responses.activate
+def test_name_upsert_accepts_the_documented_projection(customers: Customers) -> None:
+    responses.post(
+        f"{BASE}/upsert-by-name/",
+        match=[responses.matchers.query_param_matcher({"fields": "name"})],
+        json={"id": "cu1", "name": "Acme"},
+    )
+    assert (
+        customers.upsert_by_name("acme", CreateCustomer(name="Acme"), fields=("name",)).name
+        == "Acme"
+    )
