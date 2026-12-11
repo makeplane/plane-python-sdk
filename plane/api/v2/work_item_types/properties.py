@@ -31,6 +31,7 @@ class WorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/"
+    extra_paths = {"manage": "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/manage/"}
     model = WorkItemProperty
     operations = {
         "list": "work_item_type_properties_list",
@@ -135,7 +136,7 @@ class WorkItemTypeProperties(
     ) -> WorkItemPropertyAttachResult:
         """Apply an atomic batch of up to 50 attachment and detachment IDs."""
         return self._custom_action(
-            "link",
+            "manage",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
             slug=slug,
@@ -153,6 +154,7 @@ class WorkspaceWorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/work-item-types/{type_id}/properties/"
+    extra_paths = {"manage": "/workspaces/{slug}/work-item-types/{type_id}/properties/manage/"}
     model = WorkItemProperty
     operations = {
         "list": "workspace_work_item_type_properties_list",
@@ -247,7 +249,7 @@ class WorkspaceWorkItemTypeProperties(
     ) -> WorkItemPropertyAttachResult:
         """Apply an atomic batch of up to 50 attachment and detachment IDs."""
         return self._custom_action(
-            "link",
+            "manage",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
             slug=slug,
