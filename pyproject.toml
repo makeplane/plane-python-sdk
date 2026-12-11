@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plane-sdk"
-version = "0.3.3"
+version = "0.3.3+web10505.audit"
 description = "Python SDK for Plane API"
 readme = "README.md"
 requires-python = ">=3.10"
