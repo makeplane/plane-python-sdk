@@ -63,6 +63,7 @@ class WorkItem(BaseModel):
     created_by_id: str | None = None
     custom_fields: dict[str, object] | None = None
     cycle_id: str | None = None
+    description_html: str | None = None
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None

@@ -1,6 +1,6 @@
 """Work item attachments (api_v2). `create` returns presigned upload instructions;
 `update(..., WorkItemAttachmentConfirm(is_uploaded=True))` marks it uploaded.
-This resource only covers the metadata lifecycle, not the upload itself."""
+Download uses a separate presigned storage URL."""
 
 from __future__ import annotations
 
@@ -114,6 +114,28 @@ class WorkItemAttachments(
             project_id=project,
             work_item_id=work_item,
         )
+
+    def get_download_url(self, slug: str, project: str, work_item: str, attachment: str) -> str:
+        """Get the time-limited storage URL for a confirmed work-item attachment."""
+        detail = self._detail_url(
+            attachment, "get_download_url", slug=slug, project_id=project, work_item_id=work_item
+        )
+        return self.transport.get_redirect_location(f"{detail}download/")
+
+    def download(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        attachment: str,
+        *,
+        max_bytes: int | None = None,
+    ) -> bytes:
+        """Fetch attachment bytes from storage, with an optional maximum decoded size."""
+        url = self.get_download_url(slug, project, work_item, attachment)
+        return self.transport.download_from_storage(
+            url, label="Attachment", max_bytes=max_bytes
+        ).data
 
     def create(
         self, slug: str, project: str, work_item: str, data: CreateWorkItemAttachment
