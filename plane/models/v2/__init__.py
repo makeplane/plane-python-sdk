@@ -212,8 +212,10 @@ from .projects import (
     CreateProject,
     Network,
     Project,
+    ProjectSettings,
     ProjectSummary,
     UpdateProject,
+    UpdateProjectSettings,
 )
 from .releases import (
     CreateRelease,
@@ -496,7 +498,9 @@ __all__ = [
     "UpdateProjectMember",
     "UpdateWorkspaceMember",
     "CreateProjectMember",
+    "ProjectSettings",
     "UpdateProject",
+    "UpdateProjectSettings",
     "ProjectRoleDistribution",
     "ProjectRoleDistributionEntry",
     "ProjectSummary",
