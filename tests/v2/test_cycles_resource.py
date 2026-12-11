@@ -3,10 +3,12 @@ bridge (`add`/`remove`)."""
 
 import json
 from datetime import date, datetime
+from typing import get_args, get_type_hints
 
 import pytest
 import responses
 
+from plane.api.v2._generated.constants import CyclesListFilters
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.cycles import Cycles
@@ -76,6 +78,53 @@ def test_list_per_page_and_offset_reach_the_query_string(cycles: Cycles) -> None
     request_url = responses.calls[0].request.url
     assert "per_page=50" in request_url
     assert "offset=100" in request_url
+
+
+def test_cycle_status_filter_is_typed() -> None:
+    status = get_type_hints(CyclesListFilters)["status"]
+    assert set(get_args(status)) == {"current", "upcoming", "completed", "draft", "incomplete"}
+
+
+@pytest.mark.parametrize("archived", [True, False])
+@responses.activate
+def test_list_passes_archive_status_and_cursor_parameters(cycles: Cycles, archived: bool) -> None:
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [],
+            "pagination": {"style": "cursor"},
+            "has_more": False,
+        },
+        match=[
+            responses.matchers.query_param_matcher(
+                {
+                    "status": "completed",
+                    "include_archived": True,
+                    "is_archived": archived,
+                    "order_by": "-created_at",
+                    "per_page": 2,
+                    "paginate": "cursor",
+                    "cursor": "cD1hYmM=",
+                    "count": False,
+                }
+            )
+        ],
+    )
+
+    page = cycles.list(
+        "acme",
+        "ENG",
+        status="completed",
+        include_archived=True,
+        is_archived=archived,
+        order_by="-created_at",
+        per_page=2,
+        paginate="cursor",
+        cursor="cD1hYmM=",
+        count=False,
+    )
+
+    assert page.pagination.style == "cursor"
 
 
 @responses.activate

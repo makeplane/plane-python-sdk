@@ -143,3 +143,28 @@ def test_find_by_display_name(customer_properties: CustomerProperties) -> None:
     assert found.id == "1"
     assert responses.calls[0].request.url.startswith(f"{BASE}/")
     assert "display_name=Tier" in responses.calls[0].request.url
+
+
+def test_customer_property_option_retains_inactive_and_audit_metadata() -> None:
+    from plane.models.v2.customer_properties import CustomerProperty
+
+    prop = CustomerProperty.model_validate(
+        {
+            "id": "property",
+            "options": [
+                {"id": "active", "is_active": True},
+                {
+                    "id": "inactive",
+                    "is_active": False,
+                    "parent_id": "active",
+                    "logo_props": {"color": "blue"},
+                },
+                {"id": "older-api"},
+            ],
+        }
+    )
+    assert prop.options is not None
+    assert [option.is_active for option in prop.options] == [True, False, None]
+    assert prop.options[1].parent_id == "active"
+    assert prop.options[1].logo_props == {"color": "blue"}
+    assert "is_active" not in prop.options[2].model_fields_set

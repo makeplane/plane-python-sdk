@@ -43,12 +43,21 @@ class CustomerPropertyOption(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
-    name: str
+    name: str | None = None
     description: str | None = None
+    is_active: bool | None = None
     is_default: bool | None = None
     sort_order: float | None = None
+    logo_props: Any | None = None
     external_id: str | None = None
     external_source: str | None = None
+    parent_id: str | None = None
+    property_id: str | None = None
+    workspace_id: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    created_by_id: str | None = None
+    updated_by_id: str | None = None
 
 
 class CustomerProperty(BaseModel):
