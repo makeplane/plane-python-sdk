@@ -19,6 +19,7 @@ class UpdateWorkItemTemplateData(BaseModel):
     labels: object | None = None
     modules: object | None = None
     properties: object | None = None
+    parent: dict[str, object] | None = None
     state: object | None = None
     type: object | None = None
     sub_workitems: list[dict[str, object]] | None = None
