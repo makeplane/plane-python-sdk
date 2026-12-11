@@ -124,6 +124,25 @@ class WorkItemTypeProperties(
             type_id=type,
         )
 
+    def manage(
+        self,
+        slug: str,
+        project: str,
+        type: str,
+        *,
+        attach: Sequence[str],
+        detach: Sequence[str],
+    ) -> WorkItemPropertyAttachResult:
+        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
+        return self._custom_action(
+            "link",
+            model=WorkItemPropertyAttachResult,
+            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            slug=slug,
+            project_id=project,
+            type_id=type,
+        )
+
     def unlink(self, slug: str, project: str, type: str, property: str) -> None:
         """Unlink a property definition from this work item type. This deletes
         that property's values on every work item of the type."""
@@ -218,7 +237,23 @@ class WorkspaceWorkItemTypeProperties(
             type_id=type,
         )
 
+    def manage(
+        self,
+        slug: str,
+        type: str,
+        *,
+        attach: Sequence[str],
+        detach: Sequence[str],
+    ) -> WorkItemPropertyAttachResult:
+        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
+        return self._custom_action(
+            "link",
+            model=WorkItemPropertyAttachResult,
+            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            slug=slug,
+            type_id=type,
+        )
+
     def unlink(self, slug: str, type: str, property: str) -> None:
-        """Unlink a property definition from this workspace-level work item type.
-        This deletes that property's values on every work item of the type."""
+        """Unlink a workspace property while retaining its stored values."""
         return self._delete(pk=property, slug=slug, type_id=type)
