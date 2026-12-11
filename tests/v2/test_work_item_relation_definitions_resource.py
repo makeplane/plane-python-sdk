@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 import responses
 
@@ -132,3 +134,11 @@ def test_find_by_name(relation_definitions: WorkItemRelationDefinitions) -> None
 
     assert found.id == "1"
     assert responses.calls[0].request.url.startswith(f"{BASE}/")
+
+
+@responses.activate
+def test_registry_filters_send_false_and_omit_none(relation_definitions):
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    assert list(relation_definitions.iterate("acme", is_active=False)) == []
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {"is_active": ["False"]}

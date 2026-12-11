@@ -42,7 +42,7 @@ class WorkItemDependencies(
         payload = self.transport.request(
             "POST",
             self._collection_url("create", slug=slug, project_id=project, work_item_id=work_item) + "create-items/",
-            json=self._write_payload(data),
+            json=data.model_dump(mode="json", exclude_none=True),
         )
         return TypeAdapter(list[WorkItemRelationCreatedItem]).validate_python(payload)
 
