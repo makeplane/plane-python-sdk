@@ -61,6 +61,27 @@ def test_create_then_patch_then_delete_customer(customers: Customers) -> None:
 
 
 @responses.activate
+def test_delete_customer_by_external_reference_is_one_delete(customers: Customers) -> None:
+    responses.delete(
+        f"{BASE}/by-external-reference/",
+        match=[
+            responses.matchers.query_param_matcher(
+                {"external_source": "ERP & CRM", "external_id": "12/3"}
+            )
+        ],
+        status=204,
+    )
+
+    assert (
+        customers.delete_by_external_reference(
+            "acme", external_source="ERP & CRM", external_id="12/3"
+        )
+        is None
+    )
+    assert len(responses.calls) == 1
+
+
+@responses.activate
 def test_upsert_customer(customers: Customers) -> None:
     responses.post(f"{BASE}/upsert/", json={"id": "cu1", "name": "Acme Inc"})
 
