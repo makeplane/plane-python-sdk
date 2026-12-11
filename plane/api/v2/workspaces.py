@@ -53,6 +53,7 @@ from .work_item_relation_definitions import WorkItemRelationDefinitions
 from .work_item_templates import WorkspaceWorkItemTemplates
 from .work_item_types import WorkspaceWorkItemTypes
 from .work_items import WorkspaceWorkItems
+from .workspace_states import WorkspaceStates
 
 
 class Workspaces(V2Resource[Workspace, Never, Never], LoadsNavigableRows[LoadedWorkspace]):
@@ -69,6 +70,7 @@ class Workspaces(V2Resource[Workspace, Never, Never], LoadsNavigableRows[LoadedW
         self.features = WorkspaceFeatures(transport)
         self.releases = Releases(transport)
         self.release_tags = ReleaseTags(transport)
+        self.states = WorkspaceStates(transport)
         self.agent_runs = AgentRuns(transport)
         self.agent_run_activities = WorkspaceAgentRunActivities(transport)
         self.artifacts = Artifacts(transport)
