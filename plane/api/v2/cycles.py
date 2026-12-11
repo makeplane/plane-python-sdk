@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import builtins
 from collections.abc import Iterator, Mapping, Sequence
+from typing import Any
 
+from pydantic import BaseModel
 from typing_extensions import Unpack
 
 from ...models.v2.common import BulkWriteResponse
 from ...models.v2.cycle_actions import (
+    CycleArchive,
     CycleTransfer,
     CycleTransferResult,
     CycleWorkItemManage,
@@ -51,6 +54,27 @@ class CycleWorkItems(
         "bridge": "cycles_work_items_manage",
     }
 
+    def manage(
+        self,
+        slug: str,
+        project: str,
+        cycle: str,
+        *,
+        add: Sequence[str] = (),
+        remove: Sequence[str] = (),
+    ) -> CycleWorkItemManageResult:
+        """Add and remove in one request. An ID present in both is removed."""
+        if not add and not remove:
+            raise ValueError("Provide at least one work item to add or remove.")
+        return self._custom_action(
+            "bridge",
+            model=CycleWorkItemManageResult,
+            data=CycleWorkItemManage(add=list(add) or None, remove=list(remove) or None),
+            slug=slug,
+            project_id=project,
+            cycle_id=cycle,
+        )
+
     def add(
         self, slug: str, project: str, cycle: str, work_item_ids: Sequence[str]
     ) -> builtins.list[str]:
@@ -84,12 +108,22 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         "bulk_create": "cycles_bulk_create",
         "bulk_update": "cycles_bulk_update",
         "bulk_delete": "cycles_bulk_delete",
+        "archive": "cycles_archive",
+        "unarchive": "cycles_unarchive",
         "transfer": "cycles_transfer",
     }
 
     def __init__(self, transport: V2Transport) -> None:
         super().__init__(transport)
         self.work_items = CycleWorkItems(transport)
+
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        payload = super()._write_payload(data)
+        # An explicitly null bound clears the cycle date; an omitted bound is preserved.
+        for field in data.model_fields_set & {"start_date", "end_date"}:
+            if getattr(data, field) is None:
+                payload[field] = None
+        return payload
 
     def list(
         self,
@@ -255,6 +289,17 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         return self._bulk_delete(ids, all_or_none=all_or_none, slug=slug, project_id=project)
 
     # -- Custom actions ------------------------------------------------------
+
+    def archive(
+        self, slug: str, project: str, cycle: str, *, complete_running: bool = False
+    ) -> None:
+        """Archive an ended cycle or opt in to completing it in the same write."""
+        data = CycleArchive(complete_running=True) if complete_running else None
+        return self._void_action("archive", pk=cycle, data=data, slug=slug, project_id=project)
+
+    def unarchive(self, slug: str, project: str, cycle: str) -> None:
+        """Restore an archived cycle via the bodyless v2 action."""
+        return self._void_action("unarchive", pk=cycle, slug=slug, project_id=project)
 
     def transfer(self, slug: str, project: str, cycle: str, new_cycle: str) -> CycleTransferResult:
         """Move `cycle`'s incomplete work items into `new_cycle`. The source cycle

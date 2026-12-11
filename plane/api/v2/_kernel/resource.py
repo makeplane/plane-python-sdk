@@ -214,6 +214,9 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        return data.model_dump(mode="json", exclude_none=True)
+
     def _create(
         self, data: TWrite, *, params: Mapping[str, Any] | None = None, **path_params: Any
     ) -> TRead:
@@ -221,7 +224,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             self._collection_url("create", **path_params),
             params=self._query(params, action="create"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
@@ -234,7 +237,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         nullable_fields: Collection[str] = (),
         **path_params: Any,
     ) -> TRead:
-        body = data.model_dump(mode="json", exclude_none=True)
+        body = self._write_payload(data)
         for field in data.model_fields_set.intersection(nullable_fields):
             if field not in body:
                 body[field] = None
@@ -258,7 +261,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             f"{self._collection_url('upsert', **path_params)}upsert/",
             params=self._query(params, action="upsert"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
@@ -431,7 +434,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         return self._batch(
             "bulk-create",
             {
-                "items": [item.model_dump(mode="json", exclude_none=True) for item in items],
+                "items": [self._write_payload(item) for item in items],
                 "all_or_none": all_or_none,
             },
             **path_params,

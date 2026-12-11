@@ -55,6 +55,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customers_retrieve",
         "customers_upsert",
         "customers_work_items",
+        "cycles_archive",
         "cycles_bulk_create",
         "cycles_bulk_delete",
         "cycles_bulk_update",
@@ -64,6 +65,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "cycles_partial_update",
         "cycles_retrieve",
         "cycles_transfer",
+        "cycles_unarchive",
         "cycles_upsert",
         "cycles_work_items_manage",
         "dashboards_copy",
@@ -2994,6 +2996,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3033,6 +3036,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3072,6 +3076,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3111,6 +3116,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3150,6 +3156,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3189,6 +3196,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -8965,6 +8973,7 @@ ProjectsCreateField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9002,6 +9011,7 @@ ProjectsDestroyField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9039,6 +9049,7 @@ ProjectsListField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9076,6 +9087,7 @@ ProjectsPartialUpdateField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9113,6 +9125,7 @@ ProjectsRetrieveField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9150,6 +9163,7 @@ ProjectsUpsertField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -12064,9 +12078,12 @@ class CustomersListFilters(TypedDict, total=False):
 class CyclesListFilters(TypedDict, total=False):
     external_id: str
     external_source: str
+    include_archived: bool
+    is_archived: bool
     name: str
     owned_by_id: str
     search: str
+    status: str
 
 
 class DashboardsListFilters(TypedDict, total=False):
