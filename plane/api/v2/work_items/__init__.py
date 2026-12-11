@@ -61,6 +61,7 @@ class WorkItems(
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-items/"
     model = WorkItem
+    patch_exclude_unset = True
     loaded_model = LoadedWorkItem
     loaded_names = ("slug", "project", "work_item")
     operations = {
