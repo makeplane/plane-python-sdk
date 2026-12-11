@@ -19,7 +19,9 @@ def test_workspace_project_template_crud():
     responses.delete(f"{path}template/", status=204)
 
     resource = PlaneClient(base_url=base, api_key="test").v2.workspaces.project_templates
-    created = resource.create("acme", CreateProjectTemplate(name="Catalog", template_data=template["template_data"]))
+    created = resource.create(
+        "acme", CreateProjectTemplate(name="Catalog", template_data=template["template_data"])
+    )
     assert created.template_data == template["template_data"]
     assert list(resource.iterate("acme", fields=["id", "template_data"])) == [created]
     resource.update("acme", created.id, UpdateProjectTemplate(template_data={"cover_asset": None}))

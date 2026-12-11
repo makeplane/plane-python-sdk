@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from typing import Literal
 
 from typing_extensions import Unpack
 
@@ -47,7 +46,6 @@ class WorkspacePageTemplates(V2Resource[PageTemplate, CreatePageTemplate, Update
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
-        scope: Literal["all"] | None = None,
         **filters: Unpack[WorkspacePageTemplatesListFilters],
     ) -> Page[PageTemplate]:
         """One page of workspace-level templates. `**filters` covers
@@ -61,7 +59,6 @@ class WorkspacePageTemplates(V2Resource[PageTemplate, CreatePageTemplate, Update
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
-                "scope": scope,
                 **filters,
             },
             slug=slug,
@@ -76,7 +73,6 @@ class WorkspacePageTemplates(V2Resource[PageTemplate, CreatePageTemplate, Update
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
-        scope: Literal["all"] | None = None,
         **filters: Unpack[WorkspacePageTemplatesListFilters],
     ) -> Iterator[PageTemplate]:
         """Every workspace-level template, following pages automatically."""
@@ -87,7 +83,6 @@ class WorkspacePageTemplates(V2Resource[PageTemplate, CreatePageTemplate, Update
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
-                "scope": scope,
                 **filters,
             },
             slug=slug,
