@@ -48,6 +48,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customer_requests_list",
         "customer_requests_partial_update",
         "customer_requests_retrieve",
+        "customer_requests_work_items_manage",
         "customers_create",
         "customers_destroy",
         "customers_list",
