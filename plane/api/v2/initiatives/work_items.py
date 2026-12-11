@@ -7,6 +7,8 @@ import builtins
 from collections.abc import Sequence
 
 from ....models.v2.initiatives import InitiativeChildManageRequest, InitiativeChildManageResponse
+from ....models.v2.work_items import WorkItem
+from .._kernel.pagination import Page, PaginateStyle, parse_page
 from .._kernel.resource import V2Resource
 
 __all__ = ["InitiativeWorkItems"]
@@ -27,6 +29,37 @@ class InitiativeWorkItems(
     operations = {
         "bridge": "initiatives_work_items",
     }
+
+    def list(
+        self,
+        slug: str,
+        initiative: str,
+        *,
+        per_page: int | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
+    ) -> Page[WorkItem]:
+        """List the visible work items linked to this initiative."""
+        payload = self._custom_request(
+            "list",
+            method="GET",
+            params={"per_page": per_page, "paginate": paginate, "cursor": cursor},
+            slug=slug,
+            initiative_id=initiative,
+        )
+        return parse_page(payload, WorkItem)
+
+    def manage(
+        self, slug: str, initiative: str, data: InitiativeChildManageRequest
+    ) -> InitiativeChildManageResponse:
+        """Remove and add links atomically, applying removals first."""
+        return self._custom_action(
+            "manage",
+            model=InitiativeChildManageResponse,
+            data=data,
+            slug=slug,
+            initiative_id=initiative,
+        )
 
     def add(self, slug: str, initiative: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
         """Link 1..100 work items to this initiative; returns the ids actually

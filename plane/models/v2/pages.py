@@ -25,11 +25,13 @@ class Page(BaseModel):
     description_stripped: str | None = None
     external_id: str | None = None
     external_source: str | None = None
+    collection_sort_order: float | None = None
     is_global: bool | None = None
     is_locked: bool | None = None
     logo_props: dict[str, object] | None = None
     name: str | None = None
     owned_by_id: str | None = None
+    page_collection_id: str | None = None
     parent_id: str | None = None
     sort_order: float | None = None
     view_props: dict[str, object] | None = None

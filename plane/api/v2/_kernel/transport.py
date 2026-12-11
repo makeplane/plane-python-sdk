@@ -40,6 +40,17 @@ class V2Transport:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
     ) -> Any:
+        payload, _ = self.request_with_status(method, path, params=params, json=json)
+        return payload
+
+    def request_with_status(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        json: Any = None,
+    ) -> tuple[Any, int]:
         response = self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
@@ -48,7 +59,7 @@ class V2Transport:
             json=json,
             timeout=self.config.timeout,
         )
-        return self._handle(response)
+        return self._handle(response), response.status_code
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}

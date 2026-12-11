@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 CollectionAccess = Literal[0, 1]  # 0 = Public, 1 = Private
 CollectionMemberAccess = Literal[0, 1, 2]  # 0 = View, 1 = Comment, 2 = Edit
@@ -89,6 +89,7 @@ class CollectionMembersManage(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    create_only: bool | None = None
     add: list[CollectionMemberAdd] | None = None
     remove: list[str] | None = None
 
@@ -101,6 +102,13 @@ class CollectionMembersManageResult(BaseModel):
 
     added: list[str] = []
     removed: list[str] = []
+    memberships: list[CollectionMember] = Field(default_factory=list)
+
+
+class UpdateCollectionMember(BaseModel):
+    """Change the access of an existing membership row."""
+
+    access: CollectionMemberAccess
 
 
 # -- Pages --------------------------------------------------------------------------
@@ -113,6 +121,26 @@ class CollectionPagesManage(BaseModel):
 
     add: list[str] | None = None
     remove: list[str] | None = None
+    remove_membership_ids: list[str] | None = None
+    include_memberships: bool | None = None
+
+
+class CollectionPageMembership(BaseModel):
+    """The row linking a workspace page to a collection."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    page_id: str
+    collection_id: str
+    sort_order: float | None = None
+
+
+class UpdateCollectionPage(BaseModel):
+    """Move a page to another collection or set its position in the current one."""
+
+    collection_id: str | None = None
+    sort_order: float | None = None
 
 
 class CollectionPagesManageResult(BaseModel):
@@ -120,6 +148,7 @@ class CollectionPagesManageResult(BaseModel):
 
     added: list[str] = []
     removed: list[str] = []
+    memberships: list[CollectionPageMembership] = Field(default_factory=list)
 
 
 class CollectionPageSearch(BaseModel):
