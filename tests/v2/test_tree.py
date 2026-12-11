@@ -268,7 +268,11 @@ def test_every_resource_class_is_reachable_from_the_namespace(config: Configurat
 # `expected_url` is `None` only for `group_sync` itself: it is a grouping node like
 # `Wiki` (see `plane/api/v2/wiki_node.py`), with no `path` of its own -- its three
 # children each get their own row with a real URL instead.
+from plane.api.v2.workspace_states import WorkspaceStates
+
+
 WORKSPACE_TREE_ATTACHMENTS = [
+    ("states", lambda ws: ws.states, WorkspaceStates, "/workspaces/acme/states/"),
     ("agent_runs", lambda ws: ws.agent_runs, AgentRuns, "/workspaces/acme/runs/"),
     (
         "agent_runs.activities",
