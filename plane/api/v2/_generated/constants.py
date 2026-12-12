@@ -51,11 +51,13 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customer_requests_retrieve",
         "customer_requests_work_items_manage",
         "customers_create",
+        "customers_delete_by_external_reference",
         "customers_destroy",
         "customers_list",
         "customers_partial_update",
         "customers_retrieve",
         "customers_upsert",
+        "customers_upsert_by_name",
         "customers_work_items",
         "customers_work_items_manage_all_links",
         "cycles_archive",
@@ -1110,6 +1112,8 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
+            "updated_at",
+            "updated_by_id",
             "website_url",
         ]
     ),
@@ -1185,6 +1189,33 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
+            "website_url",
+        ]
+    ),
+    "customers_upsert_by_name": frozenset(
+        [
+            "all",
+            "archived_at",
+            "contract_status",
+            "created_at",
+            "created_by_id",
+            "customer_request_count",
+            "description",
+            "description_html",
+            "domain",
+            "email",
+            "employees",
+            "external_id",
+            "external_source",
+            "id",
+            "logo_asset_id",
+            "logo_props",
+            "logo_url",
+            "name",
+            "revenue",
+            "stage",
+            "updated_at",
+            "updated_by_id",
             "website_url",
         ]
     ),
@@ -8313,6 +8344,8 @@ CustomersListField = Literal[
     "name",
     "revenue",
     "stage",
+    "updated_at",
+    "updated_by_id",
     "website_url",
 ]
 
@@ -14149,6 +14182,32 @@ InitiativesWorkItemsListField = Literal[
     "updated_by_id",
 ]
 
+CustomersUpsertByNameField = Literal[
+    "all",
+    "archived_at",
+    "contract_status",
+    "created_at",
+    "created_by_id",
+    "customer_request_count",
+    "description",
+    "description_html",
+    "domain",
+    "email",
+    "employees",
+    "external_id",
+    "external_source",
+    "id",
+    "logo_asset_id",
+    "logo_props",
+    "logo_url",
+    "name",
+    "revenue",
+    "stage",
+    "updated_at",
+    "updated_by_id",
+    "website_url",
+]
+
 
 class ActivitiesListFilters(TypedDict, total=False):
     actor_id: str
@@ -14206,6 +14265,7 @@ class CustomersListFilters(TypedDict, total=False):
     external_id: str
     external_source: str
     name: str
+    name__icontains: str
     search: str
     stage: str
 
@@ -14843,3 +14903,8 @@ class ProjectTemplatesListFilters(TypedDict, total=False):
     name: str
     search: str
     short_id: str
+
+
+class CustomersDeleteByExternalReferenceFilters(TypedDict, total=False):
+    external_id: str
+    external_source: str

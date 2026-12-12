@@ -15,6 +15,7 @@ from .._generated.constants import (
     CustomersListOrderBy,
     CustomersPartialUpdateField,
     CustomersRetrieveField,
+    CustomersUpsertByNameField,
     CustomersUpsertField,
 )
 from .._kernel.loaded import LoadsNavigableRows
@@ -36,13 +37,19 @@ class Customers(
     model = Customer
     loaded_model = LoadedCustomer
     loaded_names = ("slug", "customer")
+    extra_paths = {
+        "delete_by_external_reference": f"{path}by-external-reference/",
+        "upsert_by_name": f"{path}upsert-by-name/",
+    }
     operations = {
         "list": "customers_list",
         "retrieve": "customers_retrieve",
         "create": "customers_create",
         "update": "customers_partial_update",
         "upsert": "customers_upsert",
+        "upsert_by_name": "customers_upsert_by_name",
         "delete": "customers_destroy",
+        "delete_by_external_reference": "customers_delete_by_external_reference",
     }
 
     def __init__(self, transport: V2Transport) -> None:
@@ -146,6 +153,17 @@ class Customers(
     def delete(self, slug: str, customer: str) -> None:
         return self._delete(pk=customer, slug=slug)
 
+    def delete_by_external_reference(
+        self, slug: str, *, external_source: str, external_id: str
+    ) -> None:
+        """Delete by exact integration reference. A missing customer is a successful no-op."""
+        self._custom_request(
+            "delete_by_external_reference",
+            method="DELETE",
+            params={"external_source": external_source, "external_id": external_id},
+            slug=slug,
+        )
+
     def upsert(
         self,
         slug: str,
@@ -155,4 +173,17 @@ class Customers(
     ) -> LoadedCustomer:
         """Reconciles on (external_source, external_id) when both are set."""
         row = self._upsert(data, params={"fields": fields}, slug=slug)
+        return self._load(row, slug, fields=fields)
+
+    def upsert_by_name(
+        self,
+        slug: str,
+        data: CreateCustomer,
+        *,
+        fields: Sequence[CustomersUpsertByNameField] | None = None,
+    ) -> LoadedCustomer:
+        """Reconcile by external reference first, then by exact name."""
+        row = self._custom_action(
+            "upsert_by_name", model=Customer, data=data, params={"fields": fields}, slug=slug
+        )
         return self._load(row, slug, fields=fields)

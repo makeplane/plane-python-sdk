@@ -64,6 +64,27 @@ def test_create_then_patch_then_delete_customer(customers: Customers) -> None:
 
 
 @responses.activate
+def test_delete_customer_by_external_reference_is_one_delete(customers: Customers) -> None:
+    responses.delete(
+        f"{BASE}/by-external-reference/",
+        match=[
+            responses.matchers.query_param_matcher(
+                {"external_source": "ERP & CRM", "external_id": "12/3"}
+            )
+        ],
+        status=204,
+    )
+
+    assert (
+        customers.delete_by_external_reference(
+            "acme", external_source="ERP & CRM", external_id="12/3"
+        )
+        is None
+    )
+    assert len(responses.calls) == 1
+
+
+@responses.activate
 def test_upsert_customer(customers: Customers) -> None:
     responses.post(f"{BASE}/upsert/", json={"id": "cu1", "name": "Acme Inc"})
 
@@ -304,3 +325,55 @@ def test_manage_all_customer_links_uses_one_explicit_post(customers: Customers) 
     )
     assert result.added == ["new"] and result.removed == ["old"]
     assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_name_upsert_uses_dedicated_route_and_sparse_payload(customers: Customers) -> None:
+    responses.post(f"{BASE}/upsert-by-name/", json={"id": "cu1", "name": "Acme Inc"}, status=201)
+
+    assert customers.upsert_by_name("acme", CreateCustomer(name="Acme Inc")).id == "cu1"
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"name": "Acme Inc"}
+
+
+@responses.activate
+@pytest.mark.parametrize("style", ["offset", "cursor"])
+def test_customer_list_preserves_filter_confirmation_and_html(
+    customers: Customers, style: str
+) -> None:
+    responses.get(
+        f"{BASE}/",
+        match=[
+            responses.matchers.query_param_matcher(
+                {"paginate": style, "name__icontains": "Acme", "fields": "all"}
+            )
+        ],
+        json={
+            "data": [
+                {"id": "cu1", "description_html": "<p>Acme</p>"},
+                {"id": "cu2", "description_html": ""},
+                {"id": "cu3"},
+            ],
+            "pagination": {"style": style},
+            "name_filter_applied": True,
+        },
+    )
+
+    page = customers.list("acme", fields=("all",), paginate=style, **{"name__icontains": "Acme"})
+    assert (page.model_extra or {})["name_filter_applied"] is True
+    assert page.data[0].description_html == "<p>Acme</p>"
+    assert page.data[1].description_html == ""
+    assert "description_html" not in page.data[2].model_fields_set
+
+
+@responses.activate
+def test_name_upsert_accepts_the_documented_projection(customers: Customers) -> None:
+    responses.post(
+        f"{BASE}/upsert-by-name/",
+        match=[responses.matchers.query_param_matcher({"fields": "name"})],
+        json={"id": "cu1", "name": "Acme"},
+    )
+    assert (
+        customers.upsert_by_name("acme", CreateCustomer(name="Acme"), fields=("name",)).name
+        == "Acme"
+    )
