@@ -45,3 +45,22 @@ def test_project_template_copy_and_use():
     assert [call.request.params for call in responses.calls] == [{"fields": "id"}, {"fields": "id"}]
     assert json.loads(responses.calls[0].request.body) == {"template_id": "source"}
     assert json.loads(responses.calls[1].request.body) == {"name": "Project", "identifier": "PRJ"}
+
+    child_path = f"{base}/api/v2/workspaces/acme/projects/project/page-templates/"
+    responses.get(child_path, json={"data": [], "pagination": {"style": "offset"}})
+    assert project.page_templates.list().data == []
+    assert [call.request.method for call in responses.calls] == ["POST", "POST", "GET"]
+
+
+@responses.activate
+def test_project_template_filters_reach_list_and_iteration():
+    base = "https://api.example.com"
+    path = f"{base}/api/v2/workspaces/acme/project-templates/"
+    responses.get(path, json={"data": [], "pagination": {"style": "offset"}})
+    resource = PlaneClient(base_url=base, api_key="test").v2.workspaces.project_templates
+    assert resource.list("acme", is_published=True).data == []
+    assert list(resource.iterate("acme", is_verified=False)) == []
+    assert [call.request.params for call in responses.calls] == [
+        {"is_published": "True"},
+        {"is_verified": "False"},
+    ]

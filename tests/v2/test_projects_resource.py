@@ -232,6 +232,12 @@ def test_update_settings_preserves_false_and_parses_the_combined_response(
         UpdateProjectSettings(module_view=False, feature_settings=UpdateProjectFeature(**features)),
     )
     assert updated.module_view is False and updated.feature_settings.is_epic_enabled is False
+    responses.get(
+        f"{BASE}/workspaces/acme/projects/1/states/",
+        json={"data": [], "pagination": {"style": "offset"}},
+    )
+    assert updated.states.list().data == []
+    assert [call.request.method for call in responses.calls] == ["PATCH", "GET"]
 
 
 @responses.activate

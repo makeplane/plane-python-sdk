@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 
 from pydantic import BaseModel
+from typing_extensions import Unpack
 
 from ...models.v2.project_templates import (
     CreateProjectTemplate,
@@ -16,6 +17,7 @@ from ._generated.constants import (
     ProjectTemplatesCopyField,
     ProjectTemplatesCreateField,
     ProjectTemplatesListField,
+    ProjectTemplatesListFilters,
     ProjectTemplatesListOrderBy,
     ProjectTemplatesPartialUpdateField,
     ProjectTemplatesRetrieveField,
@@ -23,6 +25,8 @@ from ._generated.constants import (
 )
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
+from ._loaded.project import LoadedProject
+from .projects import Projects
 
 
 class _CopyTemplate(BaseModel):
@@ -62,6 +66,7 @@ class WorkspaceProjectTemplates(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
+        **filters: Unpack[ProjectTemplatesListFilters],
     ) -> Page[ProjectTemplate]:
         params = {
             "fields": fields,
@@ -71,6 +76,7 @@ class WorkspaceProjectTemplates(
             "paginate": paginate,
             "cursor": cursor,
             "count": count,
+            **filters,
         }
         return self._list(params=params, slug=slug)
 
@@ -83,6 +89,7 @@ class WorkspaceProjectTemplates(
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
+        **filters: Unpack[ProjectTemplatesListFilters],
     ) -> Iterator[ProjectTemplate]:
         params = {
             "fields": fields,
@@ -90,6 +97,7 @@ class WorkspaceProjectTemplates(
             "per_page": per_page,
             "paginate": paginate,
             "cursor": cursor,
+            **filters,
         }
         return self._iter(params=params, slug=slug)
 
@@ -124,11 +132,12 @@ class WorkspaceProjectTemplates(
         self, slug: str, template: str, *, name: str, identifier: str,
         fields: Sequence[ProjectTemplatesUseField] | None = None,
         expand: Sequence[str] | None = None,
-    ) -> Project:
-        return self._custom_action(
+    ) -> LoadedProject:
+        row = self._custom_action(
             "use", model=Project, pk=template, data=_UseTemplate(name=name, identifier=identifier),
             params={"fields": fields, "expand": expand}, slug=slug,
         )
+        return Projects(self.transport)._load(row, slug, fields=fields)
 
     def delete(self, slug: str, template: str) -> None:
         return self._delete(pk=template, slug=slug)

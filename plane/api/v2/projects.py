@@ -47,7 +47,7 @@ from ._kernel.loaded import LoadsNavigableRows
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
 from ._kernel.transport import V2Transport
-from ._loaded.project import LoadedProject
+from ._loaded.project import LoadedProject, LoadedProjectSettings
 from .automations import ProjectAutomations
 from .cycles import Cycles
 from .estimates import Estimates
@@ -231,11 +231,16 @@ class Projects(
 
     def update_settings(
         self, slug: str, project: str, data: UpdateProjectSettings
-    ) -> ProjectSettings:
+    ) -> LoadedProjectSettings:
         """Apply project and feature toggles atomically, with their resulting settings."""
-        return self._custom_action(
+        row = self._custom_action(
             "settings", model=ProjectSettings, method="PATCH", pk=project, data=data, slug=slug
         )
+        loaded = LoadedProjectSettings.build(
+            row, ids=(slug, self._row_id(row)), names=self.loaded_names
+        )
+        object.__setattr__(loaded, "_resources", self)
+        return loaded
 
     def delete(self, slug: str, project: str) -> None:
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`).

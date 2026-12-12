@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-from ....models.v2.projects import Project
+from ....models.v2.projects import Project, ProjectSettings
 from .._kernel.loaded import Loaded, Owned, bind2
 
 if TYPE_CHECKING:
@@ -356,3 +356,7 @@ class LoadedProject(Loaded, Project):
     @property
     def workflows(self) -> _OwnedWorkflows:
         return cast("_OwnedWorkflows", Owned(self._resources.workflows, self._ids, self._id_names))
+
+
+class LoadedProjectSettings(LoadedProject, ProjectSettings):
+    """The result of an atomic settings update, with project navigation."""

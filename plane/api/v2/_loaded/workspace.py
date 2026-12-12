@@ -307,6 +307,7 @@ if TYPE_CHECKING:
     class _OwnedWorkspaceWorkItems(Owned["WorkspaceWorkItems"]):
         list = staticmethod(bind1(WorkspaceWorkItems.list))
         iterate = staticmethod(bind1(WorkspaceWorkItems.iterate))
+        count = staticmethod(bind1(WorkspaceWorkItems.count))
         retrieve_by_identifier = staticmethod(bind1(WorkspaceWorkItems.retrieve_by_identifier))
 
 
