@@ -13,8 +13,7 @@ CustomerPropertyRelationType = Literal["ISSUE", "USER"]
 
 
 class CreateCustomerPropertyOption(BaseModel):
-    """One entry of `CreateCustomerProperty.options` / `UpdateCustomerProperty.options`
-    (write-only -- the read side returns `options` as an opaque list)."""
+    """A new option. The API assigns its ID."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -23,6 +22,42 @@ class CreateCustomerPropertyOption(BaseModel):
     external_id: str | None = None
     external_source: str | None = None
     is_default: bool | None = None
+
+
+class UpdateCustomerPropertyOption(BaseModel):
+    """Edit an option by ID or append a new option by name."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str | None = None
+    name: str | None = None
+    description: str | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+    is_default: bool | None = None
+
+
+class CustomerPropertyOption(BaseModel):
+    """An option returned with its stable ID."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    is_default: bool | None = None
+    sort_order: float | None = None
+    logo_props: Any | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+    parent_id: str | None = None
+    property_id: str | None = None
+    workspace_id: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    created_by_id: str | None = None
+    updated_by_id: str | None = None
 
 
 class CustomerProperty(BaseModel):
@@ -38,7 +73,7 @@ class CustomerProperty(BaseModel):
     is_multi: bool | None = None
     is_required: bool | None = None
     default_value: list[str] | None = None
-    options: list[Any] | None = None
+    options: list[CustomerPropertyOption] | None = None
     logo_props: Any | None = None
     settings: Any | None = None
     validation_rules: Any | None = None
@@ -82,7 +117,7 @@ class UpdateCustomerProperty(BaseModel):
     is_multi: bool | None = None
     is_required: bool | None = None
     default_value: list[str] | None = None
-    options: list[CreateCustomerPropertyOption] | None = None
+    options: list[UpdateCustomerPropertyOption | CreateCustomerPropertyOption] | None = None
     relation_type: CustomerPropertyRelationType | None = None
     settings: Any | None = None
     logo_props: Any | None = None

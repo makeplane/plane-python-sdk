@@ -58,6 +58,11 @@ class WorkItemProperties(
     """Project-scoped property definitions."""
 
     path = "/workspaces/{slug}/projects/{project_id}/work-item-properties/"
+    extra_paths = {
+        "create-for-type": (
+            "/workspaces/{slug}/projects/{project_id}/work-item-properties/create-for-type/"
+        ),
+    }
     model = WorkItemProperty
     loaded_model = LoadedWorkItemProperty
     loaded_names = ("slug", "project", "property")
@@ -169,6 +174,19 @@ class WorkItemProperties(
         row = self._create(data, params={"fields": fields}, slug=slug, project_id=project)
         return self._load(row, slug, project, fields=fields)
 
+    def create_for_type(self, slug: str, project: str, data: CreateWorkItemProperty):
+        """Atomically create a definition and associate it to its type."""
+        if data.work_item_type_id is None:
+            raise ValueError("work_item_type_id is required.")
+        row = self._custom_action(
+            "create-for-type",
+            model=WorkItemProperty,
+            data=data,
+            slug=slug,
+            project_id=project,
+        )
+        return self._load(row, slug, project)
+
     def update(
         self,
         slug: str,
@@ -183,8 +201,14 @@ class WorkItemProperties(
         )
         return self._load(row, slug, project, fields=fields)
 
-    def delete(self, slug: str, project: str, property: str) -> None:
-        return self._delete(pk=property, slug=slug, project_id=project)
+    def delete(self, slug: str, project: str, property: str, *, force: bool | None = None) -> None:
+        """Delete a definition. Pass force=True to also delete its stored values."""
+        self._delete(
+            pk=property,
+            params={"force": str(force).lower() if force is not None else None},
+            slug=slug,
+            project_id=project,
+        )
 
 
 class WorkspaceWorkItemProperties(
@@ -195,6 +219,7 @@ class WorkspaceWorkItemProperties(
     `WorkItemProperties` in the golden (own operationIds, own path)."""
 
     path = "/workspaces/{slug}/work-item-properties/"
+    extra_paths = {"create-for-type": "/workspaces/{slug}/work-item-properties/create-for-type/"}
     model = WorkItemProperty
     loaded_model = LoadedWorkspaceWorkItemProperty
     loaded_names = ("slug", "property")
@@ -299,6 +324,18 @@ class WorkspaceWorkItemProperties(
         row = self._create(data, params={"fields": fields}, slug=slug)
         return self._load(row, slug, fields=fields)
 
+    def create_for_type(self, slug: str, data: CreateWorkItemProperty):
+        """Atomically create a definition and associate it to its type."""
+        if data.work_item_type_id is None:
+            raise ValueError("work_item_type_id is required.")
+        row = self._custom_action(
+            "create-for-type",
+            model=WorkItemProperty,
+            data=data,
+            slug=slug,
+        )
+        return self._load(row, slug)
+
     def update(
         self,
         slug: str,
@@ -310,5 +347,10 @@ class WorkspaceWorkItemProperties(
         row = self._update(data, pk=property, params={"fields": fields}, slug=slug)
         return self._load(row, slug, fields=fields)
 
-    def delete(self, slug: str, property: str) -> None:
-        return self._delete(pk=property, slug=slug)
+    def delete(self, slug: str, property: str, *, force: bool | None = None) -> None:
+        """Delete a definition. Pass force=True to also delete its stored values."""
+        self._delete(
+            pk=property,
+            params={"force": str(force).lower() if force is not None else None},
+            slug=slug,
+        )

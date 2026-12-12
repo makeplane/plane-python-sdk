@@ -1,13 +1,15 @@
 """Work item attachments (api_v2). `create` returns presigned upload instructions;
 `update(..., WorkItemAttachmentConfirm(is_uploaded=True))` marks it uploaded.
-This resource only covers the metadata lifecycle, not the upload itself."""
+Download uses a separate presigned storage URL."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
+import requests
 from typing_extensions import Unpack
 
+from ....errors import PlaneError
 from ....models.v2.work_items import (
     CreateWorkItemAttachment,
     WorkItemAttachment,
@@ -115,6 +117,28 @@ class WorkItemAttachments(
             work_item_id=work_item,
         )
 
+    def get_download_url(self, slug: str, project: str, work_item: str, attachment: str) -> str:
+        """Get the time-limited storage URL for a confirmed work-item attachment."""
+        detail = self._detail_url(
+            attachment, "get_download_url", slug=slug, project_id=project, work_item_id=work_item
+        )
+        return self.transport.get_redirect_location(f"{detail}download/")
+
+    def download(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        attachment: str,
+        *,
+        max_bytes: int | None = None,
+    ) -> bytes:
+        """Fetch attachment bytes from storage, with an optional maximum decoded size."""
+        url = self.get_download_url(slug, project, work_item, attachment)
+        return self.transport.download_from_storage(
+            url, label="Attachment", max_bytes=max_bytes
+        ).data
+
     def create(
         self, slug: str, project: str, work_item: str, data: CreateWorkItemAttachment
     ) -> WorkItemAttachmentUploadResult:
@@ -130,6 +154,43 @@ class WorkItemAttachments(
             slug=slug,
             project_id=project,
             work_item_id=work_item,
+        )
+
+    def upload_from_bytes(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        *,
+        file_bytes: bytes,
+        name: str,
+        content_type: str,
+    ) -> WorkItemAttachment:
+        """Register, send the signed multipart POST, then confirm the upload."""
+        upload = self.create(
+            slug,
+            project,
+            work_item,
+            CreateWorkItemAttachment(name=name, type=content_type, size=len(file_bytes)),
+        )
+        try:
+            # The API session carries Plane credentials. Storage needs only the signed form.
+            with requests.post(
+                upload.upload_data["url"],
+                data=upload.upload_data["fields"],
+                files={"file": (name, file_bytes, content_type)},
+                timeout=120,
+                allow_redirects=False,
+            ) as response:
+                if not 200 <= response.status_code < 300:
+                    raise PlaneError(
+                        f"Attachment storage returned HTTP {response.status_code}.",
+                        response.status_code,
+                    )
+        except requests.RequestException:
+            raise PlaneError("Failed to upload attachment content to storage.") from None
+        return self.update(
+            slug, project, work_item, upload.asset_id, WorkItemAttachmentConfirm(is_uploaded=True)
         )
 
     def update(

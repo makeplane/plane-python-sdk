@@ -6,11 +6,13 @@ identically either way now that `V2Resource.__init__` binds no scope, and the tr
 wiring itself is proved by `tests/v2/test_tree.py`."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane import PlaneClient
+from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -22,6 +24,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -33,6 +36,7 @@ from plane.models.v2.work_items import (
     UpdateWorkItemLink,
     UpdateWorkItemSubscribers,
     UpdateWorkItemWorklog,
+    WorkItemAttachment,
     WorkItemAttachmentConfirm,
     WorkItemDependencyCreate,
     WorkItemRelationCreate,
@@ -47,6 +51,79 @@ def work_items(config: Configuration) -> WorkItems:
 
 
 # -- CRUD -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "archived_at",
+        "completed_at",
+        "name",
+        "start_date",
+        "state__group",
+        "state__name",
+        "target_date",
+    ],
+)
+@pytest.mark.parametrize("descending", [False, True])
+@responses.activate
+def test_list_sends_legacy_order_by(work_items, field, descending) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    order_by = f"-{field}" if descending else field
+
+    work_items.list("acme", "ENG", order_by=order_by)
+
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {"order_by": [order_by]}
+
+
+@responses.activate
+def test_list_sends_pql_and_archive_filter(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    pql = '(priority = "urgent" OR priority = "high") AND NOT priority = "high"'
+    work_items.list("acme", "ENG", pql=pql, archived="only")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "archived": ["only"],
+        "pql": [pql],
+    }
+
+
+@responses.activate
+def test_custom_field_clear_preserves_nested_null_and_omits_other_properties(work_items: WorkItems):
+    responses.patch(f"{BASE}/ENG-1/", json={"id": "wi-1"})
+    work_items.update(
+        "acme", "ENG", "ENG-1", UpdateWorkItem(custom_fields={"notes": None}), fields=["id"]
+    )
+    assert json.loads(responses.calls[0].request.body) == {"custom_fields": {"notes": None}}
+
+
+@responses.activate
+def test_custom_field_rows_are_opt_in_and_can_be_resolved_by_uuid_or_name(work_items: WorkItems):
+    field_id = "34a54c21-5915-4f86-a4d1-0586a214d400"
+    responses.get(
+        f"{BASE}/ENG-1/",
+        json={
+            "id": "wi-1",
+            "custom_fields": {
+                "check": {
+                    "id": field_id,
+                    "value": False,
+                    "value_detail": None,
+                    "value_type": "BOOLEAN",
+                    "rows": [
+                        {"id": "row-1", "value": False, "created_at": "old", "updated_at": "new"}
+                    ],
+                }
+            },
+        },
+    )
+    row = work_items.retrieve(
+        "acme", "ENG", "ENG-1", fields=["id", "custom_fields"], include_custom_field_rows=True
+    )
+    assert "include_custom_field_rows=true" in responses.calls[0].request.url
+    field = row.get_custom_field("check")
+    assert field == row.get_custom_field(field_id.upper())
+    assert field.rows[0].value is False
+    assert row.get_custom_field("missing") is None
 
 
 @responses.activate
@@ -557,7 +634,7 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
         json={
             "asset_id": "asset-1",
             "asset_url": "https://uploads.example.com/asset-1",
-            "upload_data": {},
+            "upload_data": {"url": "https://uploads.example.com/", "fields": {}},
             "attachment": {"id": "att1", "name": "spec.pdf"},
         },
         status=201,
@@ -587,6 +664,246 @@ def test_attachments_crud_takes_three_leading_ids(attachments: WorkItemAttachmen
 
     assert attachments.delete("acme", "ENG", "w1", "att1") is None
     assert responses.calls[4].request.url == f"{BASE}/w1/attachments/att1/"
+
+
+@pytest.mark.parametrize("storage_status", [204, 307, 403])
+@responses.activate
+def test_upload_from_bytes_confirms_only_after_storage_succeeds(storage_status: int) -> None:
+    client = PlaneClient(base_url="https://api.example.com", api_key="plane-secret")
+    attachments = client.v2.workspaces.projects.work_items.attachments
+    attachments.transport.session.cookies.set("sessionid", "plane-session")
+    api_url = f"{BASE}/w1/attachments/"
+    storage = "https://uploads.example.com/"
+    responses.post(
+        api_url,
+        json={
+            "asset_id": "att1",
+            "asset_url": "https://plane.example.test/asset",
+            "upload_data": {"url": storage, "fields": {"key": "signed-object"}},
+            "attachment": {"id": "att1", "is_uploaded": False},
+        },
+    )
+    responses.post(storage, status=storage_status)
+    if storage_status == 204:
+        responses.patch(f"{api_url}att1/", json={"id": "att1", "is_uploaded": True})
+
+    def upload() -> WorkItemAttachment:
+        return attachments.upload_from_bytes(
+            "acme",
+            "ENG",
+            "w1",
+            file_bytes=b"fixture bytes",
+            name="fixture.txt",
+            content_type="text/plain",
+        )
+
+    if storage_status == 204:
+        assert upload().is_uploaded is True
+        assert json.loads(responses.calls[2].request.body) == {"is_uploaded": True}
+    else:
+        with pytest.raises(PlaneError, match=f"HTTP {storage_status}"):
+            upload()
+        assert len(responses.calls) == 2
+    storage_request = responses.calls[1].request
+    assert "X-API-Key" not in storage_request.headers
+    assert "Authorization" not in storage_request.headers
+    assert "Cookie" not in storage_request.headers
+    assert b"signed-object" in storage_request.body
+    assert b"fixture bytes" in storage_request.body
+
+
+ATTACHMENT_DOWNLOAD = f"{BASE}/w1/attachments/att1/download/"
+STORAGE_URL = "https://api.example.com/bucket/fixture.txt?signature=test"
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("credentials", "header", "value"),
+    [
+        ({"api_key": "key"}, "X-Api-Key", "key"),
+        ({"access_token": "token"}, "Authorization", "Bearer token"),
+    ],
+)
+def test_attachment_download_separates_plane_and_storage_requests(
+    credentials: dict[str, str], header: str, value: str
+) -> None:
+    client = PlaneClient(base_url="https://api.example.com", **credentials)
+    attachments = client.v2.workspaces.projects.work_items.attachments
+    attachments.transport.session.cookies.set("sessionid", "plane-session")
+    redirect = responses.get(ATTACHMENT_DOWNLOAD, status=302, headers={"Location": STORAGE_URL})
+    storage = responses.get(STORAGE_URL, body=b"fixture bytes")
+
+    args = ("acme", "ENG", "w1", "att1")
+    assert attachments.get_download_url(*args) == STORAGE_URL
+    assert redirect.call_count == 1
+    assert storage.call_count == 0
+
+    assert attachments.download(*args, max_bytes=13) == b"fixture bytes"
+    assert redirect.call_count == 2
+    assert storage.call_count == 1
+    for call in redirect.calls:
+        assert call.request.headers[header] == value
+        assert call.request.headers["Cookie"] == "sessionid=plane-session"
+    assert {"x-api-key", "authorization", "cookie"}.isdisjoint(
+        name.lower() for name in storage.calls[0].request.headers
+    )
+
+
+@responses.activate
+@pytest.mark.parametrize("status", [401, 403, 404, 500])
+def test_attachment_download_uses_v2_problem_errors(
+    attachments: WorkItemAttachments, status: int
+) -> None:
+    responses.get(
+        ATTACHMENT_DOWNLOAD,
+        status=status,
+        json={"status": status, "code": "fixture_error", "detail": "Download unavailable."},
+        content_type="application/problem+json",
+    )
+
+    with pytest.raises(PlaneAPIError, match="Download unavailable") as error:
+        attachments.download("acme", "ENG", "w1", "att1")
+    assert error.value.status == status
+    assert error.value.code == "fixture_error"
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("status", "location", "message"),
+    [
+        (302, None, "missing the Location"),
+        (302, "None", "Invalid download redirect"),
+        (302, "ftp://storage.example.com/file", "Invalid download redirect"),
+        (302, "https://[broken/file", "Invalid download redirect"),
+        (302, "https://storage.example.com:bad/file", "Invalid download redirect"),
+        (302, "https://user:pass@storage.example.com/file", "Invalid download redirect"),
+        (200, None, "Expected a download redirect"),
+    ],
+)
+def test_attachment_download_rejects_unusable_redirect(
+    attachments: WorkItemAttachments, status: int, location: str | None, message: str
+) -> None:
+    headers = {} if location is None else {"Location": location}
+    responses.get(ATTACHMENT_DOWNLOAD, status=status, headers=headers)
+    with pytest.raises(PlaneError, match=message):
+        attachments.get_download_url("acme", "ENG", "w1", "att1")
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("storage_status", "message"),
+    [
+        (200, "exceeds the 3 byte limit"),
+        (302, "storage returned HTTP 302"),
+        (503, "storage returned HTTP 503"),
+    ],
+)
+def test_attachment_download_rejects_storage_errors_and_over_limit_body(
+    attachments: WorkItemAttachments, storage_status: int, message: str
+) -> None:
+    responses.get(ATTACHMENT_DOWNLOAD, status=302, headers={"Location": STORAGE_URL})
+    responses.get(
+        STORAGE_URL,
+        status=storage_status,
+        headers={"Location": "https://api.example.com/unexpected"},
+        body=b"four",
+    )
+    with pytest.raises(PlaneError, match=message):
+        attachments.download("acme", "ENG", "w1", "att1", max_bytes=3)
+    assert len(responses.calls) == 2
+
+
+DESCRIPTION_ASSET = f"{BASE}/w1/description-assets/img1/"
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("credentials", "header", "value"),
+    [
+        ({"api_key": "key"}, "X-Api-Key", "key"),
+        ({"access_token": "token"}, "Authorization", "Bearer token"),
+    ],
+)
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Content-Type": "Image/PNG; charset=binary"},
+        {"Content-Type": "", "Content-Disposition": 'attachment; filename="example.png"'},
+    ],
+)
+def test_description_asset_download_uses_a_separate_storage_request(
+    credentials, header, value, headers
+):
+    client = PlaneClient(base_url="https://api.example.com", **credentials)
+    items = client.v2.workspaces.projects.work_items
+    items.transport.session.cookies.set("sessionid", "plane-session")
+    api = responses.get(DESCRIPTION_ASSET, status=302, headers={"Location": STORAGE_URL})
+    storage = responses.get(STORAGE_URL, body=b"fixture", headers=headers)
+
+    result = items.download_description_asset(
+        "acme", "ENG", "w1", "img1", max_bytes=7, allowed_content_types={"image/png"}
+    )
+
+    assert (result.data, result.content_type) == (b"fixture", "image/png")
+    assert len(responses.calls) == 2
+    assert api.calls[0].request.headers[header] == value
+    assert api.calls[0].request.headers["Cookie"] == "sessionid=plane-session"
+    assert {"x-api-key", "authorization", "cookie"}.isdisjoint(
+        name.lower() for name in storage.calls[0].request.headers
+    )
+
+
+@responses.activate
+@pytest.mark.parametrize("status", [403, 404, 500])
+def test_description_asset_api_errors_preserve_problem_status(work_items, status):
+    responses.get(
+        DESCRIPTION_ASSET,
+        status=status,
+        json={"status": status, "code": "fixture_error", "detail": "Download unavailable."},
+    )
+
+    with pytest.raises(PlaneAPIError, match="Download unavailable") as error:
+        work_items.download_description_asset("acme", "ENG", "w1", "img1")
+    assert error.value.status == status
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_missing_description_asset_location_prevents_a_storage_request(work_items):
+    responses.get(DESCRIPTION_ASSET, status=302)
+
+    with pytest.raises(PlaneError, match="missing the Location"):
+        work_items.download_description_asset("acme", "ENG", "w1", "img1")
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("status", "media_type", "message"),
+    [
+        (200, "image/svg+xml", "Unsupported content type"),
+        (200, "image/png", "exceeds the 3 byte limit"),
+        (302, "image/png", "storage returned HTTP 302"),
+        (503, "image/png", "storage returned HTTP 503"),
+    ],
+)
+def test_description_asset_storage_errors_and_limits(work_items, status, media_type, message):
+    responses.get(DESCRIPTION_ASSET, status=302, headers={"Location": STORAGE_URL})
+    responses.get(
+        STORAGE_URL,
+        status=status,
+        content_type=media_type,
+        headers={"Location": "https://api.example.com/unexpected"},
+        body=b"four",
+    )
+
+    with pytest.raises(PlaneError, match=message):
+        work_items.download_description_asset(
+            "acme", "ENG", "w1", "img1", max_bytes=3, allowed_content_types={"image/png"}
+        )
+    assert len(responses.calls) == 2
 
 
 @responses.activate
@@ -887,3 +1204,239 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         "subscribers",
     ):
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
+
+
+@pytest.fixture(params=["project", "workspace"])
+def pql_listing(config, request):
+    workspaces = V2Namespace(config).workspaces
+    if request.param == "workspace":
+        return (
+            workspaces.work_items.list,
+            ("acme",),
+            "https://api.example.com/api/v2/workspaces/acme/work-items/",
+        )
+    return workspaces.projects.work_items.list, ("acme", "ENG"), f"{BASE}/"
+
+
+@responses.activate
+def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
+        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
+
+    assert isinstance(error.value, PQLConfirmationError)
+    assert isinstance(error.value, ValueError)
+    assert error.value.status_code is None
+
+
+@responses.activate
+def test_list_accepts_a_confirmed_filter(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(
+        url,
+        json={"data": [], "pagination": {"style": "offset"}},
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+
+    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+
+
+@responses.activate
+def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
+
+    with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
+        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+    assert error.value.status_code == 400
+
+
+@pytest.mark.parametrize("fields", [["id", "description_html"], "id, description_html"])
+@pytest.mark.parametrize("expand", [["state"], "state"])
+@responses.activate
+def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand):
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [
+                {
+                    "id": "1",
+                    "description_html": "<p>Details</p>",
+                    "state": {"id": "s", "name": "Todo"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+        },
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+    result = work_items.list(
+        "acme",
+        "ENG",
+        fields=fields,
+        expand=expand,
+        pql='priority = "urgent"',
+        require_pql_confirmation=True,
+    )
+    assert result.data[0].description_html == "<p>Details</p>"
+    assert result.data[0].state["id"] == "s"
+
+
+@pytest.mark.parametrize("workspace_scope", [False, True])
+@responses.activate
+def test_milestone_filters_and_membership_fields_serialize(config, workspace_scope):
+    client = V2Namespace(config)
+    work_items = (
+        client.workspaces.work_items if workspace_scope else client.workspaces.projects.work_items
+    )
+    args = ("acme",) if workspace_scope else ("acme", "ENG")
+    url = BASE.replace("/projects/ENG", "") if workspace_scope else BASE
+    milestone = "49c2afcf-9154-59fa-9711-3903f81344cb"
+    other = "40a48b6d-07fa-56be-92cd-328785c436e1"
+    responses.get(
+        f"{url}/",
+        json={
+            "data": [{"id": "one", "milestone_membership_id": "membership"}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    for filters, expected in (
+        ({"milestone_id": milestone}, {"milestone_id": [milestone]}),
+        ({"milestone_id__in": [milestone, other]}, {"milestone_id__in": [f"{milestone},{other}"]}),
+        ({"milestone_id__isnull": True}, {"milestone_id__isnull": ["true"]}),
+        ({"milestone_id__isnull": False}, {"milestone_id__isnull": ["false"]}),
+    ):
+        page = work_items.list(*args, fields=["id", "milestone_membership_id"], **filters)
+        assert page.data[0].milestone_membership_id == "membership"
+        query = parse_qs(urlsplit(responses.calls[-1].request.url).query)
+        assert query == {"fields": ["id,milestone_membership_id"], **expected}
+
+
+@pytest.mark.parametrize("workspace_scope", [False, True])
+@pytest.mark.parametrize(
+    "selection",
+    [
+        ["completed_at"],
+        ["updated_at"],
+        ["estimate_point_id"],
+        ["description_html"],
+        ["completed_at", "updated_at", "estimate_point_id", "description_html"],
+    ],
+)
+@responses.activate
+def test_work_item_detail_projection(config, work_items, workspace_scope, selection):
+    from datetime import datetime
+
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    values = {
+        "completed_at": "2026-12-12T02:00:00Z",
+        "updated_at": "2026-12-12T02:30:00Z",
+        "estimate_point_id": "point-id",
+        "description_html": "<p>Saved</p>",
+    }
+    payload = {name: values[name] for name in selection}
+    if workspace_scope:
+        url = "https://api.example.com/api/v2/workspaces/acme/work-items/ENG-1/"
+    else:
+        url = f"{BASE}/work-item-id/"
+
+    def respond(request):
+        fields = parse_qs(urlsplit(request.url).query)["fields"][0].split(",")
+        assert fields == selection
+        return 200, {}, json.dumps({"id": "work-item-id", **payload})
+
+    responses.add_callback(responses.GET, url, callback=respond, content_type="application/json")
+    if workspace_scope:
+        row = WorkspaceWorkItems(V2Transport(config)).retrieve_by_identifier(
+            "acme", "ENG-1", fields=selection
+        )
+    else:
+        row = work_items.retrieve("acme", "ENG", "work-item-id", fields=selection)
+    assert row.id == "work-item-id"
+    assert row.model_fields_set == {"id", *selection}
+    assert len(responses.calls) == 1
+    for name, value in payload.items():
+        expected = value
+        if name.endswith("_at"):
+            expected = datetime.fromisoformat(value.removesuffix("Z") + "+00:00")
+        assert getattr(row, name) == expected
+
+
+@responses.activate
+def test_retrieve_keeps_project_expand_with_sparse_fields(work_items: WorkItems) -> None:
+    project = {"id": "p1", "name": "Private engineering", "identifier": "ENG", "logo_props": {}}
+    responses.get(f"{BASE}/1/", json={"id": "1", "project_id": "p1", "project": project})
+    row = work_items.retrieve("acme", "ENG", "1", fields=["project_id"], expand=["project"])
+    assert row.project == project
+    assert row.project_id == "p1"
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": ["project_id"],
+        "expand": ["project"],
+    }
+
+
+@responses.activate
+def test_list_passes_opt_in_search_mode(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    work_items.list("acme", "ENG", search="ENG-12", search_mode="full")
+    work_items.list("acme", "ENG", search="ENG-12")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "search": ["ENG-12"],
+        "search_mode": ["full"],
+    }
+    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
+
+
+@responses.activate
+def test_patch_distinguishes_explicit_null_zero_and_omission(work_items: WorkItems) -> None:
+    responses.patch(f"{BASE}/1/", json={"id": "1"})
+    work_items.update("acme", "ENG", "1", UpdateWorkItem(point=0, parent_id=None, label_ids=[]))
+    assert json.loads(responses.calls[0].request.body) == {
+        "point": 0,
+        "parent_id": None,
+        "label_ids": [],
+    }
+
+
+@responses.activate
+def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    search = WorkspaceWorkItems(V2Transport(config))
+    url = "https://api.example.com/api/v2/workspaces/acme/work-items/search/"
+    responses.get(
+        url,
+        json={
+            "results": [
+                {
+                    "id": "1",
+                    "name": "Task",
+                    "project_id": "project",
+                    "project_identifier": "ENG",
+                    "sequence_id": 3,
+                }
+            ]
+        },
+    )
+    assert [row.id for row in search.search("acme", "ENG-3")] == ["1"]
+    assert responses.calls[0].request.params == {"query": "ENG-3", "limit": "10"}
+
+
+@pytest.mark.parametrize("delta_field", ["assignee_delta", "label_delta"])
+@responses.activate
+def test_sparse_relation_delta_uses_one_patch(work_items: WorkItems, delta_field: str) -> None:
+    url = f"{BASE}/wi-1/relation-delta/"
+    delta = {"add": ["id-1"], "remove": ["id-1"]}
+    responses.patch(url, json={"id": "wi-1"})
+    row = work_items.update(
+        "acme",
+        "ENG",
+        "wi-1",
+        UpdateWorkItem.model_validate({delta_field: delta, "parent_id": None}),
+        fields=["id"],
+    )
+    assert row.id == "wi-1"
+    assert len(responses.calls) == 1
+    assert responses.calls[0].request.params == {"fields": "id"}
+    assert json.loads(responses.calls[0].request.body) == {delta_field: delta, "parent_id": None}

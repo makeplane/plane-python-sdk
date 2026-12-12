@@ -4,7 +4,13 @@ per-workspace label set."""
 
 from __future__ import annotations
 
-from ....models.v2.work_items import WorkItemDependencyCreate, WorkItemDependencyList
+from pydantic import TypeAdapter
+
+from ....models.v2.work_items import (
+    WorkItemDependencyCreate,
+    WorkItemDependencyList,
+    WorkItemRelationCreatedItem,
+)
 from .._kernel.resource import V2Resource
 
 
@@ -32,6 +38,18 @@ class WorkItemDependencies(
         self, slug: str, project: str, work_item: str, data: WorkItemDependencyCreate
     ) -> WorkItemDependencyList:
         return self._create(data, slug=slug, project_id=project, work_item_id=work_item)
+
+    def create_items(
+        self, slug: str, project: str, work_item: str, data: WorkItemDependencyCreate
+    ) -> list[WorkItemRelationCreatedItem]:
+        """Create edges and return the legacy projection of newly linked items."""
+        payload = self.transport.request(
+            "POST",
+            self._collection_url("create", slug=slug, project_id=project, work_item_id=work_item)
+            + "create-items/",
+            json=data.model_dump(mode="json", exclude_none=True),
+        )
+        return TypeAdapter(list[WorkItemRelationCreatedItem]).validate_python(payload)
 
     def delete(self, slug: str, project: str, work_item: str, related_work_item: str) -> None:
         """Delete by the *related* work item's id -- see `WorkItemRelations.delete`."""

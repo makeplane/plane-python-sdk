@@ -19,7 +19,7 @@ from .._generated.constants import (
     ReleaseLabelsPartialUpdateField,
     ReleaseLabelsRetrieveField,
 )
-from .._kernel.pagination import Page, PaginateStyle
+from .._kernel.pagination import Page, PaginateStyle, parse_page
 from .._kernel.resource import V2Resource
 
 
@@ -37,6 +37,7 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
         "update": "release_labels_partial_update",
         "delete": "release_labels_destroy",
         "bridge": "releases_labels",
+        "list_attached": "releases_labels_list",
     }
 
     def list(
@@ -130,13 +131,73 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
 
     # -- Per-release membership bridge (alternate path via `extra_paths`) ---
 
-    def add(self, slug: str, release: str, label_ids: Sequence[str]) -> builtins.list[str]:
-        """Attach 1..100 existing catalog labels to this release; returns the
-        ids actually added (already-attached ones are omitted). POSTs to the
-        `extra_paths["add"]` override, not `path`."""
-        return self._bridge(key="add", ids=label_ids, slug=slug, release_id=release)
+    def project_scoped(self) -> ProjectReleaseLabels:
+        """Use the existing project-nested membership routes."""
+        return (
+            self if isinstance(self, ProjectReleaseLabels) else ProjectReleaseLabels(self.transport)
+        )
 
-    def remove(self, slug: str, release: str, label_ids: Sequence[str]) -> builtins.list[str]:
-        """Detach 1..100 labels from this release; returns the ids actually
-        removed. POSTs to the `extra_paths["remove"]` override, not `path`."""
-        return self._bridge(key="remove", ids=label_ids, slug=slug, release_id=release)
+    def list_attached(
+        self,
+        slug: str,
+        release: str,
+        *,
+        fields: Sequence[str] | None = None,
+        per_page: int | None = None,
+        offset: int | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
+        count: bool | None = None,
+        project: str | None = None,
+    ) -> Page[ReleaseLabel]:
+        """Return one page of labels carried by the release."""
+        scope = {"project_id": project} if project is not None else {}
+        url = self.url_for("add", slug=slug, release_id=release, **scope)
+        params = {
+            "fields": fields,
+            "per_page": per_page,
+            "offset": offset,
+            "paginate": paginate,
+            "cursor": cursor,
+            "count": count,
+        }
+        payload = self.transport.request(
+            "GET", url, params={key: value for key, value in params.items() if value is not None}
+        )
+        return parse_page(payload, ReleaseLabel)
+
+    def add(
+        self,
+        slug: str,
+        release: str,
+        label_ids: Sequence[str],
+        *,
+        project: str | None = None,
+    ) -> builtins.list[str]:
+        """Attach 1..100 labels and return the confirmed label IDs, including existing links."""
+        scope = {"project_id": project} if project is not None else {}
+        return self._bridge(key="add", ids=label_ids, slug=slug, release_id=release, **scope)
+
+    def remove(
+        self,
+        slug: str,
+        release: str,
+        label_ids: Sequence[str],
+        *,
+        project: str | None = None,
+    ) -> builtins.list[str]:
+        """Detach 1..100 labels and return the IDs whose links were removed."""
+        scope = {"project_id": project} if project is not None else {}
+        return self._bridge(key="remove", ids=label_ids, slug=slug, release_id=release, **scope)
+
+
+class ProjectReleaseLabels(ReleaseLabels):
+    operations = {
+        "bridge": "project_releases_labels",
+        "list_attached": "project_releases_labels_list",
+    }
+
+    extra_paths = {
+        verb: "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/labels/"
+        for verb in ("add", "remove")
+    }

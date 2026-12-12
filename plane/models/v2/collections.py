@@ -6,7 +6,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .common import CursorPage
+from .pages import Page
 
 CollectionAccess = Literal[0, 1]  # 0 = Public, 1 = Private
 CollectionMemberAccess = Literal[0, 1, 2]  # 0 = View, 1 = Comment, 2 = Edit
@@ -89,6 +92,7 @@ class CollectionMembersManage(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    create_only: bool | None = None
     add: list[CollectionMemberAdd] | None = None
     remove: list[str] | None = None
 
@@ -101,6 +105,13 @@ class CollectionMembersManageResult(BaseModel):
 
     added: list[str] = []
     removed: list[str] = []
+    memberships: list[CollectionMember] = Field(default_factory=list)
+
+
+class UpdateCollectionMember(BaseModel):
+    """Change the access of an existing membership row."""
+
+    access: CollectionMemberAccess
 
 
 # -- Pages --------------------------------------------------------------------------
@@ -113,6 +124,41 @@ class CollectionPagesManage(BaseModel):
 
     add: list[str] | None = None
     remove: list[str] | None = None
+    remove_membership_ids: list[str] | None = None
+    include_memberships: bool | None = None
+
+
+class CollectionPageMembership(BaseModel):
+    """The row linking a workspace page to a collection."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    page_id: str
+    collection_id: str
+    sort_order: float | None = None
+
+
+class CollectionPagePlacement(BaseModel):
+    """Place the page inside a branch. Omitting the parent selects the root."""
+
+    type: Literal["append", "before", "after"]
+    parent_id: str | None = None
+    target_page_id: str | None = None
+
+    @model_validator(mode="after")
+    def validate_target(self) -> CollectionPagePlacement:
+        if self.type in {"before", "after"} and not self.target_page_id:
+            raise ValueError("target_page_id is required for before and after placement")
+        return self
+
+
+class UpdateCollectionPage(BaseModel):
+    """Move or reorder a page. Placement takes precedence over a numeric position."""
+
+    collection_id: str | None = None
+    sort_order: float | None = None
+    placement: CollectionPagePlacement | None = None
 
 
 class CollectionPagesManageResult(BaseModel):
@@ -120,6 +166,20 @@ class CollectionPagesManageResult(BaseModel):
 
     added: list[str] = []
     removed: list[str] = []
+    memberships: list[CollectionPageMembership] = Field(default_factory=list)
+
+
+class CollectionAttachedPage(Page):
+    """A visible attached page with optional collection metadata and summary."""
+
+    page_summary: dict[str, object] | None = None
+
+
+class CollectionPagesCursorPage(CursorPage[CollectionAttachedPage]):
+    """Keyset page with optional filtered total and a reverse cursor."""
+
+    prev_cursor: str | None = None
+    total_count: int | None = None
 
 
 class CollectionPageSearch(BaseModel):

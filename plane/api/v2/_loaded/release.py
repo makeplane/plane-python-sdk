@@ -99,3 +99,24 @@ class LoadedRelease(Loaded, Release):
         return cast(
             "_OwnedReleaseWorkItems", Owned(self._resources.work_items, self._ids, self._id_names)
         )
+
+    @property
+    def project_changelog(self) -> _OwnedReleaseChangelog:
+        return cast(
+            "_OwnedReleaseChangelog",
+            Owned(self._resources.project_changelog, self._ids, self._id_names),
+        )
+
+    @property
+    def project_labels(self) -> _OwnedReleaseLabels:
+        return cast(
+            "_OwnedReleaseLabels",
+            Owned(self._resources.project_labels, self._ids, self._id_names),
+        )
+
+    @property
+    def project_work_items(self) -> _OwnedReleaseWorkItems:
+        return cast(
+            "_OwnedReleaseWorkItems",
+            Owned(self._resources.project_work_items, self._ids, self._id_names),
+        )

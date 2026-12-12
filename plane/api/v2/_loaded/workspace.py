@@ -26,8 +26,10 @@ if TYPE_CHECKING:
     from ..initiatives.initiatives import Initiatives
     from ..invitations import Invitations
     from ..members import WorkspaceMembers
+    from ..page_templates import WorkspacePageTemplates
     from ..permission_schemes import PermissionSchemes
     from ..permissions import WorkspacePermissions
+    from ..project_templates import WorkspaceProjectTemplates
     from ..projects import Projects
     from ..releases import Releases
     from ..releases.tags import ReleaseTags
@@ -41,6 +43,7 @@ if TYPE_CHECKING:
     from ..work_item_templates.workspace import WorkspaceWorkItemTemplates
     from ..work_item_types import WorkspaceWorkItemTypes
     from ..work_items.workspace import WorkspaceWorkItems
+    from ..workspace_states import WorkspaceStates
     from ..workspaces import Workspaces
 
     # Typed views on `Owned`: the child resource's own methods with `slug` already
@@ -52,6 +55,14 @@ if TYPE_CHECKING:
     # There is one view per resource `Workspaces.__init__` attaches, and
     # `tests/v2/test_loaded_navigation.py` sweeps that correspondence rather than
     # trusting it: a child attached without a property here fails by name.
+
+    class _OwnedWorkspaceStates(Owned["WorkspaceStates"]):
+        list = staticmethod(bind1(WorkspaceStates.list))
+        iterate = staticmethod(bind1(WorkspaceStates.iterate))
+        retrieve = staticmethod(bind1(WorkspaceStates.retrieve))
+        create = staticmethod(bind1(WorkspaceStates.create))
+        update = staticmethod(bind1(WorkspaceStates.update))
+        delete = staticmethod(bind1(WorkspaceStates.delete))
 
     class _OwnedProjects(Owned["Projects"]):
         list = staticmethod(bind1(Projects.list))
@@ -84,6 +95,7 @@ if TYPE_CHECKING:
     class _OwnedWorkspaceFeatures(Owned["WorkspaceFeatures"]):
         retrieve = staticmethod(bind1(WorkspaceFeatures.retrieve))
         update = staticmethod(bind1(WorkspaceFeatures.update))
+        update_plan_checked = staticmethod(bind1(WorkspaceFeatures.update_plan_checked))
 
     class _OwnedReleases(Owned["Releases"]):
         list = staticmethod(bind1(Releases.list))
@@ -211,6 +223,8 @@ if TYPE_CHECKING:
     class _OwnedTeamspaces(Owned["Teamspaces"]):
         list = staticmethod(bind1(Teamspaces.list))
         iterate = staticmethod(bind1(Teamspaces.iterate))
+        list_members = staticmethod(bind1(Teamspaces.list_members))
+        list_projects = staticmethod(bind1(Teamspaces.list_projects))
         retrieve = staticmethod(bind1(Teamspaces.retrieve))
         find_by_name = staticmethod(bind1(Teamspaces.find_by_name))
         create = staticmethod(bind1(Teamspaces.create))
@@ -253,6 +267,24 @@ if TYPE_CHECKING:
         create = staticmethod(bind1(WorkItemRelationDefinitions.create))
         update = staticmethod(bind1(WorkItemRelationDefinitions.update))
         delete = staticmethod(bind1(WorkItemRelationDefinitions.delete))
+
+    class _OwnedWorkspacePageTemplates(Owned["WorkspacePageTemplates"]):
+        list = staticmethod(bind1(WorkspacePageTemplates.list))
+        iterate = staticmethod(bind1(WorkspacePageTemplates.iterate))
+        retrieve = staticmethod(bind1(WorkspacePageTemplates.retrieve))
+        create = staticmethod(bind1(WorkspacePageTemplates.create))
+        update = staticmethod(bind1(WorkspacePageTemplates.update))
+        delete = staticmethod(bind1(WorkspacePageTemplates.delete))
+
+    class _OwnedWorkspaceProjectTemplates(Owned["WorkspaceProjectTemplates"]):
+        list = staticmethod(bind1(WorkspaceProjectTemplates.list))
+        iterate = staticmethod(bind1(WorkspaceProjectTemplates.iterate))
+        retrieve = staticmethod(bind1(WorkspaceProjectTemplates.retrieve))
+        create = staticmethod(bind1(WorkspaceProjectTemplates.create))
+        update = staticmethod(bind1(WorkspaceProjectTemplates.update))
+        delete = staticmethod(bind1(WorkspaceProjectTemplates.delete))
+        copy = staticmethod(bind1(WorkspaceProjectTemplates.copy))
+        use = staticmethod(bind1(WorkspaceProjectTemplates.use))
 
     class _OwnedWorkspaceWorkItemTemplates(Owned["WorkspaceWorkItemTemplates"]):
         list = staticmethod(bind1(WorkspaceWorkItemTemplates.list))
@@ -312,6 +344,12 @@ class LoadedWorkspace(Loaded, Workspace):
         return cast(
             "_OwnedWorkspaceFeatures",
             Owned(self._resources.features, self._ids, self._id_names),
+        )
+
+    @property
+    def states(self) -> _OwnedWorkspaceStates:
+        return cast(
+            "_OwnedWorkspaceStates", Owned(self._resources.states, self._ids, self._id_names)
         )
 
     @property
@@ -473,6 +511,20 @@ class LoadedWorkspace(Loaded, Workspace):
         return cast(
             "_OwnedWorkItemRelationDefinitions",
             Owned(self._resources.work_item_relation_definitions, self._ids, self._id_names),
+        )
+
+    @property
+    def page_templates(self) -> _OwnedWorkspacePageTemplates:
+        return cast(
+            "_OwnedWorkspacePageTemplates",
+            Owned(self._resources.page_templates, self._ids, self._id_names),
+        )
+
+    @property
+    def project_templates(self) -> _OwnedWorkspaceProjectTemplates:
+        return cast(
+            "_OwnedWorkspaceProjectTemplates",
+            Owned(self._resources.project_templates, self._ids, self._id_names),
         )
 
     @property

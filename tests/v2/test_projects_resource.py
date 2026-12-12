@@ -10,7 +10,8 @@ from responses import matchers
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.projects import Projects
 from plane.config import Configuration
-from plane.models.v2.projects import CreateProject, UpdateProject
+from plane.models.v2.features import UpdateProjectFeature
+from plane.models.v2.projects import CreateProject, UpdateProject, UpdateProjectSettings
 
 BASE = "https://api.example.com/api/v2"
 
@@ -213,3 +214,32 @@ def test_role_distribution_handles_nulled_role(projects: Projects) -> None:
 
     assert report.roles[0].role_id is None
     assert report.roles[0].membership_count == 1
+
+
+@responses.activate
+def test_update_settings_preserves_false_and_parses_the_combined_response(
+    projects: Projects,
+) -> None:
+    features = {"is_epic_enabled": False}
+    responses.patch(
+        f"{BASE}/workspaces/acme/projects/ENG/settings/",
+        match=[matchers.json_params_matcher({"module_view": False, "feature_settings": features})],
+        json={"id": "1", "module_view": False, "feature_settings": features},
+    )
+    updated = projects.update_settings(
+        "acme",
+        "ENG",
+        UpdateProjectSettings(module_view=False, feature_settings=UpdateProjectFeature(**features)),
+    )
+    assert updated.module_view is False and updated.feature_settings.is_epic_enabled is False
+
+
+@responses.activate
+def test_joined_projects_filter_and_membership_projection(projects: Projects) -> None:
+    responses.get(
+        f"{BASE}/workspaces/acme/projects/",
+        json={"data": [{"id": "1", "is_member": True}], "pagination": {"style": "offset"}},
+        match=[matchers.query_param_matcher({"joined_only": "True", "fields": "id,is_member"})],
+    )
+    page = projects.list("acme", fields=["id", "is_member"], joined_only=True)
+    assert [row.is_member for row in page.data] == [True]

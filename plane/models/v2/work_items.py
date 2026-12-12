@@ -5,16 +5,50 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from typing_extensions import TypedDict
 
+from ..work_item_properties import RichTextValue
 from .agent_runs import AgentRunLite
+from .milestones import Milestone
 
 Priority = Literal["none", "low", "medium", "high", "urgent"]
 CommentAccess = Literal["INTERNAL", "EXTERNAL"]
 DependencyRelationType = Literal[
     "blocked_by", "blocking", "start_before", "start_after", "finish_before", "finish_after"
 ]
+
+
+class CustomFieldValueRow(BaseModel):
+    """Stored value row, returned when include_custom_field_rows is requested."""
+
+    id: str
+    value: str | bool | int | float | None
+    external_id: str | None = None
+    external_source: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class WorkItemCustomField(BaseModel):
+    """One entry from the name-keyed custom_fields map."""
+
+    id: str
+    value: JsonValue
+    value_detail: JsonValue = None
+    value_type: str | None = None
+    is_multi: bool = False
+    rows: list[CustomFieldValueRow] | None = None
+
+
+class CustomFieldSyncValue(BaseModel):
+    """A stored value and its paired external sync identifiers."""
+
+    value: str | bool | int | float | list[str] | RichTextValue
+    external_id: str
+    external_source: str
 
 
 class WorkItem(BaseModel):
@@ -26,13 +60,20 @@ class WorkItem(BaseModel):
     id: str
     archived_at: datetime | None = None
     assignee_ids: list[str] | None = None
+    completed_at: datetime | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
     custom_fields: dict[str, object] | None = None
     cycle_id: str | None = None
+    description_html: str | None = None
+    estimate_point_id: str | None = None
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None
+    bridge_id: str | None = None
+    milestone: Milestone | None = None
+    milestone_id: str | None = None
+    milestone_membership_id: str | None = None
     module_ids: list[str] | None = None
     name: str | None = None
     parent_id: str | None = None
@@ -43,6 +84,20 @@ class WorkItem(BaseModel):
     state_id: str | None = None
     target_date: date | None = None
     type_id: str | None = None
+    updated_at: datetime | None = None
+
+    def get_custom_field(self, selector: str) -> WorkItemCustomField | None:
+        """Read a typed custom field by definition UUID or API property name."""
+        fields = self.custom_fields or {}
+        try:
+            selector = str(UUID(selector))
+        except ValueError:
+            entry = fields.get(selector)
+            return WorkItemCustomField.model_validate(entry) if entry is not None else None
+        for entry in fields.values():
+            if isinstance(entry, dict) and entry.get("id") == selector:
+                return WorkItemCustomField.model_validate(entry)
+        return None
 
 
 class CreateWorkItem(BaseModel):
@@ -61,6 +116,7 @@ class CreateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None
@@ -82,12 +138,30 @@ class CreateWorkItem(BaseModel):
     type_id: str | None = None
 
 
+class WorkItemRelationDelta(BaseModel):
+    """Additions win on overlap. Unrelated relations are preserved."""
+
+    add: list[str] = Field(default_factory=list, max_length=100)
+    remove: list[str] = Field(default_factory=list, max_length=100)
+
+
+class WorkItemSearchResult(BaseModel):
+    id: str
+    name: str
+    sequence_id: int
+    project_identifier: str
+    project_id: str
+    type_id: str | None = None
+
+
 class UpdateWorkItem(BaseModel):
     """PATCH body -- every field optional. v2 has no PUT. Same readable/`*_id`
     field pairs as `CreateWorkItem`."""
 
     model_config = ConfigDict(extra="ignore")
 
+    assignee_delta: WorkItemRelationDelta | None = None
+    label_delta: WorkItemRelationDelta | None = None
     name: str | None = None
     assignee_ids: list[str] | None = None
     assignees: list[str] | None = None
@@ -96,6 +170,7 @@ class UpdateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None
@@ -176,8 +251,8 @@ class WorkItemAttachment(BaseModel):
 
 class CreateWorkItemAttachment(BaseModel):
     """POST body. This registers the attachment's metadata (name, size, content
-    type); the returned `asset_url` is where the caller then uploads the file
-    itself, and a follow-up PATCH (`WorkItemAttachmentConfirm`) marks it uploaded."""
+    type); use `upload_data` for the signed storage POST. Confirm afterward with
+    `WorkItemAttachmentConfirm`."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -196,6 +271,13 @@ class WorkItemAttachmentConfirm(BaseModel):
     is_uploaded: bool | None = None
 
 
+class WorkItemAttachmentPresignedPost(TypedDict):
+    """Storage URL and signed multipart form fields."""
+
+    url: str
+    fields: dict[str, str]
+
+
 class WorkItemAttachmentUploadResult(BaseModel):
     """The real response to `POST .../attachments/`: the golden documents a bare
     `WorkItemAttachment`, but the live server returns `{upload_data, attachment}`."""
@@ -204,7 +286,7 @@ class WorkItemAttachmentUploadResult(BaseModel):
 
     asset_id: str
     asset_url: str
-    upload_data: dict[str, object]
+    upload_data: WorkItemAttachmentPresignedPost
     attachment: WorkItemAttachment
 
 
@@ -246,6 +328,10 @@ class WorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    workspace_id: str | None = None
+    project_id: str | None = None
+    logged_at: datetime | None = None
+    updated_by_id: str | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
     description: str | None = None
@@ -259,6 +345,7 @@ class CreateWorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     duration: int
+    logged_at: date | datetime | None = None
     description: str | None = None
 
 
@@ -266,6 +353,7 @@ class UpdateWorkItemWorklog(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     duration: int | None = None
+    logged_at: date | datetime | None = None
     description: str | None = None
 
 
@@ -276,6 +364,12 @@ class WorkItemActivity(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    attachments: list[str] | None = None
+    created_via: dict[str, object] | None = None
+    updated_via: dict[str, object] | None = None
+    project_id: str | None = None
+    workspace_id: str | None = None
+    updated_at: datetime | None = None
     actor_id: str | None = None
     comment: str | None = None
     created_at: datetime | None = None
@@ -301,6 +395,17 @@ class WorkItemRelationList(BaseModel):
     `.model_extra`); each value is a `list[str]` of ids."""
 
     model_config = ConfigDict(extra="allow")
+
+
+class WorkItemRelationCreatedItem(BaseModel):
+    """Hydrated work item returned for a newly committed relation edge."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str
+    project_id: str
+    relation_type: str
 
 
 class WorkItemRelationCreate(BaseModel):

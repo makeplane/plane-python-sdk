@@ -29,6 +29,7 @@ class WorkspaceWorkItemTemplates(
 ):
     path = "/workspaces/{slug}/work-item-templates/"
     model = WorkItemTemplate
+    patch_exclude_unset = True
     operations = {
         "list": "workspace_work_item_templates_list",
         "retrieve": "workspace_work_item_templates_retrieve",

@@ -20,6 +20,7 @@ from ._kernel.errors import (
     MultipleMatchesFound,
     NoMatchFound,
     PlaneAPIError,
+    PQLConfirmationError,
 )
 from ._kernel.transport import V2Transport
 from ._loaded.agent_run import LoadedAgentRun
@@ -60,6 +61,7 @@ from .labels import Labels
 from .members import ProjectMembers, WorkspaceMembers
 from .milestones import Milestones
 from .modules import Modules
+from .page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from .pages import ProjectPages, WikiPages
 from .permission_schemes import PermissionSchemes
 from .permissions import ProjectPermissions, WorkspacePermissions
@@ -144,6 +146,7 @@ __all__ = [
     "PermissionSchemes",
     "ProjectPermissions",
     "WorkspacePermissions",
+    "PQLConfirmationError",
     "PlaneAPIError",
     "ProjectFeatures",
     "ProjectMembers",
@@ -167,6 +170,8 @@ __all__ = [
     "WorkItemProperties",
     "WorkItemRelationDefinitions",
     "WorkItems",
+    "ProjectPageTemplates",
+    "WorkspacePageTemplates",
     "ProjectWorkItemTemplates",
     "WorkspaceWorkItemTemplates",
     "WorkItemTypes",

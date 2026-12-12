@@ -79,6 +79,10 @@ class PlaneAPIError(PlaneError):
         )
 
 
+class PQLConfirmationError(PlaneError, ValueError):
+    """A successful response did not confirm that the requested PQL filter was applied."""
+
+
 class NoMatchFound(PlaneError):
     """An identity lookup (`find_by_name`) matched nothing."""
 

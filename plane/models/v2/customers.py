@@ -148,5 +148,5 @@ class CustomerWorkItemManageResponse(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
-    added: list[str] = []
-    removed: list[str] = []
+    added: list[str]
+    removed: list[str]

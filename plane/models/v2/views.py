@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict
 Access = Literal[0, 1]
 """0 = Private, 1 = Public."""
 
+ViewFilterMode = Literal["rich_filters", "pql_filters", "ai_filters"]
+
 
 class View(BaseModel):
     """A saved filter/layout. Project-scoped (`Views.project`) or
@@ -25,6 +27,7 @@ class View(BaseModel):
     display_filters: object | None = None
     display_properties: object | None = None
     pql_filters: object | None = None
+    last_used_filter: ViewFilterMode | None = None
     logo_props: dict[str, object] | None = None
     is_locked: bool | None = None
     access: Access | None = None
@@ -47,6 +50,7 @@ class CreateView(BaseModel):
     display_filters: object | None = None
     display_properties: object | None = None
     pql_filters: object | None = None
+    last_used_filter: ViewFilterMode | None = None
     logo_props: dict[str, object] | None = None
     is_locked: bool | None = None
     access: Access | None = None
@@ -65,6 +69,7 @@ class UpdateView(BaseModel):
     display_filters: object | None = None
     display_properties: object | None = None
     pql_filters: object | None = None
+    last_used_filter: ViewFilterMode | None = None
     logo_props: dict[str, object] | None = None
     is_locked: bool | None = None
     access: Access | None = None

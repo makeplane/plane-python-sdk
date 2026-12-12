@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from ..work_items.comments import WorkItemComments
     from ..work_items.dependencies import WorkItemDependencies
     from ..work_items.links import WorkItemLinks
+    from ..work_items.pages import WorkItemPages
     from ..work_items.relations import WorkItemRelations
     from ..work_items.subscribers import WorkItemSubscribersResource
     from ..work_items.worklogs import WorkItemWorklogs
@@ -37,6 +38,9 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemAttachments.list))
         iterate = staticmethod(bind3(WorkItemAttachments.iterate))
         retrieve = staticmethod(bind3(WorkItemAttachments.retrieve))
+        get_download_url = staticmethod(bind3(WorkItemAttachments.get_download_url))
+        download = staticmethod(bind3(WorkItemAttachments.download))
+        upload_from_bytes = staticmethod(bind3(WorkItemAttachments.upload_from_bytes))
         create = staticmethod(bind3(WorkItemAttachments.create))
         update = staticmethod(bind3(WorkItemAttachments.update))
         delete = staticmethod(bind3(WorkItemAttachments.delete))
@@ -48,6 +52,12 @@ if TYPE_CHECKING:
         create = staticmethod(bind3(WorkItemLinks.create))
         update = staticmethod(bind3(WorkItemLinks.update))
         delete = staticmethod(bind3(WorkItemLinks.delete))
+
+    class _OwnedPages(Owned["WorkItemPages"]):
+        list = staticmethod(bind3(WorkItemPages.list))
+        create = staticmethod(bind3(WorkItemPages.create))
+        retrieve = staticmethod(bind3(WorkItemPages.retrieve))
+        delete = staticmethod(bind3(WorkItemPages.delete))
 
     class _OwnedWorklogs(Owned["WorkItemWorklogs"]):
         list = staticmethod(bind3(WorkItemWorklogs.list))
@@ -101,6 +111,10 @@ class LoadedWorkItem(Loaded, WorkItem):
     @property
     def links(self) -> _OwnedLinks:
         return cast("_OwnedLinks", Owned(self._resources.links, self._ids, self._id_names))
+
+    @property
+    def pages(self) -> _OwnedPages:
+        return cast("_OwnedPages", Owned(self._resources.pages, self._ids, self._id_names))
 
     @property
     def worklogs(self) -> _OwnedWorklogs:

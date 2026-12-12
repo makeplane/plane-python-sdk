@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from typing import Any, ClassVar, Generic, TypeVar
 from urllib.parse import quote
 
@@ -71,6 +71,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
     path: ClassVar[str]
     model: ClassVar[type[BaseModel]]
     operations: ClassVar[dict[str, str]]
+    patch_exclude_unset: ClassVar[bool] = False
     extra_paths: ClassVar[dict[str, str]] = {}
     """Per-method override templates: a method name that POSTs (or otherwise builds
     its URL) somewhere other than `path` (a catalog resource like release labels
@@ -173,16 +174,25 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
                     prepared[key] = value
             elif isinstance(value, list | tuple | set):
                 prepared[key] = ",".join(str(item) for item in value)
+            elif key.endswith("__isnull") and isinstance(value, bool):
+                prepared[key] = str(value).lower()
             else:
                 prepared[key] = value
         return prepared
 
     # Actions
-    def _list(self, *, params: Mapping[str, Any] | None = None, **path_params: Any) -> Page[TRead]:
+    def _list(
+        self,
+        *,
+        params: Mapping[str, Any] | None = None,
+        require_pql_confirmation: bool = False,
+        **path_params: Any,
+    ) -> Page[TRead]:
         payload = self.transport.request(
             "GET",
             self._collection_url("list", **path_params),
             params=self._query(params, action="list"),
+            **({"require_pql_confirmation": True} if require_pql_confirmation else {}),
         )
         return parse_page(payload, self.model)  # type: ignore[arg-type]
 
@@ -207,6 +217,9 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        return data.model_dump(mode="json", exclude_none=True)
+
     def _create(
         self, data: TWrite, *, params: Mapping[str, Any] | None = None, **path_params: Any
     ) -> TRead:
@@ -214,23 +227,43 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             self._collection_url("create", **path_params),
             params=self._query(params, action="create"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
     def _update(
-        self, data: TPatch, *, pk: Any, params: Mapping[str, Any] | None = None, **path_params: Any
+        self,
+        data: TPatch,
+        *,
+        pk: Any,
+        params: Mapping[str, Any] | None = None,
+        nullable_fields: Collection[str] = (),
+        **path_params: Any,
     ) -> TRead:
+        body = (
+            data.model_dump(mode="json", exclude_unset=True)
+            if self.patch_exclude_unset
+            else self._write_payload(data)
+        )
+        for field in data.model_fields_set.intersection(nullable_fields):
+            if field not in body:
+                body[field] = None
         payload = self.transport.request(
             "PATCH",
             self._detail_url(pk, "update", **path_params),
             params=self._query(params, action="update"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=body,
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
-    def _delete(self, *, pk: Any, **path_params: Any) -> None:
-        self.transport.request("DELETE", self._detail_url(pk, "delete", **path_params))
+    def _delete(
+        self, *, pk: Any, params: Mapping[str, Any] | None = None, **path_params: Any
+    ) -> None:
+        self.transport.request(
+            "DELETE",
+            self._detail_url(pk, "delete", **path_params),
+            params=self._query(params, action="delete"),
+        )
         return None
 
     def _upsert(
@@ -241,7 +274,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
             "POST",
             f"{self._collection_url('upsert', **path_params)}upsert/",
             params=self._query(params, action="upsert"),
-            json=data.model_dump(mode="json", exclude_none=True),
+            json=self._write_payload(data),
         )
         return self.model.model_validate(payload)  # type: ignore[return-value]
 
@@ -414,7 +447,7 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         return self._batch(
             "bulk-create",
             {
-                "items": [item.model_dump(mode="json", exclude_none=True) for item in items],
+                "items": [self._write_payload(item) for item in items],
                 "all_or_none": all_or_none,
             },
             **path_params,

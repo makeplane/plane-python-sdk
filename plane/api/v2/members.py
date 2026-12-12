@@ -4,9 +4,9 @@ on `email` (v1 parity), not a detail DELETE keyed on a row id."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 
-from typing_extensions import Unpack
+from typing_extensions import TypedDict, Unpack
 
 from ...models.v2.members import (
     CreateProjectMember,
@@ -14,6 +14,7 @@ from ...models.v2.members import (
     UpdateProjectMember,
     UpdateWorkspaceMember,
     WorkspaceMemberRemove,
+    WorkspaceRoleChangeTarget,
 )
 from ._generated.constants import (
     ProjectMembersCreateField,
@@ -30,7 +31,20 @@ from ._generated.constants import (
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
 
+
+class WorkspaceRoleChangeLookup(TypedDict):
+    member_id: str
+    role_slug: str
+
+
 __all__ = ["ProjectMembers", "WorkspaceMembers"]
+
+
+def _roster_filters(filters: Mapping[str, object]) -> Mapping[str, object]:
+    is_bot = filters.get("is_bot")
+    if isinstance(is_bot, bool):
+        return {**filters, "is_bot": str(is_bot).lower()}
+    return filters
 
 
 class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember]):
@@ -70,7 +84,7 @@ class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
             project_id=project,
@@ -98,7 +112,7 @@ class ProjectMembers(V2Resource[Member, CreateProjectMember, UpdateProjectMember
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
             project_id=project,
@@ -162,12 +176,16 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
     """The workspace roster: list, a role change, and `remove` -- see the module docstring."""
 
     path = "/workspaces/{slug}/members/"
-    extra_paths = {"remove": "/workspaces/{slug}/members/remove/"}
+    extra_paths = {
+        "remove": "/workspaces/{slug}/members/remove/",
+        "role_change_target": "/workspaces/{slug}/members/role-change-target/",
+    }
     model = Member
     operations = {
         "list": "workspace_members_list",
         "update": "workspace_members_partial_update",
         "remove": "workspace_members_remove",
+        "role_change_target": "workspace_members_role_change_target",
     }
 
     def list(
@@ -195,7 +213,7 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
                 "paginate": paginate,
                 "cursor": cursor,
                 "count": count,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
         )
@@ -221,7 +239,7 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
-                **filters,
+                **_roster_filters(filters),
             },
             slug=slug,
         )
@@ -238,6 +256,18 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
         """Change a member's workspace role. `member` is the roster row's `id`, not the user's.
         Demoting to `guest` also makes them a guest in every project and drops their teamspaces."""
         return self._update(data, pk=member, params={"fields": fields, "expand": expand}, slug=slug)
+
+    def resolve_role_change_target(
+        self, slug: str, **lookup: Unpack[WorkspaceRoleChangeLookup]
+    ) -> WorkspaceRoleChangeTarget:
+        """Resolve a user ID and workspace role slug with the membership write scope."""
+        payload = self._custom_request(
+            "role_change_target",
+            method="GET",
+            slug=slug,
+            params=lookup,
+        )
+        return WorkspaceRoleChangeTarget.model_validate(payload)
 
     def remove(self, slug: str, data: WorkspaceMemberRemove) -> None:
         """Remove a member from the workspace by email (v1 parity) --

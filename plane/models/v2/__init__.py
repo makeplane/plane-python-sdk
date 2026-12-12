@@ -75,9 +75,11 @@ from .customer_properties import (
     CreateCustomerProperty,
     CreateCustomerPropertyOption,
     CustomerProperty,
+    CustomerPropertyOption,
     CustomerPropertyRelationType,
     CustomerPropertyType,
     UpdateCustomerProperty,
+    UpdateCustomerPropertyOption,
 )
 from .customers import (
     CreateCustomer,
@@ -186,6 +188,13 @@ from .modules import (
     ModuleStatus,
     UpdateModule,
 )
+from .page_templates import (
+    CreatePageTemplate,
+    PageTemplate,
+    PageTemplateData,
+    UpdatePageTemplate,
+    UpdatePageTemplateData,
+)
 from .pages import (
     CreatePage,
     Page,
@@ -205,8 +214,10 @@ from .projects import (
     CreateProject,
     Network,
     Project,
+    ProjectSettings,
     ProjectSummary,
     UpdateProject,
+    UpdateProjectSettings,
 )
 from .releases import (
     CreateRelease,
@@ -289,6 +300,7 @@ from .work_item_relation_definitions import (
 from .work_item_templates import (
     CreateWorkItemTemplate,
     UpdateWorkItemTemplate,
+    UpdateWorkItemTemplateData,
     WorkItemTemplate,
     WorkItemTemplateData,
     WorkItemTemplateUse,
@@ -400,8 +412,10 @@ __all__ = [
     "Customer",
     "UpdateCustomer",
     "CustomerProperty",
+    "CustomerPropertyOption",
     "CreateCustomerPropertyOption",
     "UpdateCustomerProperty",
+    "UpdateCustomerPropertyOption",
     "CustomerPropertyRelationType",
     "CustomerPropertyType",
     "CustomerPropertyValueMap",
@@ -488,7 +502,9 @@ __all__ = [
     "UpdateProjectMember",
     "UpdateWorkspaceMember",
     "CreateProjectMember",
+    "ProjectSettings",
     "UpdateProject",
+    "UpdateProjectSettings",
     "ProjectRoleDistribution",
     "ProjectRoleDistributionEntry",
     "ProjectSummary",
@@ -576,8 +592,14 @@ __all__ = [
     "CreateWorkItemRelationDefinition",
     "WorkItemRelationList",
     "WorkItemTemplate",
+    "PageTemplate",
+    "PageTemplateData",
+    "CreatePageTemplate",
+    "UpdatePageTemplate",
+    "UpdatePageTemplateData",
     "WorkItemTemplateData",
     "UpdateWorkItemTemplate",
+    "UpdateWorkItemTemplateData",
     "WorkItemTemplateUse",
     "CreateWorkItemTemplate",
     "WorkItemType",
