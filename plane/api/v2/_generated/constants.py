@@ -501,8 +501,10 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "actor_id",
             "all",
+            "attachments",
             "comment",
             "created_at",
+            "created_via",
             "duration",
             "epoch",
             "external_id",
@@ -514,16 +516,22 @@ FIELDS: dict[str, frozenset[str]] = {
             "new_value",
             "old_identifier_id",
             "old_value",
+            "project_id",
+            "updated_at",
+            "updated_via",
             "verb",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "activities_retrieve": frozenset(
         [
             "actor_id",
             "all",
+            "attachments",
             "comment",
             "created_at",
+            "created_via",
             "duration",
             "epoch",
             "external_id",
@@ -535,8 +543,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "new_value",
             "old_identifier_id",
             "old_value",
+            "project_id",
+            "updated_at",
+            "updated_via",
             "verb",
             "work_item_id",
+            "workspace_id",
         ]
     ),
     "assets_create": frozenset(
@@ -8173,8 +8185,10 @@ ERROR_CODES: frozenset[str] = frozenset(
 ActivitiesListField = Literal[
     "actor_id",
     "all",
+    "attachments",
     "comment",
     "created_at",
+    "created_via",
     "duration",
     "epoch",
     "external_id",
@@ -8186,15 +8200,21 @@ ActivitiesListField = Literal[
     "new_value",
     "old_identifier_id",
     "old_value",
+    "project_id",
+    "updated_at",
+    "updated_via",
     "verb",
     "work_item_id",
+    "workspace_id",
 ]
 
 ActivitiesRetrieveField = Literal[
     "actor_id",
     "all",
+    "attachments",
     "comment",
     "created_at",
+    "created_via",
     "duration",
     "epoch",
     "external_id",
@@ -8206,8 +8226,12 @@ ActivitiesRetrieveField = Literal[
     "new_value",
     "old_identifier_id",
     "old_value",
+    "project_id",
+    "updated_at",
+    "updated_via",
     "verb",
     "work_item_id",
+    "workspace_id",
 ]
 
 AssetsCreateField = Literal[

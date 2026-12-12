@@ -364,6 +364,12 @@ class WorkItemActivity(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    attachments: list[str] | None = None
+    created_via: dict[str, object] | None = None
+    updated_via: dict[str, object] | None = None
+    project_id: str | None = None
+    workspace_id: str | None = None
+    updated_at: datetime | None = None
     actor_id: str | None = None
     comment: str | None = None
     created_at: datetime | None = None
