@@ -177,7 +177,7 @@ class WorkflowStates(V2Resource[WorkflowState, WorkflowStateCreate, UpdateWorkfl
         slug: str,
         project: str,
         workflow: str,
-        state_id: str,
+        state: str,
         *,
         fields: Sequence[WorkflowStatesRetrieveByStateIdField] | None = None,
     ) -> WorkflowState:
@@ -190,7 +190,7 @@ class WorkflowStates(V2Resource[WorkflowState, WorkflowStateCreate, UpdateWorkfl
             slug=slug,
             project_id=project,
             workflow_id=workflow,
-            state_id=state_id,
+            state_id=state,
         )
 
     def update_by_state_id(
@@ -198,7 +198,7 @@ class WorkflowStates(V2Resource[WorkflowState, WorkflowStateCreate, UpdateWorkfl
         slug: str,
         project: str,
         workflow: str,
-        state_id: str,
+        state: str,
         data: UpdateWorkflowState,
         *,
         fields: Sequence[WorkflowStatesPartialUpdateByStateIdField] | None = None,
@@ -213,10 +213,10 @@ class WorkflowStates(V2Resource[WorkflowState, WorkflowStateCreate, UpdateWorkfl
             slug=slug,
             project_id=project,
             workflow_id=workflow,
-            state_id=state_id,
+            state_id=state,
         )
 
-    def delete_by_state_id(self, slug: str, project: str, workflow: str, state_id: str) -> None:
+    def delete_by_state_id(self, slug: str, project: str, workflow: str, state: str) -> None:
         """Detach the project State from this workflow."""
         self._custom_request(
             "delete_by_state_id",
@@ -224,5 +224,5 @@ class WorkflowStates(V2Resource[WorkflowState, WorkflowStateCreate, UpdateWorkfl
             slug=slug,
             project_id=project,
             workflow_id=workflow,
-            state_id=state_id,
+            state_id=state,
         )
