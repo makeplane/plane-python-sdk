@@ -1,7 +1,9 @@
 """HTTP plumbing for api_v2: URL building, auth, retry, problem+json decoding."""
 
-from collections.abc import Mapping
-from typing import Any
+import mimetypes
+from collections.abc import Collection, Mapping
+from email.message import Message
+from typing import Any, NamedTuple
 from urllib.parse import urlsplit
 
 import requests
@@ -13,6 +15,11 @@ from ....errors import PlaneError
 from .errors import PlaneAPIError, PQLConfirmationError
 
 API_V2_PREFIX = "/api/v2"
+
+
+class DownloadedAsset(NamedTuple):
+    data: bytes
+    content_type: str
 
 
 class V2Transport:
@@ -70,6 +77,8 @@ class V2Transport:
             response = self._send("GET", path, allow_redirects=False)
         except (requests.exceptions.InvalidURL, ValueError):
             raise PlaneError("Invalid download redirect.") from None
+        except requests.RequestException:
+            raise PlaneError("Failed to request a download redirect from Plane.") from None
 
         if response.status_code != 302:
             if not 200 <= response.status_code < 300:
@@ -94,6 +103,57 @@ class V2Transport:
         if not valid:
             raise PlaneError("Invalid download redirect Location.", 302)
         return location
+
+    def download_from_storage(
+        self,
+        location: str,
+        *,
+        label: str,
+        max_bytes: int | None = None,
+        allowed_content_types: Collection[str] | None = None,
+    ) -> DownloadedAsset:
+        """Fetch a signed URL with a fresh session and a limit on decoded bytes."""
+        try:
+            with requests.Session() as storage:
+                # Avoid ambient netrc credentials as well as Plane's auth and cookies.
+                storage.auth = lambda request: request
+                with storage.get(
+                    location, timeout=self.config.timeout, allow_redirects=False, stream=True
+                ) as response:
+                    if response.status_code != 200:
+                        raise PlaneError(
+                            f"{label} storage returned HTTP {response.status_code}.",
+                            response.status_code,
+                        )
+                    content_type = response.headers.get("Content-Type", "").split(";", 1)[0]
+                    content_type = content_type.strip().lower()
+                    if not content_type and allowed_content_types is not None:
+                        disposition = Message()
+                        disposition["Content-Disposition"] = response.headers.get(
+                            "Content-Disposition", ""
+                        )
+                        content_type = (
+                            mimetypes.guess_type(disposition.get_filename() or "")[0] or ""
+                        )
+                    if (
+                        allowed_content_types is not None
+                        and content_type not in allowed_content_types
+                    ):
+                        supported = ", ".join(sorted(allowed_content_types))
+                        raise PlaneError(
+                            f"Unsupported content type {content_type or 'unknown'!r}. "
+                            f"Supported: {supported}."
+                        )
+
+                    payload = bytearray()
+                    for chunk in response.iter_content(chunk_size=64 * 1024):
+                        if max_bytes is not None and len(payload) + len(chunk) > max_bytes:
+                            raise PlaneError(f"{label} exceeds the {max_bytes} byte limit.")
+                        payload.extend(chunk)
+                    return DownloadedAsset(bytes(payload), content_type)
+        except requests.RequestException:
+            # Requests exceptions may contain the presigned URL.
+            raise PlaneError(f"Failed to fetch {label.lower()} content from storage.") from None
 
     def _send(
         self,

@@ -6,10 +6,8 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
-import requests
 from typing_extensions import Unpack
 
-from ....errors import PlaneError
 from ....models.v2.work_items import (
     CreateWorkItemAttachment,
     WorkItemAttachment,
@@ -135,24 +133,9 @@ class WorkItemAttachments(
     ) -> bytes:
         """Fetch attachment bytes from storage, with an optional maximum decoded size."""
         url = self.get_download_url(slug, project, work_item, attachment)
-        try:
-            # The authenticated Plane session can carry headers and cookies.
-            with requests.get(
-                url, timeout=self.transport.config.timeout, allow_redirects=False, stream=True
-            ) as response:
-                if response.status_code != 200:
-                    raise PlaneError(
-                        f"Attachment storage returned HTTP {response.status_code}.",
-                        response.status_code,
-                    )
-                payload = bytearray()
-                for chunk in response.iter_content(chunk_size=64 * 1024):
-                    if max_bytes is not None and len(payload) + len(chunk) > max_bytes:
-                        raise PlaneError(f"Attachment exceeds the {max_bytes} byte limit.")
-                    payload.extend(chunk)
-                return bytes(payload)
-        except requests.RequestException:
-            raise PlaneError("Failed to fetch attachment content from storage.") from None
+        return self.transport.download_from_storage(
+            url, label="Attachment", max_bytes=max_bytes
+        ).data
 
     def create(
         self, slug: str, project: str, work_item: str, data: CreateWorkItemAttachment

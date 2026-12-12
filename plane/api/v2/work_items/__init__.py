@@ -10,7 +10,8 @@ a `LoadedWorkItem`: it carries the row's data and can reach every child -- `.com
 from __future__ import annotations
 
 import builtins
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
+from urllib.parse import quote
 
 from typing_extensions import Unpack
 
@@ -30,7 +31,7 @@ from .._generated.constants import (
 from .._kernel.loaded import LoadsNavigableRows
 from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
-from .._kernel.transport import V2Transport
+from .._kernel.transport import DownloadedAsset, V2Transport
 from .._loaded.work_item import LoadedWorkItem
 from .activities import WorkItemActivities
 from .attachments import WorkItemAttachments
@@ -190,6 +191,33 @@ class WorkItems(
             project_id=project,
         )
         return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
+
+    def download_description_asset(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        asset_id: str,
+        *,
+        max_bytes: int | None = None,
+        allowed_content_types: Collection[str] | None = None,
+    ) -> DownloadedAsset:
+        """Fetch an uploaded description asset and its media type from storage.
+
+        Plane authorizes the asset before handing out a short-lived storage URL.
+        The separate storage request uses no Plane credentials.
+        """
+        detail = self._detail_url(
+            work_item, "download_description_asset", slug=slug, project_id=project
+        )
+        path = f"{detail}description-assets/{quote(asset_id, safe='')}/"
+        location = self.transport.get_redirect_location(path)
+        return self.transport.download_from_storage(
+            location,
+            label="Image",
+            max_bytes=max_bytes,
+            allowed_content_types=allowed_content_types,
+        )
 
     def create(
         self,
