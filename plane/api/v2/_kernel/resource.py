@@ -185,14 +185,12 @@ class V2Resource(Generic[TRead, TWrite, TPatch]):
         self,
         *,
         params: Mapping[str, Any] | None = None,
-        require_pql_confirmation: bool = False,
         **path_params: Any,
     ) -> Page[TRead]:
         payload = self.transport.request(
             "GET",
             self._collection_url("list", **path_params),
             params=self._query(params, action="list"),
-            **({"require_pql_confirmation": True} if require_pql_confirmation else {}),
         )
         return parse_page(payload, self.model)  # type: ignore[arg-type]
 

@@ -117,7 +117,6 @@ class WorkItems(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
-        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkItemsListFilters],
     ) -> Page[LoadedWorkItem]:
         """One page of work items in this project.
@@ -136,7 +135,6 @@ class WorkItems(
                 "count": count,
                 **filters,
             },
-            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
             project_id=project,
         )
@@ -250,15 +248,6 @@ class WorkItems(
         expand: Sequence[str] | None = None,
         include_custom_field_rows: bool = False,
     ) -> LoadedWorkItem:
-        if {"assignee_delta", "label_delta"} & data.model_fields_set:
-            detail_url = self._detail_url(work_item, "update", slug=slug, project_id=project)
-            payload = self.transport.request(
-                "PATCH",
-                f"{detail_url}relation-delta/",
-                params=self._query({"fields": fields, "expand": expand}, action="update"),
-                json=data.model_dump(mode="json", exclude_unset=True),
-            )
-            return self._load(self.model.model_validate(payload), slug, project, fields=fields)
         row = self._update(
             data,
             pk=work_item,
@@ -309,17 +298,6 @@ class WorkItems(
         all_or_none: bool = False,
     ) -> BulkWriteResponse:
         """Each item is `{"id": <uuid>, ...fields to change}`."""
-        if any({"assignee_delta", "label_delta"} & row.keys() for row in items):
-            self._check_cap(
-                len(items),
-                empty_detail="Provide a non-empty list of write bodies, each with an id.",
-            )
-            return self._batch(
-                "bulk-relation-delta",
-                {"items": [dict(row) for row in items], "all_or_none": all_or_none},
-                slug=slug,
-                project_id=project,
-            )
         return self._bulk_update(items, all_or_none=all_or_none, slug=slug, project_id=project)
 
     def bulk_delete(

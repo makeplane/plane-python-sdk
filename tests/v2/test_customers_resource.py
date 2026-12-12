@@ -156,15 +156,11 @@ def test_work_items_remove_sends_remove_body_and_returns_removed(customers: Cust
 
 
 @responses.activate
-def test_work_items_bridge_rejects_empty_or_oversized_ids(customers: Customers) -> None:
+def test_work_items_bridge_rejects_empty_ids(customers: Customers) -> None:
     with pytest.raises(ValueError):
         customers.work_items.add("acme", "cu1", [])
     with pytest.raises(ValueError):
-        customers.work_items.add("acme", "cu1", [f"wi-{i}" for i in range(101)])
-    with pytest.raises(ValueError):
         customers.work_items.remove("acme", "cu1", [])
-    with pytest.raises(ValueError):
-        customers.work_items.remove("acme", "cu1", [f"wi-{i}" for i in range(101)])
 
     assert len(responses.calls) == 0
 
@@ -206,15 +202,38 @@ def test_customer_request_manage_work_items_posts_one_atomic_delta(customers: Cu
     assert json.loads(call.request.body) == {"add": ["new"], "remove": ["old"]}
 
 
-@pytest.mark.parametrize("side", ["add", "remove"])
+@pytest.mark.parametrize(
+    "action, tail",
+    [
+        ("add", ""),
+        ("remove", ""),
+        ("manage", ""),
+        ("manage_all_links", "all-links/"),
+        ("manage_work_items", None),
+    ],
+)
 @responses.activate
-def test_combined_customer_bridges_reject_oversized_lists(customers, side):
-    data = CustomerWorkItemManageRequest(**{side: [f"wi-{i}" for i in range(101)]})
-    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
-        customers.work_items.manage("acme", "cu1", data)
-    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
-        customers.requests.manage_work_items("acme", "cu1", "cr1", data)
-    assert not responses.calls
+def test_customer_bridges_send_101_ids_in_one_post(customers, action, tail):
+    ids = [f"wi-{i}" for i in range(101)]
+    side = "add" if action == "add" else "remove"
+    payload = {side: ids}
+    url = (
+        f"{BASE}/cu1/requests/cr1/work-items/" if tail is None else f"{BASE}/cu1/work-items/{tail}"
+    )
+    responses.post(url, json={"added": [], "removed": []})
+    if action in {"add", "remove"}:
+        getattr(customers.work_items, action)("acme", "cu1", ids)
+    elif tail is None:
+        customers.requests.manage_work_items(
+            "acme", "cu1", "cr1", CustomerWorkItemManageRequest(**payload)
+        )
+    else:
+        getattr(customers.work_items, action)(
+            "acme", "cu1", CustomerWorkItemManageRequest(**payload)
+        )
+    (call,) = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == payload
 
 
 @responses.activate

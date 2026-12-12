@@ -12,7 +12,7 @@ from urllib3.util.retry import Retry
 
 from ....config import Configuration
 from ....errors import PlaneError
-from .errors import PlaneAPIError, PQLConfirmationError
+from .errors import PlaneAPIError
 
 API_V2_PREFIX = "/api/v2"
 
@@ -48,14 +48,12 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
-        require_pql_confirmation: bool = False,
     ) -> Any:
         payload, _ = self.request_with_status(
             method,
             path,
             params=params,
             json=json,
-            require_pql_confirmation=require_pql_confirmation,
         )
         return payload
 
@@ -67,14 +65,11 @@ class V2Transport:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         idempotency_key: str | None = None,
-        require_pql_confirmation: bool = False,
     ) -> tuple[Any, int]:
         response = self._send(
             method, path, params=params, json=json, idempotency_key=idempotency_key
         )
         payload = self._handle(response)
-        if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
-            raise PQLConfirmationError("Plane API did not confirm the PQL filter. Upgrade the API.")
         return payload, response.status_code
 
     def get_redirect_location(self, path: str) -> str:

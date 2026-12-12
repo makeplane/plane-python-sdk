@@ -12,7 +12,7 @@ import pytest
 import responses
 
 from plane import PlaneClient
-from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
+from plane.api.v2 import PlaneAPIError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -1228,27 +1228,12 @@ def pql_listing(config, request):
 
 
 @responses.activate
-def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+def test_list_forwards_pql_without_response_marker(pql_listing):
     list_items, scope, url = pql_listing
     responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
-    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
-        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
-
-    assert isinstance(error.value, PQLConfirmationError)
-    assert isinstance(error.value, ValueError)
-    assert error.value.status_code is None
-
-
-@responses.activate
-def test_list_accepts_a_confirmed_filter(pql_listing):
-    list_items, scope, url = pql_listing
-    responses.get(
-        url,
-        json={"data": [], "pagination": {"style": "offset"}},
-        headers={"X-Plane-PQL-Applied": "true"},
-    )
-
-    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+    assert list_items(*scope, pql='priority = "urgent"').data == []
+    (call,) = responses.calls
+    assert call.request.params == {"pql": 'priority = "urgent"'}
 
 
 @responses.activate
@@ -1257,7 +1242,7 @@ def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
     responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
 
     with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
-        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+        list_items(*scope, pql="bad PQL")
     assert error.value.status_code == 400
 
 
@@ -1277,7 +1262,6 @@ def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand
             ],
             "pagination": {"style": "offset"},
         },
-        headers={"X-Plane-PQL-Applied": "true"},
     )
     result = work_items.list(
         "acme",
@@ -1285,7 +1269,6 @@ def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand
         fields=fields,
         expand=expand,
         pql='priority = "urgent"',
-        require_pql_confirmation=True,
     )
     assert result.data[0].description_html == "<p>Details</p>"
     assert result.data[0].state["id"] == "s"
@@ -1435,7 +1418,7 @@ def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
 @pytest.mark.parametrize("delta_field", ["assignee_delta", "label_delta"])
 @responses.activate
 def test_sparse_relation_delta_uses_one_patch(work_items: WorkItems, delta_field: str) -> None:
-    url = f"{BASE}/wi-1/relation-delta/"
+    url = f"{BASE}/wi-1/"
     delta = {"add": ["id-1"], "remove": ["id-1"]}
     responses.patch(url, json={"id": "wi-1"})
     row = work_items.update(
@@ -1449,3 +1432,16 @@ def test_sparse_relation_delta_uses_one_patch(work_items: WorkItems, delta_field
     assert len(responses.calls) == 1
     assert responses.calls[0].request.params == {"fields": "id"}
     assert json.loads(responses.calls[0].request.body) == {delta_field: delta, "parent_id": None}
+
+
+@responses.activate
+def test_bulk_relation_delta_uses_standard_bulk_update(work_items: WorkItems) -> None:
+    url = f"{BASE}/bulk-update/"
+    items = [{"id": "wi-1", "label_delta": {"add": ["label-1"]}, "parent_id": None}]
+    responses.post(url, json={"results": []})
+
+    work_items.bulk_update("acme", "ENG", items, all_or_none=True)
+
+    (call,) = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == {"items": items, "all_or_none": True}

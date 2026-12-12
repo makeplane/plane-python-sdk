@@ -95,7 +95,6 @@ if TYPE_CHECKING:
     class _OwnedWorkspaceFeatures(Owned["WorkspaceFeatures"]):
         retrieve = staticmethod(bind1(WorkspaceFeatures.retrieve))
         update = staticmethod(bind1(WorkspaceFeatures.update))
-        update_plan_checked = staticmethod(bind1(WorkspaceFeatures.update_plan_checked))
 
     class _OwnedReleases(Owned["Releases"]):
         list = staticmethod(bind1(Releases.list))

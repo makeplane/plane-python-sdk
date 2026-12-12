@@ -67,12 +67,10 @@ def test_project_features_update(project_features: ProjectFeatures) -> None:
 
 
 @responses.activate
-def test_plan_checked_workspace_update(workspace_features: WorkspaceFeatures) -> None:
-    route = f"{WORKSPACE_URL}plan-checked/"
+def test_workspace_update_explicit_false(workspace_features: WorkspaceFeatures) -> None:
+    route = WORKSPACE_URL
     responses.patch(route, json={"id": "1", "is_wiki_enabled": False})
-    result = workspace_features.update_plan_checked(
-        "acme", UpdateWorkspaceFeature(is_wiki_enabled=False)
-    )
+    result = workspace_features.update("acme", UpdateWorkspaceFeature(is_wiki_enabled=False))
     assert result.is_wiki_enabled is False
     (call,) = responses.calls
     assert call.request.url == route

@@ -79,7 +79,6 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         count: bool | None = None,
-        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkspaceWorkItemsListFilters],
     ) -> Page[WorkItem]:
         """One page of work items across every project in the workspace the caller
@@ -99,7 +98,6 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
                 "count": count,
                 **filters,
             },
-            require_pql_confirmation=require_pql_confirmation,
             slug=slug,
         )
 
@@ -133,17 +131,13 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
     def count(
         self,
         slug: str,
-        *,
-        require_pql_confirmation: bool = False,
         **filters: Unpack[WorkspaceWorkItemsCountFilters],
     ) -> WorkItemGroupedCountResponse:
-        """Count matching items. Optionally require confirmation for a nonblank PQL filter."""
-        needs_confirmation = require_pql_confirmation and bool((filters.get("pql") or "").strip())
+        """Count matching items."""
         response = self.transport.request(
             "GET",
             self.url_for("count", slug=slug),
             params=self._query(filters, action="count"),
-            require_pql_confirmation=needs_confirmation,
         )
         return WorkItemGroupedCountResponse.model_validate(response)
 

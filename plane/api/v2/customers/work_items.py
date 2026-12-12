@@ -9,16 +9,13 @@ from ....models.v2.customers import CustomerWorkItemManageRequest, CustomerWorkI
 from ....models.v2.work_items import WorkItem
 from .._generated.constants import CustomersWorkItemsListField
 from .._kernel.pagination import Page, PaginateStyle, parse_page
-from .._kernel.resource import BRIDGE_MAX_IDS, V2Resource
+from .._kernel.resource import V2Resource
 from .._kernel.transport import V2Transport
 
 
 def _manage_customer_work_items(
     transport: V2Transport, url: str, data: CustomerWorkItemManageRequest
 ) -> CustomerWorkItemManageResponse:
-    for side, ids in (("add", data.add), ("remove", data.remove)):
-        if ids is not None and len(ids) > BRIDGE_MAX_IDS:
-            raise ValueError(f"At most {BRIDGE_MAX_IDS} ids for {side} (received {len(ids)}).")
     payload = transport.request("POST", url, json=data.model_dump(mode="json", exclude_none=True))
     return CustomerWorkItemManageResponse.model_validate(payload)
 
@@ -93,11 +90,17 @@ class CustomerWorkItems(
         )
 
     def add(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
-        """Link 1..100 work items to this customer; returns the ids actually
-        added."""
-        return self._bridge(key="add", ids=work_item_ids, slug=slug, customer_id=customer)
+        """Link work items and return the IDs actually added."""
+        if not work_item_ids:
+            raise ValueError("Provide at least one id to add.")
+        return self.manage(
+            slug, customer, CustomerWorkItemManageRequest(add=list(work_item_ids))
+        ).added
 
     def remove(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:
-        """Unlink 1..100 work items from this customer; returns the ids
-        actually removed."""
-        return self._bridge(key="remove", ids=work_item_ids, slug=slug, customer_id=customer)
+        """Unlink work items and return the IDs actually removed."""
+        if not work_item_ids:
+            raise ValueError("Provide at least one id to remove.")
+        return self.manage(
+            slug, customer, CustomerWorkItemManageRequest(remove=list(work_item_ids))
+        ).removed
