@@ -7,24 +7,34 @@ from collections.abc import Iterator, Sequence
 
 from typing_extensions import Unpack
 
+from ...models.v2.members import Member
+from ...models.v2.projects import Project
 from ...models.v2.teamspaces import CreateTeamspace, Teamspace, UpdateTeamspace
 from ._generated.constants import (
     TeamspacesCreateField,
     TeamspacesListField,
     TeamspacesListFilters,
     TeamspacesListOrderBy,
+    TeamspacesMembersListField,
     TeamspacesPartialUpdateField,
+    TeamspacesProjectsListField,
     TeamspacesRetrieveField,
 )
-from ._kernel.pagination import Page, PaginateStyle
+from ._kernel.pagination import Page, PaginateStyle, parse_page
 from ._kernel.resource import V2Resource
 
 
 class Teamspaces(V2Resource[Teamspace, CreateTeamspace, UpdateTeamspace]):
     path = "/workspaces/{slug}/teamspaces/"
+    extra_paths = {
+        "list_members": "/workspaces/{slug}/teamspaces/{teamspace_id}/members/",
+        "list_projects": "/workspaces/{slug}/teamspaces/{teamspace_id}/projects/",
+    }
     model = Teamspace
     operations = {
         "list": "teamspaces_list",
+        "list_members": "teamspaces_members_list",
+        "list_projects": "teamspaces_projects_list",
         "retrieve": "teamspaces_retrieve",
         "create": "teamspaces_create",
         "update": "teamspaces_partial_update",
@@ -87,6 +97,60 @@ class Teamspaces(V2Resource[Teamspace, CreateTeamspace, UpdateTeamspace]):
             },
             slug=slug,
         )
+
+    def list_members(
+        self,
+        slug: str,
+        teamspace: str,
+        *,
+        fields: Sequence[TeamspacesMembersListField] | None = None,
+        expand: Sequence[str] | None = None,
+        per_page: int | None = None,
+        offset: int | None = None,
+        count: bool | None = None,
+    ) -> Page[Member]:
+        """One offset page of active workspace roster rows on this teamspace."""
+        payload = self._custom_request(
+            "list_members",
+            method="GET",
+            params={
+                "fields": fields,
+                "expand": expand,
+                "per_page": per_page,
+                "offset": offset,
+                "count": count,
+            },
+            slug=slug,
+            teamspace_id=teamspace,
+        )
+        return parse_page(payload, Member)
+
+    def list_projects(
+        self,
+        slug: str,
+        teamspace: str,
+        *,
+        fields: Sequence[TeamspacesProjectsListField] | None = None,
+        expand: Sequence[str] | None = None,
+        per_page: int | None = None,
+        offset: int | None = None,
+        count: bool | None = None,
+    ) -> Page[Project]:
+        """One offset page of visible projects on this teamspace."""
+        payload = self._custom_request(
+            "list_projects",
+            method="GET",
+            params={
+                "fields": fields,
+                "expand": expand,
+                "per_page": per_page,
+                "offset": offset,
+                "count": count,
+            },
+            slug=slug,
+            teamspace_id=teamspace,
+        )
+        return parse_page(payload, Project)
 
     def retrieve(
         self,

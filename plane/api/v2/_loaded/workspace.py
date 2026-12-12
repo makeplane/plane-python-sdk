@@ -211,6 +211,8 @@ if TYPE_CHECKING:
     class _OwnedTeamspaces(Owned["Teamspaces"]):
         list = staticmethod(bind1(Teamspaces.list))
         iterate = staticmethod(bind1(Teamspaces.iterate))
+        list_members = staticmethod(bind1(Teamspaces.list_members))
+        list_projects = staticmethod(bind1(Teamspaces.list_projects))
         retrieve = staticmethod(bind1(Teamspaces.retrieve))
         find_by_name = staticmethod(bind1(Teamspaces.find_by_name))
         create = staticmethod(bind1(Teamspaces.create))
