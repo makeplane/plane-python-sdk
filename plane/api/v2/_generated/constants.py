@@ -6631,6 +6631,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "project_pages_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
+    "project_templates_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "project_views_list": frozenset(
         [
             "-created_at",
@@ -6796,7 +6797,6 @@ ORDER_BY: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "project_templates_list": frozenset(["-created_at", "-id", "created_at", "id"]),
 }
 
 EXPAND: dict[str, frozenset[str]] = {
