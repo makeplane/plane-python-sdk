@@ -369,6 +369,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_relation_definitions_retrieve",
         "work_item_relations_create",
         "work_item_relations_destroy",
+        "work_item_relations_destroy_by_definition",
         "work_item_relations_list",
         "work_item_type_properties_attach",
         "work_item_type_properties_detach",

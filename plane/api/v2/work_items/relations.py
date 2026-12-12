@@ -4,6 +4,8 @@ dynamic label set (see `work_item_relation_definitions`)."""
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from pydantic import TypeAdapter
 
 from ....models.v2.work_items import (
@@ -23,6 +25,12 @@ class WorkItemRelations(
         "list": "work_item_relations_list",
         "create": "work_item_relations_create",
         "delete": "work_item_relations_destroy",
+        "delete_by_definition": "work_item_relations_destroy_by_definition",
+    }
+
+    extra_paths = {
+        "delete_by_definition": path
+        + "{related_work_item_id}/by-definition/{relation_definition_id}/",
     }
 
     def list(self, slug: str, project: str, work_item: str) -> WorkItemRelationList:
@@ -59,4 +67,23 @@ class WorkItemRelations(
         identifies which one to remove."""
         return self._delete(
             pk=related_work_item, slug=slug, project_id=project, work_item_id=work_item
+        )
+
+    def delete_by_definition(
+        self,
+        slug: str,
+        project: str,
+        work_item: str,
+        related_work_item: str,
+        definition: str,
+    ) -> None:
+        """Unlink one definition using the version-specific endpoint. No fallback delete."""
+        self._custom_request(
+            "delete_by_definition",
+            method="DELETE",
+            slug=slug,
+            project_id=project,
+            work_item_id=work_item,
+            related_work_item_id=related_work_item,
+            relation_definition_id=str(UUID(definition)),
         )

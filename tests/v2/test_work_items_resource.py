@@ -978,6 +978,15 @@ def test_relations_list_and_create_hit_the_collection_url(
 
 
 @responses.activate
+def test_relation_definition_delete_uses_scoped_route(relations: WorkItemRelations) -> None:
+    definition = "12345678-1234-1234-1234-123456789012"
+    url = f"{BASE}/w1/relations/w2/by-definition/{definition}/"
+    responses.delete(url, status=204)
+    assert relations.delete_by_definition("acme", "ENG", "w1", "w2", definition) is None
+    assert [request.request.url for request in responses.calls] == [url]
+
+
+@responses.activate
 def test_dependencies_list_and_create_hit_the_collection_url(
     dependencies: WorkItemDependencies,
 ) -> None:
