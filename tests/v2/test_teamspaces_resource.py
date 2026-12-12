@@ -148,3 +148,50 @@ def test_find_by_name(teamspaces: Teamspaces) -> None:
 
     assert found.id == "1"
     assert responses.calls[0].request.url.startswith(f"{BASE}/")
+
+
+@pytest.mark.parametrize(
+    ("tail", "field", "expansion", "record", "type_name"),
+    [
+        ("members", "member_id", "member", {"id": "m1", "member_id": "u1"}, "Member"),
+        ("projects", "name", "project_lead", {"id": "p1", "name": "Project"}, "Project"),
+    ],
+)
+@responses.activate
+def test_list_teamspace_children(teamspaces, tail, field, expansion, record, type_name):
+    from urllib.parse import parse_qs, urlsplit
+
+    responses.get(
+        f"{BASE}/t1/{tail}/",
+        json={"data": [record], "pagination": {"style": "offset"}, "total_count": 3},
+    )
+    method = getattr(teamspaces, f"list_{tail}")
+    page = method(
+        "acme", "t1", fields=["id", field], expand=[expansion], per_page=1, offset=2, count=True
+    )
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": [f"id,{field}"],
+        "expand": [expansion],
+        "per_page": ["1"],
+        "offset": ["2"],
+        "count": ["True"],
+    }
+    assert type(page.data[0]).__name__ == type_name
+    assert page.data[0].model_dump(exclude_unset=True) == record
+    assert page.total_count == 3
+    with pytest.raises(ValueError, match="bogus"):
+        method("acme", "t1", expand=["bogus"])
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_list_members_supports_roster_role_and_active_projection(teamspaces):
+    responses.get(
+        f"{BASE}/team/members/",
+        json={
+            "pagination": {"style": "offset"},
+            "data": [{"id": "member", "role_value": 5, "is_active": True}],
+        },
+    )
+    page = teamspaces.list_members("acme", "team", fields=["role_value", "is_active"])
+    assert page.data[0].role_value == 5 and page.data[0].is_active is True
