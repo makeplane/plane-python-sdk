@@ -26,10 +26,13 @@ class WorkItem(BaseModel):
     id: str
     archived_at: datetime | None = None
     assignee_ids: list[str] | None = None
+    completed_at: datetime | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
     custom_fields: dict[str, object] | None = None
     cycle_id: str | None = None
+    description_html: str | None = None
+    estimate_point_id: str | None = None
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None
@@ -43,6 +46,7 @@ class WorkItem(BaseModel):
     state_id: str | None = None
     target_date: date | None = None
     type_id: str | None = None
+    updated_at: datetime | None = None
 
 
 class CreateWorkItem(BaseModel):

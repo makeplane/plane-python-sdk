@@ -976,3 +976,51 @@ def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand
     )
     assert result.data[0].description_html == "<p>Details</p>"
     assert result.data[0].state["id"] == "s"
+
+
+@pytest.mark.parametrize("workspace_scope", [False, True])
+@pytest.mark.parametrize(
+    "selection",
+    [
+        ["completed_at"],
+        ["updated_at"],
+        ["estimate_point_id"],
+        ["description_html"],
+        ["completed_at", "updated_at", "estimate_point_id", "description_html"],
+    ],
+)
+@responses.activate
+def test_work_item_detail_projection(config, work_items, workspace_scope, selection):
+    from datetime import datetime
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    values = {
+        "completed_at": "2026-12-12T02:00:00Z",
+        "updated_at": "2026-12-12T02:30:00Z",
+        "estimate_point_id": "point-id",
+        "description_html": "<p>Saved</p>",
+    }
+    payload = {name: values[name] for name in selection}
+    if workspace_scope:
+        url = "https://api.example.com/api/v2/workspaces/acme/work-items/ENG-1/"
+    else:
+        url = f"{BASE}/work-item-id/"
+
+    def respond(request):
+        fields = parse_qs(urlsplit(request.url).query)["fields"][0].split(",")
+        assert fields == selection
+        return 200, {}, json.dumps({"id": "work-item-id", **payload})
+
+    responses.add_callback(responses.GET, url, callback=respond, content_type="application/json")
+    if workspace_scope:
+        row = WorkspaceWorkItems(V2Transport(config)).retrieve_by_identifier(
+            "acme", "ENG-1", fields=selection
+        )
+    else:
+        row = work_items.retrieve("acme", "ENG", "work-item-id", fields=selection)
+    assert row.id == "work-item-id"
+    assert row.model_fields_set == {"id", *selection}
+    assert len(responses.calls) == 1
+    for name, value in payload.items():
+        expected = datetime.fromisoformat(value) if name.endswith("_at") else value
+        assert getattr(row, name) == expected
