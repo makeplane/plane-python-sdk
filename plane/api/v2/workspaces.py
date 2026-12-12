@@ -38,9 +38,9 @@ from .initiatives import Initiatives
 from .invitations import Invitations
 from .members import WorkspaceMembers
 from .page_templates import WorkspacePageTemplates
-from .project_templates import WorkspaceProjectTemplates
 from .permission_schemes import PermissionSchemes
 from .permissions import WorkspacePermissions
+from .project_templates import WorkspaceProjectTemplates
 from .projects import Projects
 from .releases import Releases
 from .releases.tags import ReleaseTags

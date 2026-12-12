@@ -138,11 +138,12 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         **filters: Unpack[WorkspaceWorkItemsCountFilters],
     ) -> WorkItemGroupedCountResponse:
         """Count matching items. Optionally require confirmation for a nonblank PQL filter."""
+        needs_confirmation = require_pql_confirmation and bool((filters.get("pql") or "").strip())
         response = self.transport.request(
             "GET",
             self.url_for("count", slug=slug),
             params=self._query(filters, action="count"),
-            require_pql_confirmation=require_pql_confirmation and bool((filters.get("pql") or "").strip()),
+            require_pql_confirmation=needs_confirmation,
         )
         return WorkItemGroupedCountResponse.model_validate(response)
 

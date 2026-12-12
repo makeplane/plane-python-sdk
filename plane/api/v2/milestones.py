@@ -55,7 +55,13 @@ class MilestoneWorkItems(
     }
 
     def manage(
-        self, slug: str, project: str, milestone: str, *, add: Sequence[str] = (), remove: Sequence[str] = ()
+        self,
+        slug: str,
+        project: str,
+        milestone: str,
+        *,
+        add: Sequence[str] = (),
+        remove: Sequence[str] = (),
     ) -> MilestoneWorkItemManageResponse:
         """Apply both sides in one native request. The API gives overlapping IDs to add."""
         if not add and not remove:
