@@ -38,6 +38,8 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemAttachments.list))
         iterate = staticmethod(bind3(WorkItemAttachments.iterate))
         retrieve = staticmethod(bind3(WorkItemAttachments.retrieve))
+        get_download_url = staticmethod(bind3(WorkItemAttachments.get_download_url))
+        download = staticmethod(bind3(WorkItemAttachments.download))
         create = staticmethod(bind3(WorkItemAttachments.create))
         update = staticmethod(bind3(WorkItemAttachments.update))
         delete = staticmethod(bind3(WorkItemAttachments.delete))
