@@ -56,6 +56,16 @@ __all__ = [
 ]
 
 
+def _expanded_fields(
+    fields: Sequence[str] | None, expand: Sequence[str] | None
+) -> Sequence[str] | None:
+    if not fields or not expand:
+        return fields
+    requested = fields.split(",") if isinstance(fields, str) else fields
+    expanded = expand.split(",") if isinstance(expand, str) else expand
+    return [name.strip() for name in (*requested, *expanded) if name.strip()]
+
+
 class WorkItems(
     V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem], LoadsNavigableRows[LoadedWorkItem]
 ):
@@ -126,12 +136,7 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        row_fields = fields
-        if fields and expand:
-            requested = fields.split(",") if isinstance(fields, str) else fields
-            expanded = expand.split(",") if isinstance(expand, str) else expand
-            row_fields = [name.strip() for name in (*requested, *expanded) if name.strip()]
-        return self._load_page(page, slug, project, fields=row_fields)
+        return self._load_page(page, slug, project, fields=_expanded_fields(fields, expand))
 
     def iterate(
         self,
@@ -160,7 +165,9 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (
+            self._load(row, slug, project, fields=_expanded_fields(fields, expand)) for row in rows
+        )
 
     def retrieve(
         self,
@@ -179,7 +186,7 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
 
     def create(
         self,
@@ -195,7 +202,7 @@ class WorkItems(
         row = self._create(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
 
     def update(
         self,
@@ -214,7 +221,7 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
 
     def delete(self, slug: str, project: str, work_item: str) -> None:
         return self._delete(pk=work_item, slug=slug, project_id=project)
@@ -232,7 +239,7 @@ class WorkItems(
         row = self._upsert(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
 
     def bulk_create(
         self,
@@ -288,7 +295,7 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))
 
     def unarchive(
         self,
@@ -307,4 +314,4 @@ class WorkItems(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=_expanded_fields(fields, expand))

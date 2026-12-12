@@ -1024,3 +1024,16 @@ def test_work_item_detail_projection(config, work_items, workspace_scope, select
     for name, value in payload.items():
         expected = datetime.fromisoformat(value) if name.endswith("_at") else value
         assert getattr(row, name) == expected
+
+
+@responses.activate
+def test_retrieve_keeps_project_expand_with_sparse_fields(work_items: WorkItems) -> None:
+    project = {"id": "p1", "name": "Private engineering", "identifier": "ENG", "logo_props": {}}
+    responses.get(f"{BASE}/1/", json={"id": "1", "project_id": "p1", "project": project})
+    row = work_items.retrieve("acme", "ENG", "1", fields=["project_id"], expand=["project"])
+    assert row.project == project
+    assert row.project_id == "p1"
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": ["project_id"],
+        "expand": ["project"],
+    }

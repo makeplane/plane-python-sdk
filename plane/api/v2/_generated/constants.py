@@ -6385,13 +6385,46 @@ EXPAND: dict[str, frozenset[str]] = {
     "teamspaces_retrieve": frozenset(["lead"]),
     "work_item_comments_upsert": frozenset(["actor", "agent_run"]),
     "work_items_archive": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_create": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_destroy": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_list": frozenset(
         [
@@ -6402,27 +6435,94 @@ EXPAND: dict[str, frozenset[str]] = {
             "milestone",
             "modules",
             "parent",
+            "project",
             "state",
             "type",
         ]
     ),
     "work_items_partial_update": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_retrieve": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_retrieve_by_identifier": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_unarchive": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_upsert": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_use": frozenset(
-        ["assignees", "cycle", "labels", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "worklogs_create": frozenset(["logged_by"]),
     "worklogs_destroy": frozenset(["logged_by"]),
@@ -6451,6 +6551,7 @@ EXPAND: dict[str, frozenset[str]] = {
             "milestone",
             "modules",
             "parent",
+            "project",
             "state",
             "type",
         ]
