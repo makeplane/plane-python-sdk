@@ -13152,6 +13152,7 @@ class MilestonesListFilters(TypedDict, total=False):
 
 
 class ModulesListFilters(TypedDict, total=False):
+    is_archived: bool
     external_id: str
     external_source: str
     lead_id: str
