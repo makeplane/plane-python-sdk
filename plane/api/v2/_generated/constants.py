@@ -3334,12 +3334,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_views_destroy": frozenset(
@@ -3355,12 +3358,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_views_list": frozenset(
@@ -3376,12 +3382,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_views_partial_update": frozenset(
@@ -3397,12 +3406,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_views_retrieve": frozenset(
@@ -3418,12 +3430,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_work_item_templates_create": frozenset(
@@ -6899,12 +6914,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_views_destroy": frozenset(
@@ -6920,12 +6938,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_views_list": frozenset(
@@ -6941,12 +6962,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_views_partial_update": frozenset(
@@ -6962,12 +6986,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_views_retrieve": frozenset(
@@ -6983,12 +7010,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "filters",
             "id",
             "is_locked",
+            "last_used_filter",
             "logo_props",
             "name",
             "owned_by_id",
             "pql_filters",
             "query",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_work_item_properties_create": frozenset(
@@ -10463,12 +10493,15 @@ ProjectViewsCreateField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 ProjectViewsDestroyField = Literal[
@@ -10483,12 +10516,15 @@ ProjectViewsDestroyField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 ProjectViewsListField = Literal[
@@ -10503,12 +10539,15 @@ ProjectViewsListField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 ProjectViewsPartialUpdateField = Literal[
@@ -10523,12 +10562,15 @@ ProjectViewsPartialUpdateField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 ProjectViewsRetrieveField = Literal[
@@ -10543,12 +10585,15 @@ ProjectViewsRetrieveField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 ProjectWorkItemTemplatesCreateField = Literal[
@@ -13478,12 +13523,15 @@ WorkspaceViewsCreateField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 WorkspaceViewsDestroyField = Literal[
@@ -13498,12 +13546,15 @@ WorkspaceViewsDestroyField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 WorkspaceViewsListField = Literal[
@@ -13518,12 +13569,15 @@ WorkspaceViewsListField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 WorkspaceViewsPartialUpdateField = Literal[
@@ -13538,12 +13592,15 @@ WorkspaceViewsPartialUpdateField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 WorkspaceViewsRetrieveField = Literal[
@@ -13558,12 +13615,15 @@ WorkspaceViewsRetrieveField = Literal[
     "filters",
     "id",
     "is_locked",
+    "last_used_filter",
     "logo_props",
     "name",
     "owned_by_id",
     "pql_filters",
     "query",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
 ]
 
 WorkspaceWorkItemPropertiesCreateField = Literal[
