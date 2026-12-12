@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from .features import ProjectFeature, UpdateProjectFeature
+
 Priority = Literal["none", "low", "medium", "high", "urgent"]
 Network = Literal[0, 2]
 """0 = Secret (private), 2 = Public."""
@@ -21,6 +23,7 @@ class Project(BaseModel):
     id: str
     name: str | None = None
     description: str | None = None
+    description_html: str | None = None
     identifier: str | None = None
     network: Network | None = None
     priority: Priority | None = None
@@ -63,6 +66,7 @@ class CreateProject(BaseModel):
     identifier: str
     name: str
     description: str | None = None
+    description_html: str | None = None
     network: Network | None = None
     priority: Priority | None = None
     emoji: str | None = None
@@ -100,6 +104,7 @@ class UpdateProject(BaseModel):
     identifier: str | None = None
     name: str | None = None
     description: str | None = None
+    description_html: str | None = None
     network: Network | None = None
     priority: Priority | None = None
     emoji: str | None = None
@@ -126,6 +131,24 @@ class UpdateProject(BaseModel):
     timezone: str | None = None
     external_id: str | None = None
     external_source: str | None = None
+
+
+class UpdateProjectSettings(BaseModel):
+    """Project and feature toggles to update in a single transaction."""
+
+    feature_settings: UpdateProjectFeature
+    module_view: bool | None = None
+    cycle_view: bool | None = None
+    issue_views_view: bool | None = None
+    page_view: bool | None = None
+    intake_view: bool | None = None
+    is_issue_type_enabled: bool | None = None
+
+
+class ProjectSettings(Project):
+    """Project detail and persisted features returned by the settings PATCH."""
+
+    feature_settings: ProjectFeature
 
 
 class ProjectSummary(BaseModel):

@@ -21,11 +21,19 @@ import builtins
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
+from pydantic import BaseModel
 from typing_extensions import Unpack
 
 from ...models.v2.common import BulkWriteResponse
 from ...models.v2.project_role_distribution import ProjectRoleDistribution
-from ...models.v2.projects import CreateProject, Project, ProjectSummary, UpdateProject
+from ...models.v2.projects import (
+    CreateProject,
+    Project,
+    ProjectSettings,
+    ProjectSummary,
+    UpdateProject,
+    UpdateProjectSettings,
+)
 from ._generated.constants import (
     ProjectsCreateField,
     ProjectsListField,
@@ -109,6 +117,12 @@ class Projects(
         self.work_item_types = WorkItemTypes(transport)
         self.work_item_properties = WorkItemProperties(transport)
         self.workflows = Workflows(transport)
+
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        payload = super()._write_payload(data)
+        if "description_html" in data.model_fields_set:
+            payload.setdefault("description_html", None)
+        return payload
 
     def list(
         self,
@@ -213,6 +227,14 @@ class Projects(
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`)."""
         row = self._update(data, pk=project, params={"fields": fields, "expand": expand}, slug=slug)
         return self._load(row, slug, fields=fields)
+
+    def update_settings(
+        self, slug: str, project: str, data: UpdateProjectSettings
+    ) -> ProjectSettings:
+        """Apply project and feature toggles atomically, with their resulting settings."""
+        return self._custom_action(
+            "settings", model=ProjectSettings, method="PATCH", pk=project, data=data, slug=slug
+        )
 
     def delete(self, slug: str, project: str) -> None:
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`).

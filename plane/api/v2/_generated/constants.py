@@ -66,6 +66,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "cycles_partial_update",
         "cycles_retrieve",
         "cycles_transfer",
+        "cycles_unarchive",
         "cycles_upsert",
         "cycles_work_items_manage",
         "dashboards_copy",
@@ -3335,6 +3336,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3374,6 +3376,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3413,6 +3416,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3452,6 +3456,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3491,6 +3496,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -3530,6 +3536,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "default_assignee_id",
             "default_state_id",
             "description",
+            "description_html",
             "emoji",
             "estimate_id",
             "external_id",
@@ -5115,6 +5122,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5142,6 +5150,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5169,6 +5178,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5196,6 +5206,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "completed_at",
             "created_at",
             "created_by_id",
@@ -5230,6 +5241,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5257,6 +5269,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "completed_at",
             "created_at",
             "created_by_id",
@@ -5292,6 +5305,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "completed_at",
             "created_at",
             "created_by_id",
@@ -5327,6 +5341,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5354,6 +5369,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -5381,6 +5397,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "created_at",
             "created_by_id",
             "custom_fields",
@@ -6672,6 +6689,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "bridge_id",
             "completed_at",
             "created_at",
             "created_by_id",
@@ -6766,7 +6784,9 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "dashboards_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
-    "estimate_points_list": frozenset(["-created_at", "-id", "-key", "created_at", "id", "key"]),
+    "estimate_points_list": frozenset(
+        ["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]
+    ),
     "estimates_list": frozenset(["-created_at", "-id", "-name", "created_at", "id", "name"]),
     "group_sync_project_mappings_list": frozenset(
         ["-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"]
@@ -6788,7 +6808,24 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ["-created_at", "-id", "-target_date", "created_at", "id", "target_date"]
     ),
     "modules_list": frozenset(
-        ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+        [
+            "-created_at",
+            "-id",
+            "-name",
+            "-sort_order",
+            "-start_date",
+            "-status",
+            "-target_date",
+            "-updated_at",
+            "created_at",
+            "id",
+            "name",
+            "sort_order",
+            "start_date",
+            "status",
+            "target_date",
+            "updated_at",
+        ]
     ),
     "pages_list": frozenset(
         ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
@@ -9017,6 +9054,7 @@ ModulesListField = Literal[
     "created_at",
     "created_by_id",
     "description",
+    "description_text",
     "external_id",
     "external_source",
     "id",
@@ -9024,10 +9062,13 @@ ModulesListField = Literal[
     "logo_props",
     "member_ids",
     "name",
+    "project_id",
     "sort_order",
     "start_date",
     "status",
     "target_date",
+    "view_props",
+    "workspace_id",
 ]
 
 ModulesPartialUpdateField = Literal[
@@ -9796,6 +9837,7 @@ ProjectsCreateField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9834,6 +9876,7 @@ ProjectsDestroyField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9872,6 +9915,7 @@ ProjectsListField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9910,6 +9954,7 @@ ProjectsPartialUpdateField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9948,6 +9993,7 @@ ProjectsRetrieveField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -9986,6 +10032,7 @@ ProjectsUpsertField = Literal[
     "default_assignee_id",
     "default_state_id",
     "description",
+    "description_html",
     "emoji",
     "estimate_id",
     "external_id",
@@ -11465,6 +11512,7 @@ WorkItemsArchiveField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11491,6 +11539,7 @@ WorkItemsCreateField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11517,6 +11566,7 @@ WorkItemsDestroyField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11543,6 +11593,7 @@ WorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "completed_at",
     "created_at",
     "created_by_id",
@@ -11576,6 +11627,7 @@ WorkItemsPartialUpdateField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11602,6 +11654,7 @@ WorkItemsRetrieveField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "completed_at",
     "created_at",
     "created_by_id",
@@ -11636,6 +11689,7 @@ WorkItemsRetrieveByIdentifierField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "completed_at",
     "created_at",
     "created_by_id",
@@ -11670,6 +11724,7 @@ WorkItemsUnarchiveField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11696,6 +11751,7 @@ WorkItemsUpsertField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -11722,6 +11778,7 @@ WorkItemsUseField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "created_at",
     "created_by_id",
     "custom_fields",
@@ -12843,6 +12900,7 @@ WorkspaceWorkItemsListField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "bridge_id",
     "completed_at",
     "created_at",
     "created_by_id",
@@ -12924,7 +12982,9 @@ DashboardsListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
 
-EstimatePointsListOrderBy = Literal["-created_at", "-id", "-key", "created_at", "id", "key"]
+EstimatePointsListOrderBy = Literal[
+    "-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"
+]
 
 EstimatesListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
 
@@ -12954,7 +13014,24 @@ MilestonesListOrderBy = Literal[
     "-created_at", "-id", "-target_date", "created_at", "id", "target_date"
 ]
 
-ModulesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+ModulesListOrderBy = Literal[
+    "-created_at",
+    "-id",
+    "-name",
+    "-sort_order",
+    "-start_date",
+    "-status",
+    "-target_date",
+    "-updated_at",
+    "created_at",
+    "id",
+    "name",
+    "sort_order",
+    "start_date",
+    "status",
+    "target_date",
+    "updated_at",
+]
 
 PagesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
 
@@ -13702,6 +13779,7 @@ class MilestonesListFilters(TypedDict, total=False):
 
 
 class ModulesListFilters(TypedDict, total=False):
+    is_archived: bool
     external_id: str
     external_source: str
     lead_id: str

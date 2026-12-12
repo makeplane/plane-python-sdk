@@ -48,6 +48,7 @@ class CreateCycle(BaseModel):
     start_date: CycleDate | None = None
     end_date: CycleDate | None = None
     """Must not be earlier than `start_date`."""
+    owned_by_id: str | None = None
     sort_order: float | None = None
     timezone: str | None = None
     logo_props: dict[str, object] | None = None
@@ -64,6 +65,7 @@ class UpdateCycle(BaseModel):
     description: str | None = None
     start_date: CycleDate | None = None
     end_date: CycleDate | None = None
+    owned_by_id: str | None = None
     sort_order: float | None = None
     timezone: str | None = None
     logo_props: dict[str, object] | None = None

@@ -37,6 +37,7 @@ class WorkItem(BaseModel):
     identifier: str | None = None
     is_draft: bool | None = None
     label_ids: list[str] | None = None
+    bridge_id: str | None = None
     milestone: Milestone | None = None
     milestone_id: str | None = None
     milestone_membership_id: str | None = None
