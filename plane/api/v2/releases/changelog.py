@@ -26,10 +26,25 @@ class ReleaseChangelogResource(
         "update": "releases_changelog_partial_update",
     }
 
-    def retrieve(self, slug: str, release: str) -> ReleaseChangelog:
+    def project_scoped(self) -> ProjectReleaseChangelogResource:
+        return ProjectReleaseChangelogResource(self.transport)
+
+    def retrieve(self, slug: str, release: str, *, project: str | None = None) -> ReleaseChangelog:
         """The release's changelog. One per release, created implicitly with
         it -- there is no create/delete."""
-        return self._retrieve_singleton(slug=slug, release_id=release)
+        return self._retrieve_singleton(slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
 
-    def update(self, slug: str, release: str, data: UpdateReleaseChangelog) -> ReleaseChangelog:
-        return self._update_singleton(data, slug=slug, release_id=release)
+    def update(
+        self, slug: str, release: str, data: UpdateReleaseChangelog, *, project: str | None = None
+    ) -> ReleaseChangelog:
+        return self._update_singleton(data, slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
+
+
+class ProjectReleaseChangelogResource(ReleaseChangelogResource):
+    """A changelog under the explicit project-release route."""
+
+    path = "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/changelog/"
+    operations = {
+        "retrieve": "project_releases_changelog_retrieve",
+        "update": "project_releases_changelog_partial_update",
+    }

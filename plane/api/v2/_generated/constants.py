@@ -3884,19 +3884,67 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "release_labels_create": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_destroy": frozenset(
         ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
     ),
     "release_labels_list": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_partial_update": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_labels_retrieve": frozenset(
-        ["all", "color", "created_at", "created_by_id", "id", "name", "sort_order"]
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "project_id",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
     ),
     "release_links_create": frozenset(
         ["all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"]
@@ -3980,6 +4028,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "created_by_id",
             "description_html",
             "description_id",
+            "description_json",
             "external_id",
             "external_source",
             "id",
@@ -3988,10 +4037,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "label_ids",
             "lead_id",
             "name",
+            "project_id",
             "release_date",
             "status",
             "tag_id",
             "target_date",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "releases_destroy": frozenset(
@@ -4022,6 +4075,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "created_by_id",
             "description_html",
             "description_id",
+            "description_json",
             "external_id",
             "external_source",
             "id",
@@ -4030,10 +4084,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "label_ids",
             "lead_id",
             "name",
+            "project_id",
             "release_date",
             "status",
             "tag_id",
             "target_date",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "releases_partial_update": frozenset(
@@ -4043,6 +4101,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "created_by_id",
             "description_html",
             "description_id",
+            "description_json",
             "external_id",
             "external_source",
             "id",
@@ -4051,10 +4110,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "label_ids",
             "lead_id",
             "name",
+            "project_id",
             "release_date",
             "status",
             "tag_id",
             "target_date",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "releases_retrieve": frozenset(
@@ -4064,6 +4127,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "created_by_id",
             "description_html",
             "description_id",
+            "description_json",
             "external_id",
             "external_source",
             "id",
@@ -4072,10 +4136,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "label_ids",
             "lead_id",
             "name",
+            "project_id",
             "release_date",
             "status",
             "tag_id",
             "target_date",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "roles_list": frozenset(
@@ -10900,7 +10968,17 @@ ReleaseCommentsRetrieveField = Literal[
 ]
 
 ReleaseLabelsCreateField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleaseLabelsDestroyField = Literal[
@@ -10908,15 +10986,45 @@ ReleaseLabelsDestroyField = Literal[
 ]
 
 ReleaseLabelsListField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleaseLabelsPartialUpdateField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleaseLabelsRetrieveField = Literal[
-    "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "project_id",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleaseLinksCreateField = Literal[
@@ -10965,6 +11073,7 @@ ReleasesCreateField = Literal[
     "created_by_id",
     "description_html",
     "description_id",
+    "description_json",
     "external_id",
     "external_source",
     "id",
@@ -10973,10 +11082,14 @@ ReleasesCreateField = Literal[
     "label_ids",
     "lead_id",
     "name",
+    "project_id",
     "release_date",
     "status",
     "tag_id",
     "target_date",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleasesDestroyField = Literal[
@@ -11005,6 +11118,7 @@ ReleasesListField = Literal[
     "created_by_id",
     "description_html",
     "description_id",
+    "description_json",
     "external_id",
     "external_source",
     "id",
@@ -11013,10 +11127,14 @@ ReleasesListField = Literal[
     "label_ids",
     "lead_id",
     "name",
+    "project_id",
     "release_date",
     "status",
     "tag_id",
     "target_date",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleasesPartialUpdateField = Literal[
@@ -11025,6 +11143,7 @@ ReleasesPartialUpdateField = Literal[
     "created_by_id",
     "description_html",
     "description_id",
+    "description_json",
     "external_id",
     "external_source",
     "id",
@@ -11033,10 +11152,14 @@ ReleasesPartialUpdateField = Literal[
     "label_ids",
     "lead_id",
     "name",
+    "project_id",
     "release_date",
     "status",
     "tag_id",
     "target_date",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ReleasesRetrieveField = Literal[
@@ -11045,6 +11168,7 @@ ReleasesRetrieveField = Literal[
     "created_by_id",
     "description_html",
     "description_id",
+    "description_json",
     "external_id",
     "external_source",
     "id",
@@ -11053,10 +11177,14 @@ ReleasesRetrieveField = Literal[
     "label_ids",
     "lead_id",
     "name",
+    "project_id",
     "release_date",
     "status",
     "tag_id",
     "target_date",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 RolesListField = Literal[

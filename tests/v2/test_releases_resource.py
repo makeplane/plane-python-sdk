@@ -398,3 +398,33 @@ def test_labels_catalog_find_by_name(releases: Releases) -> None:
     )
 
     assert releases.labels.find_by_name("acme", "breaking").id == "lbl-1"
+
+
+@responses.activate
+@pytest.mark.parametrize("project", [None, "proj"])
+def test_release_work_item_cursor_with_sparse_fields(
+    releases: Releases, project: str | None
+) -> None:
+    from urllib.parse import parse_qs, urlsplit
+
+    root = (
+        BASE if project is None else BASE.replace("/acme/releases", "/acme/projects/proj/releases")
+    )
+    responses.get(
+        f"{root}/r/work-items/",
+        json={
+            "pagination": {"style": "cursor"},
+            "data": [{"name": "Point"}],
+            "next_cursor": None,
+            "has_more": False,
+        },
+    )
+    resource = releases.work_items
+    if project is not None:
+        resource = resource.project_scoped()
+    page = resource.list(
+        "acme", "r", project=project, fields=["name"], paginate="cursor", cursor="opaque"
+    )
+    assert page.data[0].model_dump(exclude_unset=True) == {"name": "Point"}
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {"fields": ["name"], "paginate": ["cursor"], "cursor": ["opaque"]}
