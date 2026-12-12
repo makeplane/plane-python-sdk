@@ -1,11 +1,14 @@
 """Offline coverage for `WorkspaceWorkItems`; carries `retrieve_by_identifier`, fetching a work
 item by its human-readable key with no project id."""
 
+from collections.abc import Sequence
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
 
+from plane import PlaneClient
+from plane.api.v2._generated.constants import WorkItemsListFilters, WorkspaceWorkItemsListFilters
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items.workspace import WorkspaceWorkItems
 from plane.config import Configuration
@@ -114,6 +117,68 @@ def test_iterate_follows_pages(workspace_work_items: WorkspaceWorkItems) -> None
 
     assert [row.id for row in rows] == ["1", "2"]
     assert responses.calls[0].request.url.startswith(f"{BASE}/")
+
+
+@pytest.mark.parametrize("scope", ["project", "workspace"])
+@responses.activate
+def test_uuid_filters_and_cursor_reach_the_list_endpoint(scope: str) -> None:
+    client = PlaneClient(base_url="https://api.example.com", api_key="test-key")
+    workspace = client.v2.workspaces
+    first = "00000000-0000-4000-8000-000000000001"
+    second = "00000000-0000-4000-8000-000000000002"
+    token = "another-page"
+    if scope == "project":
+        url = "https://api.example.com/api/v2/workspaces/acme/projects/ENG/work-items/"
+        assert WorkItemsListFilters.__annotations__["id"] is str
+        assert WorkItemsListFilters.__annotations__["id__in"] == Sequence[str]
+        project_filters: WorkItemsListFilters = {"id": first, "id__in": (first, second)}
+    else:
+        url = f"{BASE}/"
+        assert WorkspaceWorkItemsListFilters.__annotations__["id"] is str
+        assert WorkspaceWorkItemsListFilters.__annotations__["id__in"] == Sequence[str]
+        workspace_filters: WorkspaceWorkItemsListFilters = {"id": first, "id__in": (first, second)}
+    responses.get(
+        url,
+        json={
+            "data": [{"id": first, "name": "One"}],
+            "pagination": {"style": "cursor"},
+            "has_more": True,
+            "next_cursor": token,
+        },
+    )
+    if scope == "project":
+        page = workspace.projects.work_items.list(
+            "acme",
+            "ENG",
+            fields=["name", "sort_order", "updated_at", "updated_by_id"],
+            paginate="cursor",
+            per_page=1,
+            cursor="previous-page",
+            **project_filters,
+        )
+    else:
+        page = workspace.work_items.list(
+            "acme",
+            fields=["name", "sort_order", "updated_at", "updated_by_id"],
+            paginate="cursor",
+            per_page=1,
+            cursor="previous-page",
+            **workspace_filters,
+        )
+
+    assert [(row.id, row.name) for row in page.data] == [(first, "One")]
+    assert page.next_cursor == token
+    request = responses.calls[0].request
+    assert request.method == "GET"
+    assert request.headers["X-Api-Key"] == "test-key"
+    assert parse_qs(urlsplit(request.url).query) == {
+        "fields": ["name,sort_order,updated_at,updated_by_id"],
+        "id": [first],
+        "id__in": [f"{first},{second}"],
+        "paginate": ["cursor"],
+        "per_page": ["1"],
+        "cursor": ["previous-page"],
+    }
 
 
 @responses.activate
