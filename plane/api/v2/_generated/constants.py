@@ -2422,9 +2422,14 @@ FIELDS: dict[str, frozenset[str]] = {
         [
             "all",
             "archived_at",
+            "backlog_issues",
+            "cancelled_issues",
+            "completed_issues",
             "created_at",
             "created_by_id",
             "description",
+            "description_html",
+            "description_text",
             "external_id",
             "external_source",
             "id",
@@ -2432,10 +2437,18 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "member_ids",
             "name",
+            "project_id",
             "sort_order",
             "start_date",
+            "started_issues",
             "status",
             "target_date",
+            "total_issues",
+            "unstarted_issues",
+            "updated_at",
+            "updated_by_id",
+            "view_props",
+            "workspace_id",
         ]
     ),
     "modules_partial_update": frozenset(
@@ -10042,9 +10055,13 @@ ModulesDestroyField = Literal[
 ModulesListField = Literal[
     "all",
     "archived_at",
+    "backlog_issues",
+    "cancelled_issues",
+    "completed_issues",
     "created_at",
     "created_by_id",
     "description",
+    "description_html",
     "description_text",
     "external_id",
     "external_source",
@@ -10056,8 +10073,13 @@ ModulesListField = Literal[
     "project_id",
     "sort_order",
     "start_date",
+    "started_issues",
     "status",
     "target_date",
+    "total_issues",
+    "unstarted_issues",
+    "updated_at",
+    "updated_by_id",
     "view_props",
     "workspace_id",
 ]
@@ -15337,9 +15359,10 @@ class MilestonesListFilters(TypedDict, total=False):
 
 
 class ModulesListFilters(TypedDict, total=False):
-    is_archived: bool
     external_id: str
     external_source: str
+    include_archived: bool
+    is_archived: bool
     lead_id: str
     name: str
     search: str

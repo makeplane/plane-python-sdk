@@ -2,6 +2,7 @@
 (`add`/`remove`)."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -75,6 +76,26 @@ def test_list_per_page_and_offset_reach_the_query_string(modules: Modules) -> No
     request_url = responses.calls[0].request.url
     assert "per_page=10" in request_url
     assert "offset=20" in request_url
+
+
+@responses.activate
+def test_archived_module_projection_reaches_the_wire(modules: Modules) -> None:
+    responses.get(
+        f"{BASE}/",
+        json={"data": [{"id": "module", "completed_issues": 2}], "pagination": {"style": "offset"}},
+    )
+
+    fields = ["id", "description_html", "updated_at", "updated_by_id", "completed_issues"]
+    page = modules.list("acme", "ENG", fields=fields, is_archived=True, order_by="-updated_at")
+
+    assert len(responses.calls) == 1
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {
+        "fields": [",".join(fields)],
+        "is_archived": ["True"],
+        "order_by": ["-updated_at"],
+    }
+    assert page.data[0].model_dump()["completed_issues"] == 2
 
 
 @responses.activate
