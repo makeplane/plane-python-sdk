@@ -193,3 +193,20 @@ def test_count_without_grouping(workspace_work_items: WorkspaceWorkItems) -> Non
     result = workspace_work_items.count("acme")
     assert result.total_count == 0 and result.grouped_counts == {}
     assert responses.calls[0].request.url == f"{BASE}/count/"
+
+
+@responses.activate
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_count_can_require_pql_confirmation(workspace_work_items, confirmed):
+    responses.get(
+        f"{BASE}/count/",
+        headers={"X-Plane-PQL-Applied": "true"} if confirmed else {},
+        json={"grouped_by": None, "sub_grouped_by": None, "total_count": 2, "grouped_counts": {}},
+    )
+    kwargs = {"pql": 'priority = "urgent"', "require_pql_confirmation": True}
+    if confirmed:
+        assert workspace_work_items.count("acme", **kwargs).total_count == 2
+    else:
+        with pytest.raises(ValueError, match="did not confirm the PQL filter"):
+            workspace_work_items.count("acme", **kwargs)
+    assert len(responses.calls) == 1

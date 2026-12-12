@@ -131,16 +131,20 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         )
 
     def count(
-        self, slug: str, **filters: Unpack[WorkspaceWorkItemsCountFilters]
+        self,
+        slug: str,
+        *,
+        require_pql_confirmation: bool = False,
+        **filters: Unpack[WorkspaceWorkItemsCountFilters],
     ) -> WorkItemGroupedCountResponse:
-        """Count matching work items, optionally grouped by one or two fields."""
-        return self._custom_action(
-            "count",
-            model=WorkItemGroupedCountResponse,
-            method="GET",
-            params=filters,
-            slug=slug,
+        """Count matching items. Optionally require confirmation for a nonblank PQL filter."""
+        response = self.transport.request(
+            "GET",
+            self.url_for("count", slug=slug),
+            params=self._query(filters, action="count"),
+            require_pql_confirmation=require_pql_confirmation and bool((filters.get("pql") or "").strip()),
         )
+        return WorkItemGroupedCountResponse.model_validate(response)
 
     def retrieve_by_identifier(
         self,
