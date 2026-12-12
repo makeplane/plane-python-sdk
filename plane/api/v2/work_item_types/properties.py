@@ -257,5 +257,5 @@ class WorkspaceWorkItemTypeProperties(
         )
 
     def unlink(self, slug: str, type: str, property: str) -> None:
-        """Unlink a workspace property while retaining its stored values."""
+        """Unlink a workspace property. Value retention requires the API change in plane-ee #12203."""
         return self._delete(pk=property, slug=slug, type_id=type)
