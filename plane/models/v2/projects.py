@@ -26,6 +26,7 @@ class Project(BaseModel):
     description_html: str | None = None
     identifier: str | None = None
     network: Network | None = None
+    is_member: bool | None = None
     priority: Priority | None = None
     emoji: str | None = None
     icon_prop: dict[str, object] | None = None

@@ -391,9 +391,12 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_items_use",
         "workflow_states_create",
         "workflow_states_destroy",
+        "workflow_states_destroy_by_state_id",
         "workflow_states_list",
         "workflow_states_partial_update",
+        "workflow_states_partial_update_by_state_id",
         "workflow_states_retrieve",
+        "workflow_states_retrieve_by_state_id",
         "workflow_transitions_create",
         "workflow_transitions_destroy",
         "workflow_transitions_list",
@@ -3649,6 +3652,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "identifier",
             "intake_view",
             "is_issue_type_enabled",
+            "is_member",
             "is_time_tracking_enabled",
             "issue_views_view",
             "logo_props",
@@ -5842,6 +5846,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "workflow_id",
         ]
     ),
+    "workflow_states_partial_update_by_state_id": frozenset(
+        (
+            "all",
+            "allow_issue_creation",
+            "created_at",
+            "created_by_id",
+            "id",
+            "is_default",
+            "state_id",
+            "type",
+            "updated_at",
+            "updated_by_id",
+            "workflow_id",
+        )
+    ),
     "workflow_states_retrieve": frozenset(
         [
             "all",
@@ -5854,6 +5873,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "type",
             "workflow_id",
         ]
+    ),
+    "workflow_states_retrieve_by_state_id": frozenset(
+        (
+            "all",
+            "allow_issue_creation",
+            "created_at",
+            "created_by_id",
+            "id",
+            "is_default",
+            "state_id",
+            "type",
+            "updated_at",
+            "updated_by_id",
+            "workflow_id",
+        )
     ),
     "workflow_transitions_create": frozenset(
         [
@@ -10513,6 +10547,7 @@ ProjectsListField = Literal[
     "identifier",
     "intake_view",
     "is_issue_type_enabled",
+    "is_member",
     "is_time_tracking_enabled",
     "issue_views_view",
     "logo_props",
@@ -14472,6 +14507,34 @@ TeamspacesProjectsListField = Literal[
     "updated_by_id",
 ]
 
+WorkflowStatesPartialUpdateByStateIdField = Literal[
+    "all",
+    "allow_issue_creation",
+    "created_at",
+    "created_by_id",
+    "id",
+    "is_default",
+    "state_id",
+    "type",
+    "updated_at",
+    "updated_by_id",
+    "workflow_id",
+]
+
+WorkflowStatesRetrieveByStateIdField = Literal[
+    "all",
+    "allow_issue_creation",
+    "created_at",
+    "created_by_id",
+    "id",
+    "is_default",
+    "state_id",
+    "type",
+    "updated_at",
+    "updated_by_id",
+    "workflow_id",
+]
+
 
 class ActivitiesListFilters(TypedDict, total=False):
     actor_id: str
@@ -14733,6 +14796,7 @@ class ProjectsListFilters(TypedDict, total=False):
     identifier: str
     include_archived: bool
     is_archived: bool
+    joined_only: bool
     key: str
     name: str
     network: int
