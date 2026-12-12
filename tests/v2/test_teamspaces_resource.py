@@ -182,3 +182,16 @@ def test_list_teamspace_children(teamspaces, tail, field, expansion, record, typ
     with pytest.raises(ValueError, match="bogus"):
         method("acme", "t1", expand=["bogus"])
     assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_list_members_supports_roster_role_and_active_projection(teamspaces):
+    responses.get(
+        f"{BASE}/team/members/",
+        json={
+            "pagination": {"style": "offset"},
+            "data": [{"id": "member", "role_value": 5, "is_active": True}],
+        },
+    )
+    page = teamspaces.list_members("acme", "team", fields=["role_value", "is_active"])
+    assert page.data[0].role_value == 5 and page.data[0].is_active is True

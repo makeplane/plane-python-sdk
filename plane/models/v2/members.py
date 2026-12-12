@@ -16,6 +16,8 @@ class Member(BaseModel):
     id: str
     member_id: str | None = None
     role: str | None = None
+    role_value: int | None = None
+    is_active: bool | None = None
 
 
 class CreateProjectMember(BaseModel):

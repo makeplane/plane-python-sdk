@@ -3833,7 +3833,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
         ]
     ),
-    "teamspaces_members_list": frozenset(["all", "id", "member_id", "role", "role_id"]),
+    "teamspaces_members_list": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
     "teamspaces_partial_update": frozenset(
         [
             "all",
@@ -9542,7 +9544,9 @@ TeamspacesListField = Literal[
     "name",
     "project_ids",
 ]
-TeamspacesMembersListField = Literal["all", "id", "member_id", "role", "role_id"]
+TeamspacesMembersListField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 TeamspacesPartialUpdateField = Literal[
     "all",
     "created_at",
