@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import builtins
 from collections.abc import Iterator, Mapping, Sequence
+from typing import Any
 
+from pydantic import BaseModel
 from typing_extensions import Unpack
 
 from ...models.v2.common import BulkWriteResponse
 from ...models.v2.cycle_actions import (
+    CycleArchive,
     CycleTransfer,
     CycleTransferResult,
     CycleWorkItemManage,
@@ -84,12 +87,21 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         "bulk_create": "cycles_bulk_create",
         "bulk_update": "cycles_bulk_update",
         "bulk_delete": "cycles_bulk_delete",
+        "archive": "cycles_archive",
         "transfer": "cycles_transfer",
     }
 
     def __init__(self, transport: V2Transport) -> None:
         super().__init__(transport)
         self.work_items = CycleWorkItems(transport)
+
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        payload = super()._write_payload(data)
+        # An explicitly null bound clears the cycle date; an omitted bound is preserved.
+        for field in data.model_fields_set & {"start_date", "end_date"}:
+            if getattr(data, field) is None:
+                payload[field] = None
+        return payload
 
     def list(
         self,
@@ -255,6 +267,13 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         return self._bulk_delete(ids, all_or_none=all_or_none, slug=slug, project_id=project)
 
     # -- Custom actions ------------------------------------------------------
+
+    def archive(
+        self, slug: str, project: str, cycle: str, *, complete_running: bool = False
+    ) -> None:
+        """Archive an ended cycle or opt in to completing it in the same write."""
+        data = CycleArchive(complete_running=True) if complete_running else None
+        return self._void_action("archive", pk=cycle, data=data, slug=slug, project_id=project)
 
     def transfer(self, slug: str, project: str, cycle: str, new_cycle: str) -> CycleTransferResult:
         """Move `cycle`'s incomplete work items into `new_cycle`. The source cycle

@@ -3,10 +3,12 @@ bridge (`add`/`remove`)."""
 
 import json
 from datetime import date, datetime
+from typing import get_args, get_type_hints
 
 import pytest
 import responses
 
+from plane.api.v2._generated.constants import CyclesListFilters
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.cycles import Cycles
@@ -76,6 +78,53 @@ def test_list_per_page_and_offset_reach_the_query_string(cycles: Cycles) -> None
     request_url = responses.calls[0].request.url
     assert "per_page=50" in request_url
     assert "offset=100" in request_url
+
+
+def test_cycle_status_filter_is_typed() -> None:
+    status = get_type_hints(CyclesListFilters)["status"]
+    assert set(get_args(status)) == {"current", "upcoming", "completed", "draft", "incomplete"}
+
+
+@pytest.mark.parametrize("archived", [True, False])
+@responses.activate
+def test_list_passes_archive_status_and_cursor_parameters(cycles: Cycles, archived: bool) -> None:
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [],
+            "pagination": {"style": "cursor"},
+            "has_more": False,
+        },
+        match=[
+            responses.matchers.query_param_matcher(
+                {
+                    "status": "completed",
+                    "include_archived": True,
+                    "is_archived": archived,
+                    "order_by": "-created_at",
+                    "per_page": 2,
+                    "paginate": "cursor",
+                    "cursor": "cD1hYmM=",
+                    "count": False,
+                }
+            )
+        ],
+    )
+
+    page = cycles.list(
+        "acme",
+        "ENG",
+        status="completed",
+        include_archived=True,
+        is_archived=archived,
+        order_by="-created_at",
+        per_page=2,
+        paginate="cursor",
+        cursor="cD1hYmM=",
+        count=False,
+    )
+
+    assert page.pagination.style == "cursor"
 
 
 @responses.activate
@@ -314,3 +363,38 @@ def test_cycle_write_models_keep_explicit_midnight_timestamps() -> None:
         "start_date": "2026-12-31T00:00:00",
         "end_date": "2026-12-31T00:00:00-08:00",
     }
+
+
+@pytest.mark.parametrize("complete_running", [False, True])
+@responses.activate
+def test_archive_cycle(cycles: Cycles, complete_running: bool) -> None:
+    responses.post(f"{BASE}/1/archive/", status=204)
+
+    assert cycles.archive("acme", "ENG", "1", complete_running=complete_running) is None
+    request = responses.calls[0].request
+    if complete_running:
+        assert json.loads(request.body) == {"complete_running": True}
+    else:
+        assert request.body is None
+
+
+@responses.activate
+def test_cycle_writes_distinguish_omission_from_null(cycles: Cycles) -> None:
+    row = {"id": "1", "name": "Sprint"}
+    responses.post(f"{BASE}/", status=201, json=row)
+    responses.patch(f"{BASE}/1/", json=row)
+    responses.post(f"{BASE}/upsert/", status=200, json=row)
+
+    cycles.create("acme", "ENG", CreateCycle(name="Sprint", start_date=None))
+    cycles.update("acme", "ENG", "1", UpdateCycle(end_date=None))
+    cycles.upsert(
+        "acme",
+        "ENG",
+        CreateCycle(name="Sprint", external_source="test", external_id="1", end_date=None),
+    )
+
+    assert [json.loads(call.request.body) for call in responses.calls] == [
+        {"name": "Sprint", "start_date": None},
+        {"end_date": None},
+        {"name": "Sprint", "external_source": "test", "external_id": "1", "end_date": None},
+    ]
