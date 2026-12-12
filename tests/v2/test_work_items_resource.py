@@ -1357,7 +1357,9 @@ def test_work_item_detail_projection(config, work_items, workspace_scope, select
     assert row.model_fields_set == {"id", *selection}
     assert len(responses.calls) == 1
     for name, value in payload.items():
-        expected = datetime.fromisoformat(value) if name.endswith("_at") else value
+        expected = value
+        if name.endswith("_at"):
+            expected = datetime.fromisoformat(value.removesuffix("Z") + "+00:00")
         assert getattr(row, name) == expected
 
 
