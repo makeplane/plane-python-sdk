@@ -11,6 +11,16 @@ from pydantic import BaseModel, ConfigDict, Field
 ReleaseStatus = Literal["unreleased", "released", "cancelled"]
 
 
+class ReleaseWorkItem(BaseModel):
+    """A linked work item with only the fields the caller requested."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str | None = None
+    project_id: str | None = None
+    name: str | None = None
+
+
 class Release(BaseModel):
     model_config = ConfigDict(extra="allow")
 

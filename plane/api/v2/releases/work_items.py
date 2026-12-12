@@ -6,14 +6,17 @@ import builtins
 from collections.abc import Sequence
 from typing import Literal
 
-from ....models.releases import ReleaseWorkItem
-from ....models.v2.releases import ReleaseChildManageRequest, ReleaseChildManageResult
-from .._kernel.pagination import Page, parse_page
+from ....models.v2.releases import (
+    ReleaseChildManageRequest,
+    ReleaseChildManageResult,
+    ReleaseWorkItem,
+)
+from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import BRIDGE_MAX_IDS, V2Resource
 
 
 class ReleaseWorkItems(
-    V2Resource[ReleaseChildManageResult, ReleaseChildManageRequest, ReleaseChildManageRequest]
+    V2Resource[ReleaseWorkItem, ReleaseChildManageRequest, ReleaseChildManageRequest]
 ):
     """Membership bridge between a release and work items: `add` attaches work
     items to the release, `remove` detaches them. Both POST to
@@ -21,7 +24,7 @@ class ReleaseWorkItems(
     changed."""
 
     path = "/workspaces/{slug}/releases/{release_id}/work-items/"
-    model = ReleaseChildManageResult
+    model = ReleaseWorkItem
     operations = {
         "bridge": "releases_work_items",
         "list": "releases_work_items_list",
@@ -39,19 +42,24 @@ class ReleaseWorkItems(
         per_page: int | None = None,
         offset: int | None = None,
         count: bool | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
         project: str | None = None,
     ) -> Page[ReleaseWorkItem]:
-        url = self._collection_url("list", slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
-        params = {
-            "fields": ",".join(fields),
-            "per_page": per_page,
-            "offset": offset,
-            "count": count,
-        }
-        payload = self.transport.request(
-            "GET", url, params={k: v for k, v in params.items() if v is not None}
+        scope = {"project_id": project} if project is not None else {}
+        return self._list(
+            params={
+                "fields": fields,
+                "per_page": per_page,
+                "offset": offset,
+                "count": count,
+                "paginate": paginate,
+                "cursor": cursor,
+            },
+            slug=slug,
+            release_id=release,
+            **scope,
         )
-        return parse_page(payload, ReleaseWorkItem)
 
     def manage(
         self,
@@ -66,7 +74,8 @@ class ReleaseWorkItems(
             raise ValueError("Provide at least one id to add or remove.")
         if max(len(data.add or ()), len(data.remove or ())) > BRIDGE_MAX_IDS:
             raise ValueError(f"At most {BRIDGE_MAX_IDS} ids per side.")
-        url = self._collection_url("bridge", slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
+        scope = {"project_id": project} if project is not None else {}
+        url = self._collection_url("bridge", slug=slug, release_id=release, **scope)
         payload = self.transport.request(
             "POST", url, json=data.model_dump(mode="json", exclude_none=True)
         )
@@ -77,18 +86,16 @@ class ReleaseWorkItems(
     ) -> builtins.list[str]:
         """Attach 1..100 work items to this release; returns the ids actually
         confirmed (including already-attached items)."""
-        return self._bridge(
-            key="add", ids=work_item_ids, slug=slug, release_id=release, **({"project_id": project} if project is not None else {})
-        )
+        scope = {"project_id": project} if project is not None else {}
+        return self._bridge(key="add", ids=work_item_ids, slug=slug, release_id=release, **scope)
 
     def remove(
         self, slug: str, release: str, work_item_ids: Sequence[str], *, project: str | None = None
     ) -> builtins.list[str]:
         """Detach 1..100 work items from this release; returns the ids
         actually removed."""
-        return self._bridge(
-            key="remove", ids=work_item_ids, slug=slug, release_id=release, **({"project_id": project} if project is not None else {})
-        )
+        scope = {"project_id": project} if project is not None else {}
+        return self._bridge(key="remove", ids=work_item_ids, slug=slug, release_id=release, **scope)
 
 
 class ProjectReleaseWorkItems(ReleaseWorkItems):
