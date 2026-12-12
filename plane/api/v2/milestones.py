@@ -31,7 +31,7 @@ from ._generated.constants import (
 )
 from ._kernel.loaded import LoadsNavigableRows
 from ._kernel.pagination import Page, PaginateStyle
-from ._kernel.resource import V2Resource
+from ._kernel.resource import BRIDGE_MAX_IDS, V2Resource
 from ._kernel.transport import V2Transport
 from ._loaded.milestone import LoadedMilestone
 
@@ -53,6 +53,23 @@ class MilestoneWorkItems(
     operations = {
         "bridge": "milestones_work_items",
     }
+
+    def manage(
+        self, slug: str, project: str, milestone: str, *, add: Sequence[str] = (), remove: Sequence[str] = ()
+    ) -> MilestoneWorkItemManageResponse:
+        """Apply both sides in one native request. The API gives overlapping IDs to add."""
+        if not add and not remove:
+            raise ValueError("Provide at least one work item ID to add or remove.")
+        if max(len(add), len(remove)) > BRIDGE_MAX_IDS:
+            raise ValueError(f"Provide at most {BRIDGE_MAX_IDS} work item IDs per side.")
+        return self._custom_action(
+            "bridge",
+            model=MilestoneWorkItemManageResponse,
+            data=MilestoneWorkItemManageRequest(add=list(add), remove=list(remove)),
+            slug=slug,
+            project_id=project,
+            milestone_id=milestone,
+        )
 
     def add(
         self, slug: str, project: str, milestone: str, work_item_ids: Sequence[str]
