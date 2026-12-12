@@ -2979,10 +2979,10 @@ FIELDS: dict[str, frozenset[str]] = {
             "guest_view_all_features",
             "icon_prop",
             "id",
-            "is_member",
             "identifier",
             "intake_view",
             "is_issue_type_enabled",
+            "is_member",
             "is_time_tracking_enabled",
             "issue_views_view",
             "logo_props",
@@ -8790,10 +8790,10 @@ ProjectsListField = Literal[
     "guest_view_all_features",
     "icon_prop",
     "id",
-    "is_member",
     "identifier",
     "intake_view",
     "is_issue_type_enabled",
+    "is_member",
     "is_time_tracking_enabled",
     "issue_views_view",
     "logo_props",
@@ -11966,13 +11966,13 @@ class ProjectsListFilters(TypedDict, total=False):
     identifier: str
     include_archived: bool
     is_archived: bool
+    joined_only: bool
     key: str
     name: str
     network: int
     priority: str
     priority__in: Sequence[str]
     search: str
-    joined_only: bool
 
 
 class ProjectsSummaryFilters(TypedDict, total=False):
