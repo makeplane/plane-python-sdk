@@ -213,3 +213,14 @@ def test_role_distribution_handles_nulled_role(projects: Projects) -> None:
 
     assert report.roles[0].role_id is None
     assert report.roles[0].membership_count == 1
+
+
+@responses.activate
+def test_joined_projects_filter_and_membership_projection(projects: Projects) -> None:
+    responses.get(
+        f"{BASE}/workspaces/acme/projects/",
+        json={"data": [{"id": "1", "is_member": True}], "pagination": {"style": "offset"}},
+        match=[matchers.query_param_matcher({"joined_only": "True", "fields": "id,is_member"})],
+    )
+    page = projects.list("acme", fields=["id", "is_member"], joined_only=True)
+    assert [row.is_member for row in page.data] == [True]

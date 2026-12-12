@@ -362,6 +362,9 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_items_use",
         "workflow_states_create",
         "workflow_states_destroy",
+        "workflow_states_destroy_by_state_id",
+        "workflow_states_partial_update_by_state_id",
+        "workflow_states_retrieve_by_state_id",
         "workflow_states_list",
         "workflow_states_partial_update",
         "workflow_states_retrieve",
@@ -2976,6 +2979,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "guest_view_all_features",
             "icon_prop",
             "id",
+            "is_member",
             "identifier",
             "intake_view",
             "is_issue_type_enabled",
@@ -4954,6 +4958,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "workflow_id",
         ]
     ),
+    "workflow_states_partial_update_by_state_id": frozenset(
+        (
+            "all",
+            "allow_issue_creation",
+            "created_at",
+            "created_by_id",
+            "id",
+            "is_default",
+            "state_id",
+            "type",
+            "updated_at",
+            "updated_by_id",
+            "workflow_id",
+        )
+    ),
     "workflow_states_partial_update": frozenset(
         [
             "all",
@@ -4966,6 +4985,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "type",
             "workflow_id",
         ]
+    ),
+    "workflow_states_retrieve_by_state_id": frozenset(
+        (
+            "all",
+            "allow_issue_creation",
+            "created_at",
+            "created_by_id",
+            "id",
+            "is_default",
+            "state_id",
+            "type",
+            "updated_at",
+            "updated_by_id",
+            "workflow_id",
+        )
     ),
     "workflow_states_retrieve": frozenset(
         [
@@ -8756,6 +8790,7 @@ ProjectsListField = Literal[
     "guest_view_all_features",
     "icon_prop",
     "id",
+    "is_member",
     "identifier",
     "intake_view",
     "is_issue_type_enabled",
@@ -10502,6 +10537,19 @@ WorkflowStatesListField = Literal[
     "type",
     "workflow_id",
 ]
+WorkflowStatesPartialUpdateByStateIdField = Literal[
+    "all",
+    "allow_issue_creation",
+    "created_at",
+    "created_by_id",
+    "id",
+    "is_default",
+    "state_id",
+    "type",
+    "updated_at",
+    "updated_by_id",
+    "workflow_id",
+]
 WorkflowStatesPartialUpdateField = Literal[
     "all",
     "allow_issue_creation",
@@ -10511,6 +10559,19 @@ WorkflowStatesPartialUpdateField = Literal[
     "is_default",
     "state_id",
     "type",
+    "workflow_id",
+]
+WorkflowStatesRetrieveByStateIdField = Literal[
+    "all",
+    "allow_issue_creation",
+    "created_at",
+    "created_by_id",
+    "id",
+    "is_default",
+    "state_id",
+    "type",
+    "updated_at",
+    "updated_by_id",
     "workflow_id",
 ]
 WorkflowStatesRetrieveField = Literal[
@@ -11911,6 +11972,7 @@ class ProjectsListFilters(TypedDict, total=False):
     priority: str
     priority__in: Sequence[str]
     search: str
+    joined_only: bool
 
 
 class ProjectsSummaryFilters(TypedDict, total=False):

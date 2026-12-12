@@ -363,3 +363,25 @@ def test_the_opt_out_list_is_empty() -> None:
     assert UNMIGRATED_RESOURCES == frozenset(), (
         f"{len(UNMIGRATED_RESOURCES)} classes remain unmigrated: " f"{sorted(UNMIGRATED_RESOURCES)}"
     )
+
+
+@responses.activate
+def test_workflow_state_by_project_state_id_uses_one_request_per_action(
+    states: WorkflowStates,
+) -> None:
+    url = f"{BASE}/wf1/states/by-state/st1/"
+    responses.get(url, json={"id": "ws1", "state_id": "st1"})
+    responses.patch(url, json={"id": "ws1", "state_id": "st1", "allow_issue_creation": False})
+    responses.delete(url, status=204)
+
+    loaded = states.retrieve_by_state_id("acme", "ENG", "wf1", "st1", fields=["id", "state_id"])
+    assert loaded.id == "ws1"
+    assert loaded.state_id == "st1"
+    updated = states.update_by_state_id(
+        "acme", "ENG", "wf1", "st1", UpdateWorkflowState(allow_issue_creation=False)
+    )
+    assert updated.allow_issue_creation is False
+    assert states.delete_by_state_id("acme", "ENG", "wf1", "st1") is None
+    assert [call.request.method for call in responses.calls] == ["GET", "PATCH", "DELETE"]
+    assert responses.calls[0].request.url == f"{url}?fields=id%2Cstate_id"
+    assert json.loads(responses.calls[1].request.body) == {"allow_issue_creation": False}
