@@ -31,6 +31,7 @@ class WorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/"
+    extra_paths = {"manage": "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/manage/"}
     model = WorkItemProperty
     operations = {
         "list": "work_item_type_properties_list",
@@ -124,6 +125,25 @@ class WorkItemTypeProperties(
             type_id=type,
         )
 
+    def manage(
+        self,
+        slug: str,
+        project: str,
+        type: str,
+        *,
+        attach: Sequence[str],
+        detach: Sequence[str],
+    ) -> WorkItemPropertyAttachResult:
+        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
+        return self._custom_action(
+            "manage",
+            model=WorkItemPropertyAttachResult,
+            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            slug=slug,
+            project_id=project,
+            type_id=type,
+        )
+
     def unlink(self, slug: str, project: str, type: str, property: str) -> None:
         """Unlink a property definition from this work item type. This deletes
         that property's values on every work item of the type."""
@@ -134,6 +154,7 @@ class WorkspaceWorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/work-item-types/{type_id}/properties/"
+    extra_paths = {"manage": "/workspaces/{slug}/work-item-types/{type_id}/properties/manage/"}
     model = WorkItemProperty
     operations = {
         "list": "workspace_work_item_type_properties_list",
@@ -218,7 +239,23 @@ class WorkspaceWorkItemTypeProperties(
             type_id=type,
         )
 
+    def manage(
+        self,
+        slug: str,
+        type: str,
+        *,
+        attach: Sequence[str],
+        detach: Sequence[str],
+    ) -> WorkItemPropertyAttachResult:
+        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
+        return self._custom_action(
+            "manage",
+            model=WorkItemPropertyAttachResult,
+            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            slug=slug,
+            type_id=type,
+        )
+
     def unlink(self, slug: str, type: str, property: str) -> None:
-        """Unlink a property definition from this workspace-level work item type.
-        This deletes that property's values on every work item of the type."""
+        """Unlink a workspace property. Value retention requires the API change in plane-ee #12203."""
         return self._delete(pk=property, slug=slug, type_id=type)

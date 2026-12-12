@@ -8,19 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-WorkItemPropertyType = Literal[
-    "TEXT",
-    "DATETIME",
-    "DECIMAL",
-    "BOOLEAN",
-    "OPTION",
-    "RELATION",
-    "URL",
-    "EMAIL",
-    "FILE",
-    "FORMULA",
-]
-WorkItemPropertyRelationType = Literal["ISSUE", "USER", "RELEASE", "RICH_TEXT"]
+from .work_item_properties import WorkItemPropertyRelationType, WorkItemPropertyType
 
 
 class WorkItemType(BaseModel):
@@ -122,6 +110,7 @@ class WorkItemPropertyAttach(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     properties: list[str]
+    detach_properties: list[str] | None = None
 
 
 class WorkItemPropertyAttachResult(BaseModel):
