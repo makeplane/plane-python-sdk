@@ -428,6 +428,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_automations_status",
         "workspace_features_retrieve",
         "workspace_features_update",
+        "workspace_features_update_plan_checked",
         "workspace_members_list",
         "workspace_members_partial_update",
         "workspace_members_remove",
