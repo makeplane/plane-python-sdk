@@ -11964,6 +11964,7 @@ class ProjectMembersListFilters(TypedDict, total=False):
     role: str
     role__in: Sequence[str]
     search: str
+    status: str
 
 
 class ProjectPagesListFilters(TypedDict, total=False):

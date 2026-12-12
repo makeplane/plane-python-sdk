@@ -94,6 +94,21 @@ def test_roster_bot_filter_and_member_expansion(
     assert "email" not in page.data[0].model_dump()["member"]
 
 
+@responses.activate
+def test_project_members_list_forwards_membership_status(project_members: ProjectMembers) -> None:
+    responses.get(
+        f"{PROJECT_BASE}/",
+        json={"data": [{"id": "former", "member_id": "u1"}], "pagination": {"style": "offset"}},
+    )
+    page = project_members.list("acme", "ENG", status="inactive", search="Zoe", per_page=1)
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "status": ["inactive"],
+        "search": ["Zoe"],
+        "per_page": ["1"],
+    }
+    assert [member.id for member in page.data] == ["former"]
+
+
 def test_project_members_list_rejects_unknown_expand(project_members: ProjectMembers) -> None:
     with pytest.raises(ValueError, match="bogus"):
         project_members.list("acme", "ENG", expand=["bogus"])
