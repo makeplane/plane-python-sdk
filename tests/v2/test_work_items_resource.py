@@ -1045,6 +1045,7 @@ def test_milestone_filters_and_membership_fields_serialize(config, workspace_sco
 @responses.activate
 def test_work_item_detail_projection(config, work_items, workspace_scope, selection):
     from datetime import datetime
+
     from plane.api.v2.work_items.workspace import WorkspaceWorkItems
 
     values = {
@@ -1102,3 +1103,57 @@ def test_list_passes_opt_in_search_mode(work_items) -> None:
         "search_mode": ["full"],
     }
     assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
+
+
+@responses.activate
+def test_patch_distinguishes_explicit_null_zero_and_omission(work_items: WorkItems) -> None:
+    responses.patch(f"{BASE}/1/", json={"id": "1"})
+    work_items.update("acme", "ENG", "1", UpdateWorkItem(point=0, parent_id=None, label_ids=[]))
+    assert json.loads(responses.calls[0].request.body) == {
+        "point": 0,
+        "parent_id": None,
+        "label_ids": [],
+    }
+
+
+@responses.activate
+def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    search = WorkspaceWorkItems(V2Transport(config))
+    url = "https://api.example.com/api/v2/workspaces/acme/work-items/search/"
+    responses.get(
+        url,
+        json={
+            "results": [
+                {
+                    "id": "1",
+                    "name": "Task",
+                    "project_id": "project",
+                    "project_identifier": "ENG",
+                    "sequence_id": 3,
+                }
+            ]
+        },
+    )
+    assert [row.id for row in search.search("acme", "ENG-3")] == ["1"]
+    assert responses.calls[0].request.params == {"query": "ENG-3", "limit": "10"}
+
+
+@pytest.mark.parametrize("delta_field", ["assignee_delta", "label_delta"])
+@responses.activate
+def test_sparse_relation_delta_uses_one_patch(work_items: WorkItems, delta_field: str) -> None:
+    url = f"{BASE}/wi-1/relation-delta/"
+    delta = {"add": ["id-1"], "remove": ["id-1"]}
+    responses.patch(url, json={"id": "wi-1"})
+    row = work_items.update(
+        "acme",
+        "ENG",
+        "wi-1",
+        UpdateWorkItem.model_validate({delta_field: delta, "parent_id": None}),
+        fields=["id"],
+    )
+    assert row.id == "wi-1"
+    assert len(responses.calls) == 1
+    assert responses.calls[0].request.params == {"fields": "id"}
+    assert json.loads(responses.calls[0].request.body) == {delta_field: delta, "parent_id": None}

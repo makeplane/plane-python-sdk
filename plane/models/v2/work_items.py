@@ -69,6 +69,7 @@ class CreateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None
@@ -90,12 +91,30 @@ class CreateWorkItem(BaseModel):
     type_id: str | None = None
 
 
+class WorkItemRelationDelta(BaseModel):
+    """Additions win on overlap. Unrelated relations are preserved."""
+
+    add: list[str] = Field(default_factory=list, max_length=100)
+    remove: list[str] = Field(default_factory=list, max_length=100)
+
+
+class WorkItemSearchResult(BaseModel):
+    id: str
+    name: str
+    sequence_id: int
+    project_identifier: str
+    project_id: str
+    type_id: str | None = None
+
+
 class UpdateWorkItem(BaseModel):
     """PATCH body -- every field optional. v2 has no PUT. Same readable/`*_id`
     field pairs as `CreateWorkItem`."""
 
     model_config = ConfigDict(extra="ignore")
 
+    assignee_delta: WorkItemRelationDelta | None = None
+    label_delta: WorkItemRelationDelta | None = None
     name: str | None = None
     assignee_ids: list[str] | None = None
     assignees: list[str] | None = None
@@ -104,6 +123,7 @@ class UpdateWorkItem(BaseModel):
     description_html: str | None = None
     estimate: str | None = None
     estimate_point_id: str | None = None
+    point: int | None = None
     external_id: str | None = None
     external_source: str | None = None
     label_ids: list[str] | None = None

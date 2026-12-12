@@ -10,7 +10,7 @@ from collections.abc import Iterator, Sequence
 
 from typing_extensions import Unpack
 
-from ....models.v2.work_items import CreateWorkItem, UpdateWorkItem, WorkItem
+from ....models.v2.work_items import CreateWorkItem, UpdateWorkItem, WorkItem, WorkItemSearchResult
 from ....models.work_items import WorkItemGroupedCountResponse
 from .._generated.constants import (
     WorkItemsRetrieveByIdentifierField,
@@ -146,6 +146,15 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
             require_pql_confirmation=needs_confirmation,
         )
         return WorkItemGroupedCountResponse.model_validate(response)
+
+    def search(self, slug: str, query: str, *, limit: int = 10) -> list[WorkItemSearchResult]:
+        """Search visible work items by title, project or sequence."""
+        payload = self.transport.request(
+            "GET",
+            f"{self._collection_url('list', slug=slug)}search/",
+            params={"query": query, "limit": limit},
+        )
+        return [WorkItemSearchResult.model_validate(row) for row in payload["results"]]
 
     def retrieve_by_identifier(
         self,
