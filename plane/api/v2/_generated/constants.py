@@ -3,6 +3,7 @@ Source: ../plane-ee/apps/api/plane/api_v2/core/schema/openapi
 Regenerate: python scripts/generate_v2_constants.py <path-to>/api_v2/core/schema/openapi"""
 
 from collections.abc import Sequence
+
 from typing import Literal
 
 from typing_extensions import TypedDict
@@ -2815,6 +2816,180 @@ FIELDS: dict[str, frozenset[str]] = {
             "view_props",
         ]
     ),
+    "project_templates_copy": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_create": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_destroy": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_list": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_partial_update": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_retrieve": frozenset(
+        [
+            "all",
+            "category_ids",
+            "created_at",
+            "created_by_id",
+            "description",
+            "description_html",
+            "id",
+            "is_published",
+            "is_verified",
+            "name",
+            "short_description",
+            "short_id",
+            "slug",
+            "template_data",
+            "template_type",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "project_templates_use": frozenset(
+        [
+            "all",
+            "archive_in",
+            "archived_at",
+            "close_in",
+            "cover_image",
+            "cover_image_url",
+            "created_at",
+            "created_by_id",
+            "cycle_view",
+            "default_assignee_id",
+            "default_state_id",
+            "description",
+            "description_html",
+            "emoji",
+            "estimate_id",
+            "external_id",
+            "external_source",
+            "guest_view_all_features",
+            "icon_prop",
+            "id",
+            "identifier",
+            "intake_view",
+            "is_issue_type_enabled",
+            "is_time_tracking_enabled",
+            "issue_views_view",
+            "logo_props",
+            "module_view",
+            "name",
+            "network",
+            "page_view",
+            "priority",
+            "project_lead_id",
+            "start_date",
+            "state_id",
+            "target_date",
+            "timezone",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
     "project_views_create": frozenset(
         [
             "access",
@@ -4956,11 +5131,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "custom_fields",
-            "description_html",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
@@ -4973,10 +5152,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "work_items_retrieve_by_identifier": frozenset(
@@ -4984,10 +5166,15 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "assignee_ids",
+            "completed_at",
             "created_at",
             "created_by_id",
             "custom_fields",
             "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
             "id",
             "identifier",
             "is_draft",
@@ -5000,10 +5187,13 @@ FIELDS: dict[str, frozenset[str]] = {
             "priority",
             "project_id",
             "sequence_id",
+            "sort_order",
             "start_date",
             "state_id",
             "target_date",
             "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "work_items_unarchive": frozenset(
@@ -6379,180 +6569,6 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "project_templates_copy": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_create": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_destroy": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_list": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_partial_update": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_retrieve": frozenset(
-        [
-            "all",
-            "category_ids",
-            "created_at",
-            "created_by_id",
-            "description",
-            "description_html",
-            "id",
-            "is_published",
-            "is_verified",
-            "name",
-            "short_description",
-            "short_id",
-            "slug",
-            "template_data",
-            "template_type",
-            "updated_at",
-            "updated_by_id",
-            "workspace_id",
-        ]
-    ),
-    "project_templates_use": frozenset(
-        [
-            "all",
-            "archive_in",
-            "archived_at",
-            "close_in",
-            "cover_image",
-            "cover_image_url",
-            "created_at",
-            "created_by_id",
-            "cycle_view",
-            "default_assignee_id",
-            "default_state_id",
-            "description",
-            "description_html",
-            "emoji",
-            "estimate_id",
-            "external_id",
-            "external_source",
-            "guest_view_all_features",
-            "icon_prop",
-            "id",
-            "identifier",
-            "intake_view",
-            "is_issue_type_enabled",
-            "is_time_tracking_enabled",
-            "issue_views_view",
-            "logo_props",
-            "module_view",
-            "name",
-            "network",
-            "page_view",
-            "priority",
-            "project_lead_id",
-            "start_date",
-            "state_id",
-            "target_date",
-            "timezone",
-            "updated_at",
-            "updated_by_id",
-        ]
-    ),
 }
 
 ORDER_BY: dict[str, frozenset[str]] = {
@@ -6830,6 +6846,7 @@ EXPAND: dict[str, frozenset[str]] = {
     "project_pages_list": frozenset(["owned_by", "parent"]),
     "project_pages_partial_update": frozenset(["owned_by", "parent"]),
     "project_pages_retrieve": frozenset(["owned_by", "parent"]),
+    "project_templates_use": frozenset(["default_assignee", "project_lead"]),
     "project_views_create": frozenset(["owned_by"]),
     "project_views_destroy": frozenset(["owned_by"]),
     "project_views_list": frozenset(["owned_by"]),
@@ -6863,13 +6880,46 @@ EXPAND: dict[str, frozenset[str]] = {
     "teamspaces_retrieve": frozenset(["lead"]),
     "work_item_comments_upsert": frozenset(["actor", "agent_run"]),
     "work_items_archive": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_create": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_destroy": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_list": frozenset(
         [
@@ -6880,27 +6930,94 @@ EXPAND: dict[str, frozenset[str]] = {
             "milestone",
             "modules",
             "parent",
+            "project",
             "state",
             "type",
         ]
     ),
     "work_items_partial_update": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_retrieve": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_retrieve_by_identifier": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_unarchive": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_upsert": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "work_items_use": frozenset(
-        ["assignees", "cycle", "labels", "milestone", "modules", "parent", "state", "type"]
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
     ),
     "worklogs_create": frozenset(["logged_by"]),
     "worklogs_destroy": frozenset(["logged_by"]),
@@ -6929,11 +7046,11 @@ EXPAND: dict[str, frozenset[str]] = {
             "milestone",
             "modules",
             "parent",
+            "project",
             "state",
             "type",
         ]
     ),
-    "project_templates_use": frozenset(["default_assignee", "project_lead"]),
 }
 
 PAGINATION: dict[str, frozenset[str]] = {
@@ -7065,6 +7182,7 @@ ActivitiesListField = Literal[
     "verb",
     "work_item_id",
 ]
+
 ActivitiesRetrieveField = Literal[
     "actor_id",
     "all",
@@ -7084,6 +7202,7 @@ ActivitiesRetrieveField = Literal[
     "verb",
     "work_item_id",
 ]
+
 AssetsCreateField = Literal[
     "all",
     "asset_url",
@@ -7099,6 +7218,7 @@ AssetsCreateField = Literal[
     "name",
     "size",
 ]
+
 AssetsDestroyField = Literal[
     "all",
     "asset_url",
@@ -7114,6 +7234,7 @@ AssetsDestroyField = Literal[
     "name",
     "size",
 ]
+
 AssetsListField = Literal[
     "all",
     "asset_url",
@@ -7129,6 +7250,7 @@ AssetsListField = Literal[
     "name",
     "size",
 ]
+
 AssetsPartialUpdateField = Literal[
     "all",
     "asset_url",
@@ -7144,6 +7266,7 @@ AssetsPartialUpdateField = Literal[
     "name",
     "size",
 ]
+
 AssetsRetrieveField = Literal[
     "all",
     "asset_url",
@@ -7159,6 +7282,7 @@ AssetsRetrieveField = Literal[
     "name",
     "size",
 ]
+
 AttachmentsCreateField = Literal[
     "all",
     "asset_url",
@@ -7174,6 +7298,7 @@ AttachmentsCreateField = Literal[
     "size",
     "work_item_id",
 ]
+
 AttachmentsDestroyField = Literal[
     "all",
     "asset_url",
@@ -7189,6 +7314,7 @@ AttachmentsDestroyField = Literal[
     "size",
     "work_item_id",
 ]
+
 AttachmentsListField = Literal[
     "all",
     "asset_url",
@@ -7204,6 +7330,7 @@ AttachmentsListField = Literal[
     "size",
     "work_item_id",
 ]
+
 AttachmentsPartialUpdateField = Literal[
     "all",
     "asset_url",
@@ -7219,6 +7346,7 @@ AttachmentsPartialUpdateField = Literal[
     "size",
     "work_item_id",
 ]
+
 AttachmentsRetrieveField = Literal[
     "all",
     "asset_url",
@@ -7234,6 +7362,7 @@ AttachmentsRetrieveField = Literal[
     "size",
     "work_item_id",
 ]
+
 AuditLogsListField = Literal[
     "actor_display_name",
     "actor_email",
@@ -7260,6 +7389,7 @@ AuditLogsListField = Literal[
     "user_agent",
     "workspace_id",
 ]
+
 AuditLogsRetrieveField = Literal[
     "actor_display_name",
     "actor_email",
@@ -7286,10 +7416,13 @@ AuditLogsRetrieveField = Literal[
     "user_agent",
     "workspace_id",
 ]
+
 CollectionsMembersListField = Literal[
     "access", "all", "collection_id", "created_at", "created_by_id", "id", "member_id", "source"
 ]
+
 CollectionsPagesSearchField = Literal["all", "id", "logo_props", "name"]
+
 CommentsCreateField = Literal[
     "access",
     "actor_id",
@@ -7305,6 +7438,7 @@ CommentsCreateField = Literal[
     "id",
     "work_item_id",
 ]
+
 CommentsDestroyField = Literal[
     "access",
     "actor_id",
@@ -7320,6 +7454,7 @@ CommentsDestroyField = Literal[
     "id",
     "work_item_id",
 ]
+
 CommentsListField = Literal[
     "access",
     "actor_id",
@@ -7335,6 +7470,7 @@ CommentsListField = Literal[
     "id",
     "work_item_id",
 ]
+
 CommentsPartialUpdateField = Literal[
     "access",
     "actor_id",
@@ -7350,6 +7486,7 @@ CommentsPartialUpdateField = Literal[
     "id",
     "work_item_id",
 ]
+
 CommentsRetrieveField = Literal[
     "access",
     "actor_id",
@@ -7365,6 +7502,7 @@ CommentsRetrieveField = Literal[
     "id",
     "work_item_id",
 ]
+
 CustomerPropertiesCreateField = Literal[
     "all",
     "created_at",
@@ -7387,6 +7525,7 @@ CustomerPropertiesCreateField = Literal[
     "sort_order",
     "validation_rules",
 ]
+
 CustomerPropertiesDestroyField = Literal[
     "all",
     "created_at",
@@ -7409,6 +7548,7 @@ CustomerPropertiesDestroyField = Literal[
     "sort_order",
     "validation_rules",
 ]
+
 CustomerPropertiesListField = Literal[
     "all",
     "created_at",
@@ -7431,6 +7571,7 @@ CustomerPropertiesListField = Literal[
     "sort_order",
     "validation_rules",
 ]
+
 CustomerPropertiesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -7453,6 +7594,7 @@ CustomerPropertiesPartialUpdateField = Literal[
     "sort_order",
     "validation_rules",
 ]
+
 CustomerPropertiesRetrieveField = Literal[
     "all",
     "created_at",
@@ -7475,6 +7617,7 @@ CustomerPropertiesRetrieveField = Literal[
     "sort_order",
     "validation_rules",
 ]
+
 CustomerRequestsCreateField = Literal[
     "all",
     "archived_at",
@@ -7487,6 +7630,7 @@ CustomerRequestsCreateField = Literal[
     "link",
     "name",
 ]
+
 CustomerRequestsDestroyField = Literal[
     "all",
     "archived_at",
@@ -7499,6 +7643,7 @@ CustomerRequestsDestroyField = Literal[
     "link",
     "name",
 ]
+
 CustomerRequestsListField = Literal[
     "all",
     "archived_at",
@@ -7511,6 +7656,7 @@ CustomerRequestsListField = Literal[
     "link",
     "name",
 ]
+
 CustomerRequestsPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -7523,6 +7669,7 @@ CustomerRequestsPartialUpdateField = Literal[
     "link",
     "name",
 ]
+
 CustomerRequestsRetrieveField = Literal[
     "all",
     "archived_at",
@@ -7535,6 +7682,7 @@ CustomerRequestsRetrieveField = Literal[
     "link",
     "name",
 ]
+
 CustomersCreateField = Literal[
     "all",
     "archived_at",
@@ -7558,6 +7706,7 @@ CustomersCreateField = Literal[
     "stage",
     "website_url",
 ]
+
 CustomersDestroyField = Literal[
     "all",
     "archived_at",
@@ -7581,6 +7730,7 @@ CustomersDestroyField = Literal[
     "stage",
     "website_url",
 ]
+
 CustomersListField = Literal[
     "all",
     "archived_at",
@@ -7604,6 +7754,7 @@ CustomersListField = Literal[
     "stage",
     "website_url",
 ]
+
 CustomersPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -7627,6 +7778,7 @@ CustomersPartialUpdateField = Literal[
     "stage",
     "website_url",
 ]
+
 CustomersRetrieveField = Literal[
     "all",
     "archived_at",
@@ -7650,6 +7802,7 @@ CustomersRetrieveField = Literal[
     "stage",
     "website_url",
 ]
+
 CustomersUpsertField = Literal[
     "all",
     "archived_at",
@@ -7673,6 +7826,7 @@ CustomersUpsertField = Literal[
     "stage",
     "website_url",
 ]
+
 CyclesCreateField = Literal[
     "all",
     "created_at",
@@ -7689,6 +7843,7 @@ CyclesCreateField = Literal[
     "start_date",
     "timezone",
 ]
+
 CyclesDestroyField = Literal[
     "all",
     "created_at",
@@ -7705,6 +7860,7 @@ CyclesDestroyField = Literal[
     "start_date",
     "timezone",
 ]
+
 CyclesListField = Literal[
     "all",
     "created_at",
@@ -7721,6 +7877,7 @@ CyclesListField = Literal[
     "start_date",
     "timezone",
 ]
+
 CyclesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -7737,6 +7894,7 @@ CyclesPartialUpdateField = Literal[
     "start_date",
     "timezone",
 ]
+
 CyclesRetrieveField = Literal[
     "all",
     "created_at",
@@ -7753,6 +7911,7 @@ CyclesRetrieveField = Literal[
     "start_date",
     "timezone",
 ]
+
 CyclesUpsertField = Literal[
     "all",
     "created_at",
@@ -7769,6 +7928,7 @@ CyclesUpsertField = Literal[
     "start_date",
     "timezone",
 ]
+
 DashboardsCopyField = Literal[
     "access",
     "all",
@@ -7787,6 +7947,7 @@ DashboardsCopyField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 DashboardsCreateField = Literal[
     "access",
     "all",
@@ -7805,6 +7966,7 @@ DashboardsCreateField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 DashboardsDestroyField = Literal[
     "access",
     "all",
@@ -7823,6 +7985,7 @@ DashboardsDestroyField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 DashboardsListField = Literal[
     "access",
     "all",
@@ -7841,6 +8004,7 @@ DashboardsListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 DashboardsPartialUpdateField = Literal[
     "access",
     "all",
@@ -7859,6 +8023,7 @@ DashboardsPartialUpdateField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 DashboardsRetrieveField = Literal[
     "access",
     "all",
@@ -7877,6 +8042,7 @@ DashboardsRetrieveField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 EstimatePointsCreateField = Literal[
     "all",
     "created_at",
@@ -7889,6 +8055,7 @@ EstimatePointsCreateField = Literal[
     "key",
     "value",
 ]
+
 EstimatePointsDestroyField = Literal[
     "all",
     "created_at",
@@ -7901,6 +8068,7 @@ EstimatePointsDestroyField = Literal[
     "key",
     "value",
 ]
+
 EstimatePointsListField = Literal[
     "all",
     "created_at",
@@ -7913,6 +8081,7 @@ EstimatePointsListField = Literal[
     "key",
     "value",
 ]
+
 EstimatePointsPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -7925,6 +8094,7 @@ EstimatePointsPartialUpdateField = Literal[
     "key",
     "value",
 ]
+
 EstimatePointsRetrieveField = Literal[
     "all",
     "created_at",
@@ -7937,6 +8107,7 @@ EstimatePointsRetrieveField = Literal[
     "key",
     "value",
 ]
+
 EstimatePointsUpsertField = Literal[
     "all",
     "created_at",
@@ -7949,6 +8120,7 @@ EstimatePointsUpsertField = Literal[
     "key",
     "value",
 ]
+
 EstimatesCreateField = Literal[
     "all",
     "created_at",
@@ -7961,6 +8133,7 @@ EstimatesCreateField = Literal[
     "name",
     "type",
 ]
+
 EstimatesDestroyField = Literal[
     "all",
     "created_at",
@@ -7973,6 +8146,7 @@ EstimatesDestroyField = Literal[
     "name",
     "type",
 ]
+
 EstimatesListField = Literal[
     "all",
     "created_at",
@@ -7985,6 +8159,7 @@ EstimatesListField = Literal[
     "name",
     "type",
 ]
+
 EstimatesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -7997,6 +8172,7 @@ EstimatesPartialUpdateField = Literal[
     "name",
     "type",
 ]
+
 EstimatesRetrieveField = Literal[
     "all",
     "created_at",
@@ -8009,6 +8185,7 @@ EstimatesRetrieveField = Literal[
     "name",
     "type",
 ]
+
 EstimatesUpsertField = Literal[
     "all",
     "created_at",
@@ -8021,51 +8198,67 @@ EstimatesUpsertField = Literal[
     "name",
     "type",
 ]
+
 GroupSyncProjectMappingsCreateField = Literal[
     "all", "all_projects", "created_at", "id", "idp_group_name", "project_id", "role_slug"
 ]
+
 GroupSyncProjectMappingsDestroyField = Literal[
     "all", "all_projects", "created_at", "id", "idp_group_name", "project_id", "role_slug"
 ]
+
 GroupSyncProjectMappingsListField = Literal[
     "all", "all_projects", "created_at", "id", "idp_group_name", "project_id", "role_slug"
 ]
+
 GroupSyncProjectMappingsRetrieveField = Literal[
     "all", "all_projects", "created_at", "id", "idp_group_name", "project_id", "role_slug"
 ]
+
 GroupSyncProjectMappingsUpdateField = Literal[
     "all", "all_projects", "created_at", "id", "idp_group_name", "project_id", "role_slug"
 ]
+
 GroupSyncWorkspaceMappingsCreateField = Literal[
     "all", "created_at", "id", "idp_group_name", "role_slug"
 ]
+
 GroupSyncWorkspaceMappingsDestroyField = Literal[
     "all", "created_at", "id", "idp_group_name", "role_slug"
 ]
+
 GroupSyncWorkspaceMappingsListField = Literal[
     "all", "created_at", "id", "idp_group_name", "role_slug"
 ]
+
 GroupSyncWorkspaceMappingsRetrieveField = Literal[
     "all", "created_at", "id", "idp_group_name", "role_slug"
 ]
+
 GroupSyncWorkspaceMappingsUpdateField = Literal[
     "all", "created_at", "id", "idp_group_name", "role_slug"
 ]
+
 InitiativeLabelsCreateField = Literal[
     "all", "color", "created_at", "created_by_id", "description", "id", "name", "sort_order"
 ]
+
 InitiativeLabelsDestroyField = Literal[
     "all", "color", "created_at", "created_by_id", "description", "id", "name", "sort_order"
 ]
+
 InitiativeLabelsListField = Literal[
     "all", "color", "created_at", "created_by_id", "description", "id", "name", "sort_order"
 ]
+
 InitiativeLabelsPartialUpdateField = Literal[
     "all", "color", "created_at", "created_by_id", "description", "id", "name", "sort_order"
 ]
+
 InitiativeLabelsRetrieveField = Literal[
     "all", "color", "created_at", "created_by_id", "description", "id", "name", "sort_order"
 ]
+
 InitiativesCreateField = Literal[
     "all",
     "archived_at",
@@ -8083,6 +8276,7 @@ InitiativesCreateField = Literal[
     "start_date",
     "state",
 ]
+
 InitiativesDestroyField = Literal[
     "all",
     "archived_at",
@@ -8100,6 +8294,7 @@ InitiativesDestroyField = Literal[
     "start_date",
     "state",
 ]
+
 InitiativesListField = Literal[
     "all",
     "archived_at",
@@ -8117,6 +8312,7 @@ InitiativesListField = Literal[
     "start_date",
     "state",
 ]
+
 InitiativesPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -8134,6 +8330,7 @@ InitiativesPartialUpdateField = Literal[
     "start_date",
     "state",
 ]
+
 InitiativesRetrieveField = Literal[
     "all",
     "archived_at",
@@ -8151,6 +8348,7 @@ InitiativesRetrieveField = Literal[
     "start_date",
     "state",
 ]
+
 IntakesCreateField = Literal[
     "all",
     "created_at",
@@ -8170,6 +8368,7 @@ IntakesCreateField = Literal[
     "status",
     "work_item_id",
 ]
+
 IntakesDestroyField = Literal[
     "all",
     "created_at",
@@ -8189,6 +8388,7 @@ IntakesDestroyField = Literal[
     "status",
     "work_item_id",
 ]
+
 IntakesListField = Literal[
     "all",
     "created_at",
@@ -8208,6 +8408,7 @@ IntakesListField = Literal[
     "status",
     "work_item_id",
 ]
+
 IntakesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -8227,6 +8428,7 @@ IntakesPartialUpdateField = Literal[
     "status",
     "work_item_id",
 ]
+
 IntakesRetrieveField = Literal[
     "all",
     "created_at",
@@ -8246,6 +8448,7 @@ IntakesRetrieveField = Literal[
     "status",
     "work_item_id",
 ]
+
 LabelsCreateField = Literal[
     "all",
     "color",
@@ -8259,6 +8462,7 @@ LabelsCreateField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LabelsDestroyField = Literal[
     "all",
     "color",
@@ -8272,6 +8476,7 @@ LabelsDestroyField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LabelsListField = Literal[
     "all",
     "color",
@@ -8285,6 +8490,7 @@ LabelsListField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LabelsPartialUpdateField = Literal[
     "all",
     "color",
@@ -8298,6 +8504,7 @@ LabelsPartialUpdateField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LabelsRetrieveField = Literal[
     "all",
     "color",
@@ -8311,6 +8518,7 @@ LabelsRetrieveField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LabelsUpsertField = Literal[
     "all",
     "color",
@@ -8324,21 +8532,27 @@ LabelsUpsertField = Literal[
     "parent_id",
     "sort_order",
 ]
+
 LinksCreateField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "title", "url", "work_item_id"
 ]
+
 LinksDestroyField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "title", "url", "work_item_id"
 ]
+
 LinksListField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "title", "url", "work_item_id"
 ]
+
 LinksPartialUpdateField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "title", "url", "work_item_id"
 ]
+
 LinksRetrieveField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "title", "url", "work_item_id"
 ]
+
 MembersBulkField = Literal[
     "accepted",
     "all",
@@ -8350,6 +8564,7 @@ MembersBulkField = Literal[
     "responded_at",
     "role",
 ]
+
 MembersCreateField = Literal[
     "accepted",
     "all",
@@ -8361,6 +8576,7 @@ MembersCreateField = Literal[
     "responded_at",
     "role",
 ]
+
 MembersDestroyField = Literal[
     "accepted",
     "all",
@@ -8372,6 +8588,7 @@ MembersDestroyField = Literal[
     "responded_at",
     "role",
 ]
+
 MembersListField = Literal[
     "accepted",
     "all",
@@ -8383,6 +8600,7 @@ MembersListField = Literal[
     "responded_at",
     "role",
 ]
+
 MembersRetrieveField = Literal[
     "accepted",
     "all",
@@ -8394,6 +8612,7 @@ MembersRetrieveField = Literal[
     "responded_at",
     "role",
 ]
+
 MilestonesCreateField = Literal[
     "all",
     "archived_at",
@@ -8405,6 +8624,7 @@ MilestonesCreateField = Literal[
     "target_date",
     "title",
 ]
+
 MilestonesDestroyField = Literal[
     "all",
     "archived_at",
@@ -8416,6 +8636,7 @@ MilestonesDestroyField = Literal[
     "target_date",
     "title",
 ]
+
 MilestonesListField = Literal[
     "all",
     "archived_at",
@@ -8427,6 +8648,7 @@ MilestonesListField = Literal[
     "target_date",
     "title",
 ]
+
 MilestonesPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -8438,6 +8660,7 @@ MilestonesPartialUpdateField = Literal[
     "target_date",
     "title",
 ]
+
 MilestonesRetrieveField = Literal[
     "all",
     "archived_at",
@@ -8449,6 +8672,7 @@ MilestonesRetrieveField = Literal[
     "target_date",
     "title",
 ]
+
 MilestonesUpsertField = Literal[
     "all",
     "archived_at",
@@ -8460,6 +8684,7 @@ MilestonesUpsertField = Literal[
     "target_date",
     "title",
 ]
+
 ModulesCreateField = Literal[
     "all",
     "archived_at",
@@ -8478,6 +8703,7 @@ ModulesCreateField = Literal[
     "status",
     "target_date",
 ]
+
 ModulesDestroyField = Literal[
     "all",
     "archived_at",
@@ -8496,6 +8722,7 @@ ModulesDestroyField = Literal[
     "status",
     "target_date",
 ]
+
 ModulesListField = Literal[
     "all",
     "archived_at",
@@ -8514,6 +8741,7 @@ ModulesListField = Literal[
     "status",
     "target_date",
 ]
+
 ModulesPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -8532,6 +8760,7 @@ ModulesPartialUpdateField = Literal[
     "status",
     "target_date",
 ]
+
 ModulesRetrieveField = Literal[
     "all",
     "archived_at",
@@ -8550,6 +8779,7 @@ ModulesRetrieveField = Literal[
     "status",
     "target_date",
 ]
+
 ModulesUpsertField = Literal[
     "all",
     "archived_at",
@@ -8568,6 +8798,7 @@ ModulesUpsertField = Literal[
     "status",
     "target_date",
 ]
+
 PagesCreateField = Literal[
     "access",
     "all",
@@ -8582,6 +8813,7 @@ PagesCreateField = Literal[
     "page_ids",
     "sort_order",
 ]
+
 PagesDestroyField = Literal[
     "access",
     "all",
@@ -8596,6 +8828,7 @@ PagesDestroyField = Literal[
     "page_ids",
     "sort_order",
 ]
+
 PagesListField = Literal[
     "access",
     "all",
@@ -8610,6 +8843,7 @@ PagesListField = Literal[
     "page_ids",
     "sort_order",
 ]
+
 PagesPartialUpdateField = Literal[
     "access",
     "all",
@@ -8624,6 +8858,7 @@ PagesPartialUpdateField = Literal[
     "page_ids",
     "sort_order",
 ]
+
 PagesRetrieveField = Literal[
     "access",
     "all",
@@ -8638,6 +8873,7 @@ PagesRetrieveField = Literal[
     "page_ids",
     "sort_order",
 ]
+
 PermissionSchemesListField = Literal[
     "all",
     "description",
@@ -8649,6 +8885,7 @@ PermissionSchemesListField = Literal[
     "slug",
     "sort_order",
 ]
+
 PermissionSchemesRetrieveField = Literal[
     "all",
     "description",
@@ -8660,6 +8897,7 @@ PermissionSchemesRetrieveField = Literal[
     "slug",
     "sort_order",
 ]
+
 ProjectAutomationActivitiesListField = Literal[
     "actor_id",
     "all",
@@ -8680,6 +8918,7 @@ ProjectAutomationActivitiesListField = Literal[
     "old_value",
     "verb",
 ]
+
 ProjectAutomationActivitiesRetrieveField = Literal[
     "actor_id",
     "all",
@@ -8700,6 +8939,7 @@ ProjectAutomationActivitiesRetrieveField = Literal[
     "old_value",
     "verb",
 ]
+
 ProjectAutomationEdgesCreateField = Literal[
     "all",
     "created_at",
@@ -8711,6 +8951,7 @@ ProjectAutomationEdgesCreateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationEdgesDestroyField = Literal[
     "all",
     "created_at",
@@ -8722,6 +8963,7 @@ ProjectAutomationEdgesDestroyField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationEdgesListField = Literal[
     "all",
     "created_at",
@@ -8733,6 +8975,7 @@ ProjectAutomationEdgesListField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationEdgesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -8744,6 +8987,7 @@ ProjectAutomationEdgesPartialUpdateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationEdgesRetrieveField = Literal[
     "all",
     "created_at",
@@ -8755,6 +8999,7 @@ ProjectAutomationEdgesRetrieveField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationNodesCreateField = Literal[
     "all",
     "config",
@@ -8770,6 +9015,7 @@ ProjectAutomationNodesCreateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationNodesDestroyField = Literal[
     "all",
     "config",
@@ -8785,6 +9031,7 @@ ProjectAutomationNodesDestroyField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationNodesListField = Literal[
     "all",
     "config",
@@ -8800,6 +9047,7 @@ ProjectAutomationNodesListField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationNodesPartialUpdateField = Literal[
     "all",
     "config",
@@ -8815,6 +9063,7 @@ ProjectAutomationNodesPartialUpdateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationNodesRetrieveField = Literal[
     "all",
     "config",
@@ -8830,6 +9079,7 @@ ProjectAutomationNodesRetrieveField = Literal[
     "updated_at",
     "version_id",
 ]
+
 ProjectAutomationsCreateField = Literal[
     "all",
     "bot_user_id",
@@ -8848,6 +9098,7 @@ ProjectAutomationsCreateField = Literal[
     "status",
     "updated_at",
 ]
+
 ProjectAutomationsDestroyField = Literal[
     "all",
     "bot_user_id",
@@ -8866,6 +9117,7 @@ ProjectAutomationsDestroyField = Literal[
     "status",
     "updated_at",
 ]
+
 ProjectAutomationsListField = Literal[
     "all",
     "bot_user_id",
@@ -8884,6 +9136,7 @@ ProjectAutomationsListField = Literal[
     "status",
     "updated_at",
 ]
+
 ProjectAutomationsPartialUpdateField = Literal[
     "all",
     "bot_user_id",
@@ -8902,6 +9155,7 @@ ProjectAutomationsPartialUpdateField = Literal[
     "status",
     "updated_at",
 ]
+
 ProjectAutomationsRetrieveField = Literal[
     "all",
     "bot_user_id",
@@ -8920,11 +9174,17 @@ ProjectAutomationsRetrieveField = Literal[
     "status",
     "updated_at",
 ]
+
 ProjectMembersCreateField = Literal["all", "id", "member_id", "role"]
+
 ProjectMembersDestroyField = Literal["all", "id", "member_id", "role"]
+
 ProjectMembersListField = Literal["all", "id", "member_id", "role"]
+
 ProjectMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
+
 ProjectMembersRetrieveField = Literal["all", "id", "member_id", "role"]
+
 ProjectPagesCreateField = Literal[
     "access",
     "all",
@@ -8947,6 +9207,7 @@ ProjectPagesCreateField = Literal[
     "sort_order",
     "view_props",
 ]
+
 ProjectPagesDestroyField = Literal[
     "access",
     "all",
@@ -8969,6 +9230,7 @@ ProjectPagesDestroyField = Literal[
     "sort_order",
     "view_props",
 ]
+
 ProjectPagesListField = Literal[
     "access",
     "all",
@@ -8991,6 +9253,7 @@ ProjectPagesListField = Literal[
     "sort_order",
     "view_props",
 ]
+
 ProjectPagesPartialUpdateField = Literal[
     "access",
     "all",
@@ -9013,6 +9276,7 @@ ProjectPagesPartialUpdateField = Literal[
     "sort_order",
     "view_props",
 ]
+
 ProjectPagesRetrieveField = Literal[
     "access",
     "all",
@@ -9035,6 +9299,7 @@ ProjectPagesRetrieveField = Literal[
     "sort_order",
     "view_props",
 ]
+
 ProjectViewsCreateField = Literal[
     "access",
     "all",
@@ -9054,6 +9319,7 @@ ProjectViewsCreateField = Literal[
     "query",
     "sort_order",
 ]
+
 ProjectViewsDestroyField = Literal[
     "access",
     "all",
@@ -9073,6 +9339,7 @@ ProjectViewsDestroyField = Literal[
     "query",
     "sort_order",
 ]
+
 ProjectViewsListField = Literal[
     "access",
     "all",
@@ -9092,6 +9359,7 @@ ProjectViewsListField = Literal[
     "query",
     "sort_order",
 ]
+
 ProjectViewsPartialUpdateField = Literal[
     "access",
     "all",
@@ -9111,6 +9379,7 @@ ProjectViewsPartialUpdateField = Literal[
     "query",
     "sort_order",
 ]
+
 ProjectViewsRetrieveField = Literal[
     "access",
     "all",
@@ -9130,6 +9399,7 @@ ProjectViewsRetrieveField = Literal[
     "query",
     "sort_order",
 ]
+
 ProjectWorkItemTemplatesCreateField = Literal[
     "all",
     "created_at",
@@ -9148,6 +9418,7 @@ ProjectWorkItemTemplatesCreateField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 ProjectWorkItemTemplatesDestroyField = Literal[
     "all",
     "created_at",
@@ -9166,6 +9437,7 @@ ProjectWorkItemTemplatesDestroyField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 ProjectWorkItemTemplatesListField = Literal[
     "all",
     "created_at",
@@ -9184,6 +9456,7 @@ ProjectWorkItemTemplatesListField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 ProjectWorkItemTemplatesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -9202,6 +9475,7 @@ ProjectWorkItemTemplatesPartialUpdateField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 ProjectWorkItemTemplatesRetrieveField = Literal[
     "all",
     "created_at",
@@ -9220,6 +9494,7 @@ ProjectWorkItemTemplatesRetrieveField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 ProjectsCreateField = Literal[
     "all",
     "archive_in",
@@ -9257,6 +9532,7 @@ ProjectsCreateField = Literal[
     "target_date",
     "timezone",
 ]
+
 ProjectsDestroyField = Literal[
     "all",
     "archive_in",
@@ -9294,6 +9570,7 @@ ProjectsDestroyField = Literal[
     "target_date",
     "timezone",
 ]
+
 ProjectsListField = Literal[
     "all",
     "archive_in",
@@ -9331,6 +9608,7 @@ ProjectsListField = Literal[
     "target_date",
     "timezone",
 ]
+
 ProjectsPartialUpdateField = Literal[
     "all",
     "archive_in",
@@ -9368,6 +9646,7 @@ ProjectsPartialUpdateField = Literal[
     "target_date",
     "timezone",
 ]
+
 ProjectsRetrieveField = Literal[
     "all",
     "archive_in",
@@ -9405,6 +9684,7 @@ ProjectsRetrieveField = Literal[
     "target_date",
     "timezone",
 ]
+
 ProjectsUpsertField = Literal[
     "all",
     "archive_in",
@@ -9442,6 +9722,7 @@ ProjectsUpsertField = Literal[
     "target_date",
     "timezone",
 ]
+
 ReleaseCommentsCreateField = Literal[
     "all",
     "comment_html",
@@ -9455,6 +9736,7 @@ ReleaseCommentsCreateField = Literal[
     "parent_id",
     "release_id",
 ]
+
 ReleaseCommentsDestroyField = Literal[
     "all",
     "comment_html",
@@ -9468,6 +9750,7 @@ ReleaseCommentsDestroyField = Literal[
     "parent_id",
     "release_id",
 ]
+
 ReleaseCommentsListField = Literal[
     "all",
     "comment_html",
@@ -9481,6 +9764,7 @@ ReleaseCommentsListField = Literal[
     "parent_id",
     "release_id",
 ]
+
 ReleaseCommentsPartialUpdateField = Literal[
     "all",
     "comment_html",
@@ -9494,6 +9778,7 @@ ReleaseCommentsPartialUpdateField = Literal[
     "parent_id",
     "release_id",
 ]
+
 ReleaseCommentsRetrieveField = Literal[
     "all",
     "comment_html",
@@ -9507,51 +9792,67 @@ ReleaseCommentsRetrieveField = Literal[
     "parent_id",
     "release_id",
 ]
+
 ReleaseLabelsCreateField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
+
 ReleaseLabelsDestroyField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
+
 ReleaseLabelsListField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
+
 ReleaseLabelsPartialUpdateField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
+
 ReleaseLabelsRetrieveField = Literal[
     "all", "color", "created_at", "created_by_id", "id", "name", "sort_order"
 ]
+
 ReleaseLinksCreateField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
 ]
+
 ReleaseLinksDestroyField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
 ]
+
 ReleaseLinksListField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
 ]
+
 ReleaseLinksPartialUpdateField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
 ]
+
 ReleaseLinksRetrieveField = Literal[
     "all", "created_at", "created_by_id", "id", "metadata", "release_id", "title", "url"
 ]
+
 ReleaseTagsCreateField = Literal[
     "all", "commit_hash", "created_at", "created_by_id", "description", "git_tag", "id", "version"
 ]
+
 ReleaseTagsDestroyField = Literal[
     "all", "commit_hash", "created_at", "created_by_id", "description", "git_tag", "id", "version"
 ]
+
 ReleaseTagsListField = Literal[
     "all", "commit_hash", "created_at", "created_by_id", "description", "git_tag", "id", "version"
 ]
+
 ReleaseTagsPartialUpdateField = Literal[
     "all", "commit_hash", "created_at", "created_by_id", "description", "git_tag", "id", "version"
 ]
+
 ReleaseTagsRetrieveField = Literal[
     "all", "commit_hash", "created_at", "created_by_id", "description", "git_tag", "id", "version"
 ]
+
 ReleasesCreateField = Literal[
     "all",
     "created_at",
@@ -9571,6 +9872,7 @@ ReleasesCreateField = Literal[
     "tag_id",
     "target_date",
 ]
+
 ReleasesDestroyField = Literal[
     "all",
     "created_at",
@@ -9590,6 +9892,7 @@ ReleasesDestroyField = Literal[
     "tag_id",
     "target_date",
 ]
+
 ReleasesListField = Literal[
     "all",
     "created_at",
@@ -9609,6 +9912,7 @@ ReleasesListField = Literal[
     "tag_id",
     "target_date",
 ]
+
 ReleasesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -9628,6 +9932,7 @@ ReleasesPartialUpdateField = Literal[
     "tag_id",
     "target_date",
 ]
+
 ReleasesRetrieveField = Literal[
     "all",
     "created_at",
@@ -9647,12 +9952,15 @@ ReleasesRetrieveField = Literal[
     "tag_id",
     "target_date",
 ]
+
 RolesListField = Literal[
     "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
 ]
+
 RolesRetrieveField = Literal[
     "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
 ]
+
 RunActivitiesCreateField = Literal[
     "actor_id",
     "agent_run_id",
@@ -9671,6 +9979,7 @@ RunActivitiesCreateField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 RunActivitiesListField = Literal[
     "actor_id",
     "agent_run_id",
@@ -9689,6 +9998,7 @@ RunActivitiesListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 RunActivitiesRetrieveField = Literal[
     "actor_id",
     "agent_run_id",
@@ -9707,6 +10017,7 @@ RunActivitiesRetrieveField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 RunsCreateField = Literal[
     "agent_user_id",
     "all",
@@ -9737,6 +10048,7 @@ RunsCreateField = Literal[
     "updated_by_id",
     "work_item_id",
 ]
+
 RunsListField = Literal[
     "agent_user_id",
     "all",
@@ -9767,6 +10079,7 @@ RunsListField = Literal[
     "updated_by_id",
     "work_item_id",
 ]
+
 RunsPartialUpdateField = Literal[
     "agent_user_id",
     "all",
@@ -9797,6 +10110,7 @@ RunsPartialUpdateField = Literal[
     "updated_by_id",
     "work_item_id",
 ]
+
 RunsRetrieveField = Literal[
     "agent_user_id",
     "all",
@@ -9827,6 +10141,7 @@ RunsRetrieveField = Literal[
     "updated_by_id",
     "work_item_id",
 ]
+
 RunsStopField = Literal[
     "agent_user_id",
     "all",
@@ -9857,6 +10172,7 @@ RunsStopField = Literal[
     "updated_by_id",
     "work_item_id",
 ]
+
 StatesCreateField = Literal[
     "all",
     "color",
@@ -9872,6 +10188,7 @@ StatesCreateField = Literal[
     "name",
     "sequence",
 ]
+
 StatesDestroyField = Literal[
     "all",
     "color",
@@ -9887,6 +10204,7 @@ StatesDestroyField = Literal[
     "name",
     "sequence",
 ]
+
 StatesListField = Literal[
     "all",
     "color",
@@ -9902,6 +10220,7 @@ StatesListField = Literal[
     "name",
     "sequence",
 ]
+
 StatesPartialUpdateField = Literal[
     "all",
     "color",
@@ -9917,6 +10236,7 @@ StatesPartialUpdateField = Literal[
     "name",
     "sequence",
 ]
+
 StatesRetrieveField = Literal[
     "all",
     "color",
@@ -9932,6 +10252,7 @@ StatesRetrieveField = Literal[
     "name",
     "sequence",
 ]
+
 StatesUpsertField = Literal[
     "all",
     "color",
@@ -9947,6 +10268,7 @@ StatesUpsertField = Literal[
     "name",
     "sequence",
 ]
+
 StickiesCreateField = Literal[
     "all",
     "background_color",
@@ -9961,6 +10283,7 @@ StickiesCreateField = Literal[
     "owner_id",
     "sort_order",
 ]
+
 StickiesDestroyField = Literal[
     "all",
     "background_color",
@@ -9975,6 +10298,7 @@ StickiesDestroyField = Literal[
     "owner_id",
     "sort_order",
 ]
+
 StickiesListField = Literal[
     "all",
     "background_color",
@@ -9989,6 +10313,7 @@ StickiesListField = Literal[
     "owner_id",
     "sort_order",
 ]
+
 StickiesPartialUpdateField = Literal[
     "all",
     "background_color",
@@ -10003,6 +10328,7 @@ StickiesPartialUpdateField = Literal[
     "owner_id",
     "sort_order",
 ]
+
 StickiesRetrieveField = Literal[
     "all",
     "background_color",
@@ -10017,6 +10343,7 @@ StickiesRetrieveField = Literal[
     "owner_id",
     "sort_order",
 ]
+
 TeamspacesCreateField = Literal[
     "all",
     "created_at",
@@ -10029,6 +10356,7 @@ TeamspacesCreateField = Literal[
     "name",
     "project_ids",
 ]
+
 TeamspacesDestroyField = Literal[
     "all",
     "created_at",
@@ -10041,6 +10369,7 @@ TeamspacesDestroyField = Literal[
     "name",
     "project_ids",
 ]
+
 TeamspacesListField = Literal[
     "all",
     "created_at",
@@ -10053,6 +10382,7 @@ TeamspacesListField = Literal[
     "name",
     "project_ids",
 ]
+
 TeamspacesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -10065,6 +10395,7 @@ TeamspacesPartialUpdateField = Literal[
     "name",
     "project_ids",
 ]
+
 TeamspacesRetrieveField = Literal[
     "all",
     "created_at",
@@ -10077,6 +10408,7 @@ TeamspacesRetrieveField = Literal[
     "name",
     "project_ids",
 ]
+
 UserAssetsCreateField = Literal[
     "all",
     "asset_url",
@@ -10091,6 +10423,7 @@ UserAssetsCreateField = Literal[
     "size",
     "user_id",
 ]
+
 UserAssetsDestroyField = Literal[
     "all",
     "asset_url",
@@ -10105,6 +10438,7 @@ UserAssetsDestroyField = Literal[
     "size",
     "user_id",
 ]
+
 UserAssetsListField = Literal[
     "all",
     "asset_url",
@@ -10119,6 +10453,7 @@ UserAssetsListField = Literal[
     "size",
     "user_id",
 ]
+
 UserAssetsPartialUpdateField = Literal[
     "all",
     "asset_url",
@@ -10133,6 +10468,7 @@ UserAssetsPartialUpdateField = Literal[
     "size",
     "user_id",
 ]
+
 UserAssetsRetrieveField = Literal[
     "all",
     "asset_url",
@@ -10147,6 +10483,7 @@ UserAssetsRetrieveField = Literal[
     "size",
     "user_id",
 ]
+
 WebhookLogsListField = Literal[
     "all",
     "created_at",
@@ -10164,6 +10501,7 @@ WebhookLogsListField = Literal[
     "status_text",
     "webhook_id",
 ]
+
 WebhookLogsRetrieveField = Literal[
     "all",
     "created_at",
@@ -10181,6 +10519,7 @@ WebhookLogsRetrieveField = Literal[
     "status_text",
     "webhook_id",
 ]
+
 WebhooksCreateField = Literal[
     "all",
     "content_type",
@@ -10193,6 +10532,7 @@ WebhooksCreateField = Literal[
     "url",
     "version",
 ]
+
 WebhooksDestroyField = Literal[
     "all",
     "content_type",
@@ -10205,6 +10545,7 @@ WebhooksDestroyField = Literal[
     "url",
     "version",
 ]
+
 WebhooksListField = Literal[
     "all",
     "content_type",
@@ -10217,6 +10558,7 @@ WebhooksListField = Literal[
     "url",
     "version",
 ]
+
 WebhooksPartialUpdateField = Literal[
     "all",
     "content_type",
@@ -10229,6 +10571,7 @@ WebhooksPartialUpdateField = Literal[
     "url",
     "version",
 ]
+
 WebhooksRegenerateField = Literal[
     "all",
     "content_type",
@@ -10242,6 +10585,7 @@ WebhooksRegenerateField = Literal[
     "url",
     "version",
 ]
+
 WebhooksRetrieveField = Literal[
     "all",
     "content_type",
@@ -10254,6 +10598,7 @@ WebhooksRetrieveField = Literal[
     "url",
     "version",
 ]
+
 WidgetsCreateField = Literal[
     "all",
     "chart_model",
@@ -10279,6 +10624,7 @@ WidgetsCreateField = Literal[
     "y_axis_coord",
     "y_axis_metric",
 ]
+
 WidgetsDestroyField = Literal[
     "all",
     "chart_model",
@@ -10304,6 +10650,7 @@ WidgetsDestroyField = Literal[
     "y_axis_coord",
     "y_axis_metric",
 ]
+
 WidgetsListField = Literal[
     "all",
     "chart_model",
@@ -10329,6 +10676,7 @@ WidgetsListField = Literal[
     "y_axis_coord",
     "y_axis_metric",
 ]
+
 WidgetsPartialUpdateField = Literal[
     "all",
     "chart_model",
@@ -10354,6 +10702,7 @@ WidgetsPartialUpdateField = Literal[
     "y_axis_coord",
     "y_axis_metric",
 ]
+
 WidgetsRetrieveField = Literal[
     "all",
     "chart_model",
@@ -10379,6 +10728,7 @@ WidgetsRetrieveField = Literal[
     "y_axis_coord",
     "y_axis_metric",
 ]
+
 WorkItemCommentsUpsertField = Literal[
     "access",
     "actor_id",
@@ -10394,6 +10744,7 @@ WorkItemCommentsUpsertField = Literal[
     "id",
     "work_item_id",
 ]
+
 WorkItemPropertiesCreateField = Literal[
     "all",
     "created_at",
@@ -10414,6 +10765,7 @@ WorkItemPropertiesCreateField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemPropertiesDestroyField = Literal[
     "all",
     "created_at",
@@ -10434,6 +10786,7 @@ WorkItemPropertiesDestroyField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemPropertiesListField = Literal[
     "all",
     "created_at",
@@ -10454,6 +10807,7 @@ WorkItemPropertiesListField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemPropertiesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -10474,6 +10828,7 @@ WorkItemPropertiesPartialUpdateField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemPropertiesRetrieveField = Literal[
     "all",
     "created_at",
@@ -10494,6 +10849,7 @@ WorkItemPropertiesRetrieveField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemPropertyContextsCreateField = Literal[
     "all",
     "applies_to_all_projects",
@@ -10513,6 +10869,7 @@ WorkItemPropertyContextsCreateField = Literal[
     "settings",
     "sort_order",
 ]
+
 WorkItemPropertyContextsDestroyField = Literal[
     "all",
     "applies_to_all_projects",
@@ -10532,6 +10889,7 @@ WorkItemPropertyContextsDestroyField = Literal[
     "settings",
     "sort_order",
 ]
+
 WorkItemPropertyContextsListField = Literal[
     "all",
     "applies_to_all_projects",
@@ -10551,6 +10909,7 @@ WorkItemPropertyContextsListField = Literal[
     "settings",
     "sort_order",
 ]
+
 WorkItemPropertyContextsPartialUpdateField = Literal[
     "all",
     "applies_to_all_projects",
@@ -10570,6 +10929,7 @@ WorkItemPropertyContextsPartialUpdateField = Literal[
     "settings",
     "sort_order",
 ]
+
 WorkItemPropertyContextsRetrieveField = Literal[
     "all",
     "applies_to_all_projects",
@@ -10589,6 +10949,7 @@ WorkItemPropertyContextsRetrieveField = Literal[
     "settings",
     "sort_order",
 ]
+
 WorkItemRelationDefinitionsCreateField = Literal[
     "all",
     "color",
@@ -10606,6 +10967,7 @@ WorkItemRelationDefinitionsCreateField = Literal[
     "outward",
     "sort_order",
 ]
+
 WorkItemRelationDefinitionsDestroyField = Literal[
     "all",
     "color",
@@ -10623,6 +10985,7 @@ WorkItemRelationDefinitionsDestroyField = Literal[
     "outward",
     "sort_order",
 ]
+
 WorkItemRelationDefinitionsListField = Literal[
     "all",
     "color",
@@ -10640,6 +11003,7 @@ WorkItemRelationDefinitionsListField = Literal[
     "outward",
     "sort_order",
 ]
+
 WorkItemRelationDefinitionsPartialUpdateField = Literal[
     "all",
     "color",
@@ -10657,6 +11021,7 @@ WorkItemRelationDefinitionsPartialUpdateField = Literal[
     "outward",
     "sort_order",
 ]
+
 WorkItemRelationDefinitionsRetrieveField = Literal[
     "all",
     "color",
@@ -10674,6 +11039,7 @@ WorkItemRelationDefinitionsRetrieveField = Literal[
     "outward",
     "sort_order",
 ]
+
 WorkItemTypePropertiesListField = Literal[
     "all",
     "created_at",
@@ -10694,6 +11060,7 @@ WorkItemTypePropertiesListField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemTypePropertiesRetrieveField = Literal[
     "all",
     "created_at",
@@ -10714,6 +11081,7 @@ WorkItemTypePropertiesRetrieveField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkItemTypesCreateField = Literal[
     "all",
     "created_at",
@@ -10726,6 +11094,7 @@ WorkItemTypesCreateField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesDestroyField = Literal[
     "all",
     "created_at",
@@ -10738,6 +11107,7 @@ WorkItemTypesDestroyField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesEnableField = Literal[
     "all",
     "created_at",
@@ -10750,6 +11120,7 @@ WorkItemTypesEnableField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesListField = Literal[
     "all",
     "created_at",
@@ -10762,6 +11133,7 @@ WorkItemTypesListField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesMarkDefaultField = Literal[
     "all",
     "created_at",
@@ -10774,6 +11146,7 @@ WorkItemTypesMarkDefaultField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -10786,6 +11159,7 @@ WorkItemTypesPartialUpdateField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemTypesRetrieveField = Literal[
     "all",
     "created_at",
@@ -10798,6 +11172,7 @@ WorkItemTypesRetrieveField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkItemsArchiveField = Literal[
     "all",
     "archived_at",
@@ -10823,6 +11198,7 @@ WorkItemsArchiveField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsCreateField = Literal[
     "all",
     "archived_at",
@@ -10848,6 +11224,7 @@ WorkItemsCreateField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsDestroyField = Literal[
     "all",
     "archived_at",
@@ -10873,6 +11250,7 @@ WorkItemsDestroyField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsListField = Literal[
     "all",
     "archived_at",
@@ -10905,6 +11283,7 @@ WorkItemsListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 WorkItemsPartialUpdateField = Literal[
     "all",
     "archived_at",
@@ -10930,15 +11309,20 @@ WorkItemsPartialUpdateField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsRetrieveField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "custom_fields",
-    "description_html",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
@@ -10951,19 +11335,28 @@ WorkItemsRetrieveField = Literal[
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
+
 WorkItemsRetrieveByIdentifierField = Literal[
     "all",
     "archived_at",
     "assignee_ids",
+    "completed_at",
     "created_at",
     "created_by_id",
     "custom_fields",
     "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
     "id",
     "identifier",
     "is_draft",
@@ -10976,11 +11369,15 @@ WorkItemsRetrieveByIdentifierField = Literal[
     "priority",
     "project_id",
     "sequence_id",
+    "sort_order",
     "start_date",
     "state_id",
     "target_date",
     "type_id",
+    "updated_at",
+    "updated_by_id",
 ]
+
 WorkItemsUnarchiveField = Literal[
     "all",
     "archived_at",
@@ -11006,6 +11403,7 @@ WorkItemsUnarchiveField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsUpsertField = Literal[
     "all",
     "archived_at",
@@ -11031,6 +11429,7 @@ WorkItemsUpsertField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkItemsUseField = Literal[
     "all",
     "archived_at",
@@ -11056,6 +11455,7 @@ WorkItemsUseField = Literal[
     "target_date",
     "type_id",
 ]
+
 WorkflowStatesCreateField = Literal[
     "all",
     "allow_issue_creation",
@@ -11067,6 +11467,7 @@ WorkflowStatesCreateField = Literal[
     "type",
     "workflow_id",
 ]
+
 WorkflowStatesDestroyField = Literal[
     "all",
     "allow_issue_creation",
@@ -11078,6 +11479,7 @@ WorkflowStatesDestroyField = Literal[
     "type",
     "workflow_id",
 ]
+
 WorkflowStatesListField = Literal[
     "all",
     "allow_issue_creation",
@@ -11089,6 +11491,7 @@ WorkflowStatesListField = Literal[
     "type",
     "workflow_id",
 ]
+
 WorkflowStatesPartialUpdateField = Literal[
     "all",
     "allow_issue_creation",
@@ -11100,6 +11503,7 @@ WorkflowStatesPartialUpdateField = Literal[
     "type",
     "workflow_id",
 ]
+
 WorkflowStatesRetrieveField = Literal[
     "all",
     "allow_issue_creation",
@@ -11111,6 +11515,7 @@ WorkflowStatesRetrieveField = Literal[
     "type",
     "workflow_id",
 ]
+
 WorkflowTransitionsCreateField = Literal[
     "all",
     "created_at",
@@ -11122,6 +11527,7 @@ WorkflowTransitionsCreateField = Literal[
     "transition_state_id",
     "workflow_state_id",
 ]
+
 WorkflowTransitionsDestroyField = Literal[
     "all",
     "created_at",
@@ -11133,6 +11539,7 @@ WorkflowTransitionsDestroyField = Literal[
     "transition_state_id",
     "workflow_state_id",
 ]
+
 WorkflowTransitionsListField = Literal[
     "all",
     "created_at",
@@ -11144,6 +11551,7 @@ WorkflowTransitionsListField = Literal[
     "transition_state_id",
     "workflow_state_id",
 ]
+
 WorkflowTransitionsPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11155,6 +11563,7 @@ WorkflowTransitionsPartialUpdateField = Literal[
     "transition_state_id",
     "workflow_state_id",
 ]
+
 WorkflowTransitionsRetrieveField = Literal[
     "all",
     "created_at",
@@ -11166,6 +11575,7 @@ WorkflowTransitionsRetrieveField = Literal[
     "transition_state_id",
     "workflow_state_id",
 ]
+
 WorkflowsCreateField = Literal[
     "all",
     "created_at",
@@ -11177,6 +11587,7 @@ WorkflowsCreateField = Literal[
     "name",
     "work_item_type_ids",
 ]
+
 WorkflowsDestroyField = Literal[
     "all",
     "created_at",
@@ -11188,6 +11599,7 @@ WorkflowsDestroyField = Literal[
     "name",
     "work_item_type_ids",
 ]
+
 WorkflowsListField = Literal[
     "all",
     "created_at",
@@ -11199,6 +11611,7 @@ WorkflowsListField = Literal[
     "name",
     "work_item_type_ids",
 ]
+
 WorkflowsPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11210,6 +11623,7 @@ WorkflowsPartialUpdateField = Literal[
     "name",
     "work_item_type_ids",
 ]
+
 WorkflowsRetrieveField = Literal[
     "all",
     "created_at",
@@ -11221,6 +11635,7 @@ WorkflowsRetrieveField = Literal[
     "name",
     "work_item_type_ids",
 ]
+
 WorklogsCreateField = Literal[
     "all",
     "created_at",
@@ -11232,6 +11647,7 @@ WorklogsCreateField = Literal[
     "updated_at",
     "work_item_id",
 ]
+
 WorklogsDestroyField = Literal[
     "all",
     "created_at",
@@ -11243,6 +11659,7 @@ WorklogsDestroyField = Literal[
     "updated_at",
     "work_item_id",
 ]
+
 WorklogsListField = Literal[
     "all",
     "created_at",
@@ -11254,6 +11671,7 @@ WorklogsListField = Literal[
     "updated_at",
     "work_item_id",
 ]
+
 WorklogsPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11265,6 +11683,7 @@ WorklogsPartialUpdateField = Literal[
     "updated_at",
     "work_item_id",
 ]
+
 WorklogsRetrieveField = Literal[
     "all",
     "created_at",
@@ -11276,6 +11695,7 @@ WorklogsRetrieveField = Literal[
     "updated_at",
     "work_item_id",
 ]
+
 WorkspaceAutomationActivitiesListField = Literal[
     "actor_id",
     "all",
@@ -11296,6 +11716,7 @@ WorkspaceAutomationActivitiesListField = Literal[
     "old_value",
     "verb",
 ]
+
 WorkspaceAutomationActivitiesRetrieveField = Literal[
     "actor_id",
     "all",
@@ -11316,6 +11737,7 @@ WorkspaceAutomationActivitiesRetrieveField = Literal[
     "old_value",
     "verb",
 ]
+
 WorkspaceAutomationEdgesCreateField = Literal[
     "all",
     "created_at",
@@ -11327,6 +11749,7 @@ WorkspaceAutomationEdgesCreateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationEdgesDestroyField = Literal[
     "all",
     "created_at",
@@ -11338,6 +11761,7 @@ WorkspaceAutomationEdgesDestroyField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationEdgesListField = Literal[
     "all",
     "created_at",
@@ -11349,6 +11773,7 @@ WorkspaceAutomationEdgesListField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationEdgesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11360,6 +11785,7 @@ WorkspaceAutomationEdgesPartialUpdateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationEdgesRetrieveField = Literal[
     "all",
     "created_at",
@@ -11371,6 +11797,7 @@ WorkspaceAutomationEdgesRetrieveField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationNodesCreateField = Literal[
     "all",
     "config",
@@ -11386,6 +11813,7 @@ WorkspaceAutomationNodesCreateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationNodesDestroyField = Literal[
     "all",
     "config",
@@ -11401,6 +11829,7 @@ WorkspaceAutomationNodesDestroyField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationNodesListField = Literal[
     "all",
     "config",
@@ -11416,6 +11845,7 @@ WorkspaceAutomationNodesListField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationNodesPartialUpdateField = Literal[
     "all",
     "config",
@@ -11431,6 +11861,7 @@ WorkspaceAutomationNodesPartialUpdateField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationNodesRetrieveField = Literal[
     "all",
     "config",
@@ -11446,6 +11877,7 @@ WorkspaceAutomationNodesRetrieveField = Literal[
     "updated_at",
     "version_id",
 ]
+
 WorkspaceAutomationsCreateField = Literal[
     "all",
     "bot_user_id",
@@ -11464,6 +11896,7 @@ WorkspaceAutomationsCreateField = Literal[
     "status",
     "updated_at",
 ]
+
 WorkspaceAutomationsDestroyField = Literal[
     "all",
     "bot_user_id",
@@ -11482,6 +11915,7 @@ WorkspaceAutomationsDestroyField = Literal[
     "status",
     "updated_at",
 ]
+
 WorkspaceAutomationsListField = Literal[
     "all",
     "bot_user_id",
@@ -11500,6 +11934,7 @@ WorkspaceAutomationsListField = Literal[
     "status",
     "updated_at",
 ]
+
 WorkspaceAutomationsPartialUpdateField = Literal[
     "all",
     "bot_user_id",
@@ -11518,6 +11953,7 @@ WorkspaceAutomationsPartialUpdateField = Literal[
     "status",
     "updated_at",
 ]
+
 WorkspaceAutomationsRetrieveField = Literal[
     "all",
     "bot_user_id",
@@ -11536,8 +11972,11 @@ WorkspaceAutomationsRetrieveField = Literal[
     "status",
     "updated_at",
 ]
+
 WorkspaceMembersListField = Literal["all", "id", "member_id", "role"]
+
 WorkspaceMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
+
 WorkspacePagesCreateField = Literal[
     "access",
     "all",
@@ -11560,6 +11999,7 @@ WorkspacePagesCreateField = Literal[
     "sort_order",
     "view_props",
 ]
+
 WorkspacePagesDestroyField = Literal[
     "access",
     "all",
@@ -11582,6 +12022,7 @@ WorkspacePagesDestroyField = Literal[
     "sort_order",
     "view_props",
 ]
+
 WorkspacePagesListField = Literal[
     "access",
     "all",
@@ -11604,6 +12045,7 @@ WorkspacePagesListField = Literal[
     "sort_order",
     "view_props",
 ]
+
 WorkspacePagesPartialUpdateField = Literal[
     "access",
     "all",
@@ -11626,6 +12068,7 @@ WorkspacePagesPartialUpdateField = Literal[
     "sort_order",
     "view_props",
 ]
+
 WorkspacePagesRetrieveField = Literal[
     "access",
     "all",
@@ -11648,6 +12091,7 @@ WorkspacePagesRetrieveField = Literal[
     "sort_order",
     "view_props",
 ]
+
 WorkspaceRunActivitiesListField = Literal[
     "actor_id",
     "agent_run_id",
@@ -11666,6 +12110,7 @@ WorkspaceRunActivitiesListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 WorkspaceViewsCreateField = Literal[
     "access",
     "all",
@@ -11685,6 +12130,7 @@ WorkspaceViewsCreateField = Literal[
     "query",
     "sort_order",
 ]
+
 WorkspaceViewsDestroyField = Literal[
     "access",
     "all",
@@ -11704,6 +12150,7 @@ WorkspaceViewsDestroyField = Literal[
     "query",
     "sort_order",
 ]
+
 WorkspaceViewsListField = Literal[
     "access",
     "all",
@@ -11723,6 +12170,7 @@ WorkspaceViewsListField = Literal[
     "query",
     "sort_order",
 ]
+
 WorkspaceViewsPartialUpdateField = Literal[
     "access",
     "all",
@@ -11742,6 +12190,7 @@ WorkspaceViewsPartialUpdateField = Literal[
     "query",
     "sort_order",
 ]
+
 WorkspaceViewsRetrieveField = Literal[
     "access",
     "all",
@@ -11761,6 +12210,7 @@ WorkspaceViewsRetrieveField = Literal[
     "query",
     "sort_order",
 ]
+
 WorkspaceWorkItemPropertiesCreateField = Literal[
     "all",
     "created_at",
@@ -11781,6 +12231,7 @@ WorkspaceWorkItemPropertiesCreateField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemPropertiesDestroyField = Literal[
     "all",
     "created_at",
@@ -11801,6 +12252,7 @@ WorkspaceWorkItemPropertiesDestroyField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemPropertiesListField = Literal[
     "all",
     "created_at",
@@ -11821,6 +12273,7 @@ WorkspaceWorkItemPropertiesListField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemPropertiesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11841,6 +12294,7 @@ WorkspaceWorkItemPropertiesPartialUpdateField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemPropertiesRetrieveField = Literal[
     "all",
     "created_at",
@@ -11861,6 +12315,7 @@ WorkspaceWorkItemPropertiesRetrieveField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemTemplatesCreateField = Literal[
     "all",
     "created_at",
@@ -11879,6 +12334,7 @@ WorkspaceWorkItemTemplatesCreateField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 WorkspaceWorkItemTemplatesDestroyField = Literal[
     "all",
     "created_at",
@@ -11897,6 +12353,7 @@ WorkspaceWorkItemTemplatesDestroyField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 WorkspaceWorkItemTemplatesListField = Literal[
     "all",
     "created_at",
@@ -11915,6 +12372,7 @@ WorkspaceWorkItemTemplatesListField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 WorkspaceWorkItemTemplatesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -11933,6 +12391,7 @@ WorkspaceWorkItemTemplatesPartialUpdateField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 WorkspaceWorkItemTemplatesRetrieveField = Literal[
     "all",
     "created_at",
@@ -11951,6 +12410,7 @@ WorkspaceWorkItemTemplatesRetrieveField = Literal[
     "updated_by_id",
     "workspace_id",
 ]
+
 WorkspaceWorkItemTypePropertiesListField = Literal[
     "all",
     "created_at",
@@ -11971,6 +12431,7 @@ WorkspaceWorkItemTypePropertiesListField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemTypePropertiesRetrieveField = Literal[
     "all",
     "created_at",
@@ -11991,6 +12452,7 @@ WorkspaceWorkItemTypePropertiesRetrieveField = Literal[
     "settings",
     "validation_rules",
 ]
+
 WorkspaceWorkItemTypesCreateField = Literal[
     "all",
     "created_at",
@@ -12003,6 +12465,7 @@ WorkspaceWorkItemTypesCreateField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemTypesDestroyField = Literal[
     "all",
     "created_at",
@@ -12015,6 +12478,7 @@ WorkspaceWorkItemTypesDestroyField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemTypesListField = Literal[
     "all",
     "created_at",
@@ -12027,6 +12491,7 @@ WorkspaceWorkItemTypesListField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemTypesMarkDefaultField = Literal[
     "all",
     "created_at",
@@ -12039,6 +12504,7 @@ WorkspaceWorkItemTypesMarkDefaultField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemTypesPartialUpdateField = Literal[
     "all",
     "created_at",
@@ -12051,6 +12517,7 @@ WorkspaceWorkItemTypesPartialUpdateField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemTypesRetrieveField = Literal[
     "all",
     "created_at",
@@ -12063,6 +12530,7 @@ WorkspaceWorkItemTypesRetrieveField = Literal[
     "logo_props",
     "name",
 ]
+
 WorkspaceWorkItemsListField = Literal[
     "all",
     "archived_at",
@@ -12095,6 +12563,7 @@ WorkspaceWorkItemsListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+
 WorkspacesRetrieveField = Literal[
     "all",
     "created_at",
@@ -12107,54 +12576,85 @@ WorkspacesRetrieveField = Literal[
     "timezone",
     "updated_at",
 ]
+
 ActivitiesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 AssetsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 AttachmentsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 AuditLogsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 CommentsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 CustomerPropertiesListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 CustomerRequestsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 CustomersListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 CyclesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+
 DashboardsListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
+
 EstimatePointsListOrderBy = Literal["-created_at", "-id", "-key", "created_at", "id", "key"]
+
 EstimatesListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 GroupSyncProjectMappingsListOrderBy = Literal[
     "-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"
 ]
+
 GroupSyncWorkspaceMappingsListOrderBy = Literal[
     "-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"
 ]
+
 InitiativeLabelsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 InitiativesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 IntakesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 LabelsListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+
 LinksListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 MembersListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 MilestonesListOrderBy = Literal[
     "-created_at", "-id", "-target_date", "created_at", "id", "target_date"
 ]
+
 ModulesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+
 PagesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+
 PermissionSchemesListOrderBy = Literal[
     "-id", "-name", "-namespace", "-sort_order", "id", "name", "namespace", "sort_order"
 ]
+
 ProjectAutomationActivitiesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ProjectAutomationEdgesListOrderBy = Literal[
     "-created_at", "-execution_order", "-id", "created_at", "execution_order", "id"
 ]
+
 ProjectAutomationNodesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ProjectAutomationsListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 ProjectMembersListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ProjectPagesListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
+
 ProjectViewsListOrderBy = Literal[
     "-created_at",
     "-id",
@@ -12165,14 +12665,21 @@ ProjectViewsListOrderBy = Literal[
     "sort_order",
     "updated_at",
 ]
+
 ProjectWorkItemTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ProjectsListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 ReleaseCommentsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ReleaseLabelsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 ReleaseLinksListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 ReleaseTagsListOrderBy = Literal["-created_at", "-id", "-version", "created_at", "id", "version"]
+
 ReleasesListOrderBy = Literal[
     "-created_at",
     "-id",
@@ -12185,33 +12692,49 @@ ReleasesListOrderBy = Literal[
     "release_date",
     "target_date",
 ]
+
 RolesListOrderBy = Literal[
     "-id", "-level", "-name", "-namespace", "id", "level", "name", "namespace"
 ]
+
 RunActivitiesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 RunsListOrderBy = Literal["-created_at", "-id", "-updated_at", "created_at", "id", "updated_at"]
+
 StatesListOrderBy = Literal["-created_at", "-id", "-sequence", "created_at", "id", "sequence"]
+
 StickiesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+
 TeamspacesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 UserAssetsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WebhookLogsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WebhooksListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WidgetsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkItemPropertiesListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkItemPropertyContextsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkItemPropertyOptionsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkItemTypePropertiesListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkItemTypesListOrderBy = Literal[
     "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
 ]
+
 WorkItemsListOrderBy = Literal[
     "-archived_at",
     "-completed_at",
@@ -12244,37 +12767,55 @@ WorkItemsListOrderBy = Literal[
     "target_date",
     "updated_at",
 ]
+
 WorkflowStatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkflowTransitionsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkflowsListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 WorklogsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspaceAutomationActivitiesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspaceAutomationEdgesListOrderBy = Literal[
     "-created_at", "-execution_order", "-id", "created_at", "execution_order", "id"
 ]
+
 WorkspaceAutomationNodesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspaceAutomationsListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+
 WorkspaceMembersListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspacePagesListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
+
 WorkspaceRunActivitiesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspaceViewsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkspaceWorkItemPropertiesListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkspaceWorkItemPropertyOptionsListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkspaceWorkItemTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
 WorkspaceWorkItemTypePropertiesListOrderBy = Literal[
     "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
 ]
+
 WorkspaceWorkItemTypesListOrderBy = Literal[
     "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
 ]
+
 WorkspaceWorkItemsListOrderBy = Literal[
     "-archived_at",
     "-completed_at",
@@ -12305,6 +12846,379 @@ WorkspaceWorkItemsListOrderBy = Literal[
     "target_date",
     "updated_at",
 ]
+
+ProjectPageTemplatesCreateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectPageTemplatesDestroyField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectPageTemplatesListField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectPageTemplatesPartialUpdateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectPageTemplatesRetrieveField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+WorkspacePageTemplatesCreateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+WorkspacePageTemplatesDestroyField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+WorkspacePageTemplatesListField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+WorkspacePageTemplatesPartialUpdateField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+WorkspacePageTemplatesRetrieveField = Literal[
+    "all",
+    "created_at",
+    "created_by_id",
+    "description_html",
+    "id",
+    "is_published",
+    "name",
+    "page_count",
+    "project_id",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectPageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
+WorkspacePageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
+ProjectTemplatesCopyField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesCreateField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesDestroyField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesListField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesPartialUpdateField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesRetrieveField = Literal[
+    "all",
+    "category_ids",
+    "created_at",
+    "created_by_id",
+    "description",
+    "description_html",
+    "id",
+    "is_published",
+    "is_verified",
+    "name",
+    "short_description",
+    "short_id",
+    "slug",
+    "template_data",
+    "template_type",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+
+ProjectTemplatesUseField = Literal[
+    "all",
+    "archive_in",
+    "archived_at",
+    "close_in",
+    "cover_image",
+    "cover_image_url",
+    "created_at",
+    "created_by_id",
+    "cycle_view",
+    "default_assignee_id",
+    "default_state_id",
+    "description",
+    "description_html",
+    "emoji",
+    "estimate_id",
+    "external_id",
+    "external_source",
+    "guest_view_all_features",
+    "icon_prop",
+    "id",
+    "identifier",
+    "intake_view",
+    "is_issue_type_enabled",
+    "is_time_tracking_enabled",
+    "issue_views_view",
+    "logo_props",
+    "module_view",
+    "name",
+    "network",
+    "page_view",
+    "priority",
+    "project_lead_id",
+    "start_date",
+    "state_id",
+    "target_date",
+    "timezone",
+    "updated_at",
+    "updated_by_id",
+]
+
+ProjectTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 
 
 class ActivitiesListFilters(TypedDict, total=False):
@@ -12739,6 +13653,7 @@ class WorkItemsListFilters(TypedDict, total=False):
     release_id: str
     release_id__in: Sequence[str]
     search: str
+    search_mode: str
     sequence_id: int
     start_date__gte: str
     start_date__lte: str
@@ -12949,6 +13864,7 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     release_id: str
     release_id__in: Sequence[str]
     search: str
+    search_mode: str
     sequence_id: int
     start_date__gte: str
     start_date__lte: str
@@ -12964,222 +13880,6 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     updated_at__lte: str
 
 
-ProjectPageTemplatesCreateField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-ProjectPageTemplatesDestroyField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-ProjectPageTemplatesListField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-ProjectPageTemplatesPartialUpdateField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-ProjectPageTemplatesRetrieveField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-WorkspacePageTemplatesCreateField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-WorkspacePageTemplatesDestroyField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-WorkspacePageTemplatesListField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-WorkspacePageTemplatesPartialUpdateField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-WorkspacePageTemplatesRetrieveField = Literal[
-    "all",
-    "created_at",
-    "created_by_id",
-    "description_html",
-    "id",
-    "is_published",
-    "name",
-    "page_count",
-    "project_id",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-
-ProjectPageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
-
-
-WorkspacePageTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
-
-
 class ProjectPageTemplatesListFilters(TypedDict, total=False):
     is_published: bool
     name: str
@@ -13193,176 +13893,6 @@ class WorkspacePageTemplatesListFilters(TypedDict, total=False):
     scope: str
     search: str
     short_id: str
-
-
-ProjectTemplatesCopyField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesCreateField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesDestroyField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesListField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesPartialUpdateField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesRetrieveField = Literal[
-    "all",
-    "category_ids",
-    "created_at",
-    "created_by_id",
-    "description",
-    "description_html",
-    "id",
-    "is_published",
-    "is_verified",
-    "name",
-    "short_description",
-    "short_id",
-    "slug",
-    "template_data",
-    "template_type",
-    "updated_at",
-    "updated_by_id",
-    "workspace_id",
-]
-
-ProjectTemplatesUseField = Literal[
-    "all",
-    "archive_in",
-    "archived_at",
-    "close_in",
-    "cover_image",
-    "cover_image_url",
-    "created_at",
-    "created_by_id",
-    "cycle_view",
-    "default_assignee_id",
-    "default_state_id",
-    "description",
-    "description_html",
-    "emoji",
-    "estimate_id",
-    "external_id",
-    "external_source",
-    "guest_view_all_features",
-    "icon_prop",
-    "id",
-    "identifier",
-    "intake_view",
-    "is_issue_type_enabled",
-    "is_time_tracking_enabled",
-    "issue_views_view",
-    "logo_props",
-    "module_view",
-    "name",
-    "network",
-    "page_view",
-    "priority",
-    "project_lead_id",
-    "start_date",
-    "state_id",
-    "target_date",
-    "timezone",
-    "updated_at",
-    "updated_by_id",
-]
-
-ProjectTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 
 
 class ProjectTemplatesListFilters(TypedDict, total=False):

@@ -210,3 +210,15 @@ def test_count_can_require_pql_confirmation(workspace_work_items, confirmed):
         with pytest.raises(ValueError, match="did not confirm the PQL filter"):
             workspace_work_items.count("acme", **kwargs)
     assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_list_passes_opt_in_search_mode(workspace_work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    workspace_work_items.list("acme", search="ENG-12", search_mode="full")
+    workspace_work_items.list("acme", search="ENG-12")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "search": ["ENG-12"],
+        "search_mode": ["full"],
+    }
+    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}

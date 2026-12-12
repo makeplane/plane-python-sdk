@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import responses
 
-from plane.api.v2 import V2Namespace
+from plane.api.v2 import PlaneAPIError, PQLConfirmationError, V2Namespace
 from plane.api.v2._kernel.errors import FieldNotRequested
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_items import WorkItems
@@ -23,6 +23,7 @@ from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
 from plane.config import Configuration
+from plane.errors import PlaneError
 from plane.models.v2.work_items import (
     CreateWorkItem,
     CreateWorkItemAttachment,
@@ -924,15 +925,56 @@ def test_fetched_work_item_reaches_every_child(config: Configuration) -> None:
         assert hasattr(item, child), f"LoadedWorkItem is missing {child}"
 
 
-@responses.activate
-def test_list_requires_confirmation_when_the_caller_opts_in(work_items):
-    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
-    with pytest.raises(ValueError, match="did not confirm the PQL filter"):
-        work_items.list("acme", "ENG", pql='priority = "urgent"', require_pql_confirmation=True)
+@pytest.fixture(params=["project", "workspace"])
+def pql_listing(config, request):
+    workspaces = V2Namespace(config).workspaces
+    if request.param == "workspace":
+        return (
+            workspaces.work_items.list,
+            ("acme",),
+            "https://api.example.com/api/v2/workspaces/acme/work-items/",
+        )
+    return workspaces.projects.work_items.list, ("acme", "ENG"), f"{BASE}/"
 
 
 @responses.activate
-def test_list_preserves_expansions_with_sparse_fields(work_items):
+def test_list_requires_confirmation_when_the_caller_opts_in(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, json={"data": [], "pagination": {"style": "offset"}})
+    with pytest.raises(PlaneError, match="did not confirm the PQL filter") as error:
+        list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True)
+
+    assert isinstance(error.value, PQLConfirmationError)
+    assert isinstance(error.value, ValueError)
+    assert error.value.status_code is None
+
+
+@responses.activate
+def test_list_accepts_a_confirmed_filter(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(
+        url,
+        json={"data": [], "pagination": {"style": "offset"}},
+        headers={"X-Plane-PQL-Applied": "true"},
+    )
+
+    assert list_items(*scope, pql='priority = "urgent"', require_pql_confirmation=True).data == []
+
+
+@responses.activate
+def test_list_keeps_the_api_error_when_a_filter_request_fails(pql_listing):
+    list_items, scope, url = pql_listing
+    responses.get(url, status=400, json={"code": "invalid_request", "detail": "Invalid PQL."})
+
+    with pytest.raises(PlaneAPIError, match="Invalid PQL") as error:
+        list_items(*scope, pql="bad PQL", require_pql_confirmation=True)
+    assert error.value.status_code == 400
+
+
+@pytest.mark.parametrize("fields", [["id", "description_html"], "id, description_html"])
+@pytest.mark.parametrize("expand", [["state"], "state"])
+@responses.activate
+def test_list_preserves_expansions_with_sparse_fields(work_items, fields, expand):
     responses.get(
         f"{BASE}/",
         json={
@@ -950,8 +992,8 @@ def test_list_preserves_expansions_with_sparse_fields(work_items):
     result = work_items.list(
         "acme",
         "ENG",
-        fields=["id", "description_html"],
-        expand=["state"],
+        fields=fields,
+        expand=expand,
         pql='priority = "urgent"',
         require_pql_confirmation=True,
     )
@@ -987,3 +1029,76 @@ def test_milestone_filters_and_membership_fields_serialize(config, workspace_sco
         assert page.data[0].milestone_membership_id == "membership"
         query = parse_qs(urlsplit(responses.calls[-1].request.url).query)
         assert query == {"fields": ["id,milestone_membership_id"], **expected}
+
+
+@pytest.mark.parametrize("workspace_scope", [False, True])
+@pytest.mark.parametrize(
+    "selection",
+    [
+        ["completed_at"],
+        ["updated_at"],
+        ["estimate_point_id"],
+        ["description_html"],
+        ["completed_at", "updated_at", "estimate_point_id", "description_html"],
+    ],
+)
+@responses.activate
+def test_work_item_detail_projection(config, work_items, workspace_scope, selection):
+    from datetime import datetime
+    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
+
+    values = {
+        "completed_at": "2026-12-12T02:00:00Z",
+        "updated_at": "2026-12-12T02:30:00Z",
+        "estimate_point_id": "point-id",
+        "description_html": "<p>Saved</p>",
+    }
+    payload = {name: values[name] for name in selection}
+    if workspace_scope:
+        url = "https://api.example.com/api/v2/workspaces/acme/work-items/ENG-1/"
+    else:
+        url = f"{BASE}/work-item-id/"
+
+    def respond(request):
+        fields = parse_qs(urlsplit(request.url).query)["fields"][0].split(",")
+        assert fields == selection
+        return 200, {}, json.dumps({"id": "work-item-id", **payload})
+
+    responses.add_callback(responses.GET, url, callback=respond, content_type="application/json")
+    if workspace_scope:
+        row = WorkspaceWorkItems(V2Transport(config)).retrieve_by_identifier(
+            "acme", "ENG-1", fields=selection
+        )
+    else:
+        row = work_items.retrieve("acme", "ENG", "work-item-id", fields=selection)
+    assert row.id == "work-item-id"
+    assert row.model_fields_set == {"id", *selection}
+    assert len(responses.calls) == 1
+    for name, value in payload.items():
+        expected = datetime.fromisoformat(value) if name.endswith("_at") else value
+        assert getattr(row, name) == expected
+
+
+@responses.activate
+def test_retrieve_keeps_project_expand_with_sparse_fields(work_items: WorkItems) -> None:
+    project = {"id": "p1", "name": "Private engineering", "identifier": "ENG", "logo_props": {}}
+    responses.get(f"{BASE}/1/", json={"id": "1", "project_id": "p1", "project": project})
+    row = work_items.retrieve("acme", "ENG", "1", fields=["project_id"], expand=["project"])
+    assert row.project == project
+    assert row.project_id == "p1"
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": ["project_id"],
+        "expand": ["project"],
+    }
+
+
+@responses.activate
+def test_list_passes_opt_in_search_mode(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    work_items.list("acme", "ENG", search="ENG-12", search_mode="full")
+    work_items.list("acme", "ENG", search="ENG-12")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "search": ["ENG-12"],
+        "search_mode": ["full"],
+    }
+    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
