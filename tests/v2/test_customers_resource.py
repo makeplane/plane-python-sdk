@@ -7,7 +7,9 @@ import json
 
 import pytest
 import responses
+from pydantic import ValidationError
 
+from plane.api.v2 import PlaneAPIError
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.customers import Customers
 from plane.config import Configuration
@@ -15,6 +17,7 @@ from plane.models.v2.customers import (
     CreateCustomer,
     CreateCustomerPropertyValues,
     CreateCustomerRequest,
+    CustomerWorkItemManageRequest,
     UpdateCustomer,
     UpdateCustomerRequest,
 )
@@ -122,6 +125,78 @@ def test_work_items_bridge_rejects_empty_or_oversized_ids(customers: Customers) 
     assert len(responses.calls) == 0
 
 
+@responses.activate
+def test_work_items_manage_posts_both_sides_and_returns_affected_ids(customers: Customers) -> None:
+    url = f"{BASE}/cu1/work-items/"
+    responses.post(url, json={"added": ["new"], "removed": ["direct"]})
+
+    result = customers.work_items.manage(
+        "acme",
+        "cu1",
+        CustomerWorkItemManageRequest(add=["new", "unknown"], remove=["direct", "request"]),
+    )
+
+    assert result.model_dump() == {"added": ["new"], "removed": ["direct"]}
+    [call] = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == {
+        "add": ["new", "unknown"],
+        "remove": ["direct", "request"],
+    }
+
+
+@responses.activate
+def test_customer_request_manage_work_items_posts_one_atomic_delta(customers: Customers) -> None:
+    responses.get(f"{BASE}/cu1/", json={"id": "cu1", "name": "Acme Inc"})
+    url = f"{BASE}/cu1/requests/cr1/work-items/"
+    responses.post(url, json={"added": ["new"], "removed": ["old"]})
+
+    customer = customers.retrieve("acme", "cu1")
+    result = customer.requests.manage_work_items(
+        "cr1", CustomerWorkItemManageRequest(add=["new"], remove=["old"])
+    )
+
+    assert result.model_dump() == {"added": ["new"], "removed": ["old"]}
+    _, call = responses.calls
+    assert (call.request.method, call.request.url) == ("POST", url)
+    assert json.loads(call.request.body) == {"add": ["new"], "remove": ["old"]}
+
+
+@pytest.mark.parametrize("side", ["add", "remove"])
+@responses.activate
+def test_combined_customer_bridges_reject_oversized_lists(customers, side):
+    data = CustomerWorkItemManageRequest(**{side: [f"wi-{i}" for i in range(101)]})
+    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
+        customers.work_items.manage("acme", "cu1", data)
+    with pytest.raises(ValueError, match=f"At most 100 ids for {side}"):
+        customers.requests.manage_work_items("acme", "cu1", "cr1", data)
+    assert not responses.calls
+
+
+@responses.activate
+def test_work_items_manage_preserves_api_error(customers: Customers) -> None:
+    responses.post(
+        f"{BASE}/cu1/work-items/",
+        status=403,
+        json={"status": 403, "code": "forbidden", "detail": "Permission denied."},
+    )
+
+    with pytest.raises(PlaneAPIError) as error:
+        customers.work_items.manage("acme", "cu1", CustomerWorkItemManageRequest(remove=["direct"]))
+
+    assert (error.value.status, error.value.code) == (403, "forbidden")
+    [call] = responses.calls
+    assert json.loads(call.request.body) == {"remove": ["direct"]}
+
+
+@responses.activate
+def test_work_items_manage_rejects_an_incomplete_response(customers: Customers) -> None:
+    responses.post(f"{BASE}/cu1/work-items/", json={"added": []})
+
+    with pytest.raises(ValidationError, match="removed"):
+        customers.work_items.manage("acme", "cu1", CustomerWorkItemManageRequest(remove=["direct"]))
+
+
 # -- Nested: requests -------------------------------------------------------------
 
 
@@ -213,3 +288,19 @@ def test_property_values_create_bulk_sets_and_returns_none(customers: Customers)
     body = json.loads(responses.calls[0].request.body)
     assert body == {"values": {"prop-1": ["Enterprise"]}}
     assert responses.calls[0].request.url == f"{BASE}/cu1/property-values/"
+
+
+@responses.activate
+def test_manage_all_customer_links_uses_one_explicit_post(customers: Customers) -> None:
+    from plane.models.v2.customers import CustomerWorkItemManageRequest
+
+    responses.post(
+        f"{BASE}/cu1/work-items/all-links/",
+        match=[responses.matchers.json_params_matcher({"add": ["new"], "remove": ["old"]})],
+        json={"added": ["new"], "removed": ["old"]},
+    )
+    result = customers.work_items.manage_all_links(
+        "acme", "cu1", CustomerWorkItemManageRequest(add=["new"], remove=["old"])
+    )
+    assert result.added == ["new"] and result.removed == ["old"]
+    assert len(responses.calls) == 1
