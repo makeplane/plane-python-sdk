@@ -5,10 +5,12 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from typing_extensions import TypedDict
 
+from ..work_item_properties import RichTextValue
 from .agent_runs import AgentRunLite
 from .milestones import Milestone
 
@@ -17,6 +19,36 @@ CommentAccess = Literal["INTERNAL", "EXTERNAL"]
 DependencyRelationType = Literal[
     "blocked_by", "blocking", "start_before", "start_after", "finish_before", "finish_after"
 ]
+
+
+class CustomFieldValueRow(BaseModel):
+    """Stored value row, returned when include_custom_field_rows is requested."""
+
+    id: str
+    value: str | bool | int | float | None
+    external_id: str | None = None
+    external_source: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class WorkItemCustomField(BaseModel):
+    """One entry from the name-keyed custom_fields map."""
+
+    id: str
+    value: JsonValue
+    value_detail: JsonValue = None
+    value_type: str | None = None
+    is_multi: bool = False
+    rows: list[CustomFieldValueRow] | None = None
+
+
+class CustomFieldSyncValue(BaseModel):
+    """A stored value and its paired external sync identifiers."""
+
+    value: str | bool | int | float | list[str] | RichTextValue
+    external_id: str
+    external_source: str
 
 
 class WorkItem(BaseModel):
@@ -53,6 +85,19 @@ class WorkItem(BaseModel):
     target_date: date | None = None
     type_id: str | None = None
     updated_at: datetime | None = None
+
+    def get_custom_field(self, selector: str) -> WorkItemCustomField | None:
+        """Read a typed custom field by definition UUID or API property name."""
+        fields = self.custom_fields or {}
+        try:
+            selector = str(UUID(selector))
+        except ValueError:
+            entry = fields.get(selector)
+            return WorkItemCustomField.model_validate(entry) if entry is not None else None
+        for entry in fields.values():
+            if isinstance(entry, dict) and entry.get("id") == selector:
+                return WorkItemCustomField.model_validate(entry)
+        return None
 
 
 class CreateWorkItem(BaseModel):

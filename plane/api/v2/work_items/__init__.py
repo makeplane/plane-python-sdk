@@ -181,12 +181,16 @@ class WorkItems(
         *,
         fields: Sequence[WorkItemsRetrieveField] | None = None,
         expand: Sequence[str] | None = None,
+        include_custom_field_rows: bool = False,
     ) -> LoadedWorkItem:
-        """Fetch by UUID. Prefer `ws.work_items.retrieve_by_identifier` when you
-        have the human-readable key (e.g. `"ENG-12"`) instead."""
+        """Fetch by UUID or human-readable key (e.g. `"ENG-12"`)."""
         row = self._retrieve(
             pk=work_item,
-            params={"fields": fields, "expand": expand},
+            params={
+                "fields": fields,
+                "expand": expand,
+                "include_custom_field_rows": "true" if include_custom_field_rows else None,
+            },
             slug=slug,
             project_id=project,
         )
@@ -244,6 +248,7 @@ class WorkItems(
         *,
         fields: Sequence[WorkItemsPartialUpdateField] | None = None,
         expand: Sequence[str] | None = None,
+        include_custom_field_rows: bool = False,
     ) -> LoadedWorkItem:
         if {"assignee_delta", "label_delta"} & data.model_fields_set:
             payload = self.transport.request(
@@ -256,7 +261,11 @@ class WorkItems(
         row = self._update(
             data,
             pk=work_item,
-            params={"fields": fields, "expand": expand},
+            params={
+                "fields": fields,
+                "expand": expand,
+                "include_custom_field_rows": "true" if include_custom_field_rows else None,
+            },
             slug=slug,
             project_id=project,
         )
