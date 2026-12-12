@@ -123,3 +123,15 @@ def test_retrieve_by_identifier_uses_the_readable_key_route(
 
     assert row.id == "w1"
     assert responses.calls[0].request.url.endswith("/work-items/ENG-12/")
+
+
+@responses.activate
+def test_list_passes_opt_in_search_mode(workspace_work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    workspace_work_items.list("acme", search="ENG-12", search_mode="full")
+    workspace_work_items.list("acme", search="ENG-12")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "search": ["ENG-12"],
+        "search_mode": ["full"],
+    }
+    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}

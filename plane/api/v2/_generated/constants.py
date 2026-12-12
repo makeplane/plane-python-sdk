@@ -12282,6 +12282,7 @@ class WorkItemsListFilters(TypedDict, total=False):
     release_id: str
     release_id__in: Sequence[str]
     search: str
+    search_mode: str
     sequence_id: int
     start_date__gte: str
     start_date__lte: str
@@ -12438,6 +12439,7 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     release_id: str
     release_id__in: Sequence[str]
     search: str
+    search_mode: str
     sequence_id: int
     start_date__gte: str
     start_date__lte: str

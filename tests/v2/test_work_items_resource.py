@@ -1037,3 +1037,15 @@ def test_retrieve_keeps_project_expand_with_sparse_fields(work_items: WorkItems)
         "fields": ["project_id"],
         "expand": ["project"],
     }
+
+
+@responses.activate
+def test_list_passes_opt_in_search_mode(work_items) -> None:
+    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
+    work_items.list("acme", "ENG", search="ENG-12", search_mode="full")
+    work_items.list("acme", "ENG", search="ENG-12")
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "search": ["ENG-12"],
+        "search_mode": ["full"],
+    }
+    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
