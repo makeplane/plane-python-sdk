@@ -14326,6 +14326,10 @@ class CommentsListFilters(TypedDict, total=False):
     search: str
 
 
+class CustomerPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
+
+
 class CustomerPropertiesListFilters(TypedDict, total=False):
     display_name: str
     is_active: bool
@@ -14658,6 +14662,10 @@ class WidgetsListFilters(TypedDict, total=False):
     search: str
 
 
+class WorkItemPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
+
+
 class WorkItemPropertiesListFilters(TypedDict, total=False):
     display_name: str
     external_id: str
@@ -14829,6 +14837,10 @@ class WorkspaceViewsListFilters(TypedDict, total=False):
     name: str
     owned_by_id: str
     search: str
+
+
+class WorkspaceWorkItemPropertiesDestroyFilters(TypedDict, total=False):
+    force: bool
 
 
 class WorkspaceWorkItemPropertiesListFilters(TypedDict, total=False):

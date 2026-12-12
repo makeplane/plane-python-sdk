@@ -411,3 +411,14 @@ def test_customer_work_item_listing_can_expand_and_skip_count(customers: Custome
     )
     page = customers.work_items.list("acme", "cu1", expand=("state",), count=False)
     assert page.data[0].id == "wi1"
+
+
+@responses.activate
+def test_property_values_list_scopes_one_definition(customers: Customers) -> None:
+    url = f"{BASE}/cu1/property-values/"
+    responses.get(
+        url, json={}, match=[responses.matchers.query_param_matcher({"property_id": "prop-1"})]
+    )
+
+    assert customers.property_values.list("acme", "cu1", property_id="prop-1").model_dump() == {}
+    assert len(responses.calls) == 1
