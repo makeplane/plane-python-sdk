@@ -17,6 +17,10 @@ class WhoAmI(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    first_name: str | None = None
+    last_name: str | None = None
+    avatar: str | None = None
+    avatar_url: str | None = None
     display_name: str | None = None
     email: str | None = None
     principal_kind: PrincipalKind | None = None

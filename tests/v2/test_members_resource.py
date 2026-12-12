@@ -2,6 +2,7 @@
 keyed on email not a row id."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -58,6 +59,54 @@ def test_project_members_list_passes_expand(project_members: ProjectMembers) -> 
     project_members.list("acme", "ENG", expand=["member"])
 
     assert "expand=member" in responses.calls[0].request.url
+
+
+@pytest.mark.parametrize("scope", ["workspace", "project"])
+@pytest.mark.parametrize("is_bot", [True, False, None])
+@responses.activate
+def test_roster_bot_filter_and_member_expansion(
+    scope: str,
+    is_bot: bool | None,
+    workspace_members: WorkspaceMembers,
+    project_members: ProjectMembers,
+) -> None:
+    base = WORKSPACE_BASE if scope == "workspace" else PROJECT_BASE
+    expanded = {"id": "u1", "display_name": "Roster member", "is_bot": is_bot is True}
+    responses.get(
+        f"{base}/",
+        json={
+            "data": [{"id": "m1", "member_id": "u1", "member": expanded}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    filters = {} if is_bot is None else {"is_bot": is_bot}
+    if scope == "workspace":
+        page = workspace_members.list("acme", expand=["member"], **filters)
+    else:
+        page = project_members.list("acme", "ENG", expand=["member"], **filters)
+
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {
+        "expand": ["member"],
+        **({} if is_bot is None else {"is_bot": [str(is_bot).lower()]}),
+    }
+    assert page.data[0].member == expanded
+    assert "email" not in page.data[0].model_dump()["member"]
+
+
+@responses.activate
+def test_project_members_list_forwards_membership_status(project_members: ProjectMembers) -> None:
+    responses.get(
+        f"{PROJECT_BASE}/",
+        json={"data": [{"id": "former", "member_id": "u1"}], "pagination": {"style": "offset"}},
+    )
+    page = project_members.list("acme", "ENG", status="inactive", search="Zoe", per_page=1)
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "status": ["inactive"],
+        "search": ["Zoe"],
+        "per_page": ["1"],
+    }
+    assert [member.id for member in page.data] == ["former"]
 
 
 def test_project_members_list_rejects_unknown_expand(project_members: ProjectMembers) -> None:
@@ -150,11 +199,11 @@ def test_workspace_members_has_no_detail_crud(workspace_members: WorkspaceMember
 def test_workspace_members_update_changes_role(workspace_members: WorkspaceMembers) -> None:
     responses.patch(f"{WORKSPACE_BASE}/m1/", json={"id": "m1", "member_id": "u1", "role": "guest"})
 
-    updated = workspace_members.update("acme", "m1", UpdateWorkspaceMember(role="guest"))
+    updated = workspace_members.update("acme", "m1", UpdateWorkspaceMember(role_id="r1"))
 
     assert updated.role == "guest"
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/m1/"
-    assert json.loads(responses.calls[0].request.body) == {"role": "guest"}
+    assert json.loads(responses.calls[0].request.body) == {"role_id": "r1"}
 
 
 @responses.activate
@@ -171,3 +220,21 @@ def test_remove_posts_to_remove_sub_path_keyed_by_email(
     body = json.loads(responses.calls[0].request.body)
     assert body == {"email": "gone@example.com", "remove_seat": True}
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/remove/"
+
+
+@responses.activate
+def test_resolve_workspace_role_change_target(workspace_members: WorkspaceMembers) -> None:
+    responses.get(
+        f"{WORKSPACE_BASE}/role-change-target/", json={"membership_id": "m1", "role_id": "r1"}
+    )
+    result = workspace_members.resolve_role_change_target("acme", member_id="u1", role_slug="guest")
+    assert result.membership_id == "m1"
+    assert result.role_id == "r1"
+    assert responses.calls[0].request.url.endswith("?member_id=u1&role_slug=guest")
+
+
+@responses.activate
+def test_update_project_member_by_role_id(project_members: ProjectMembers) -> None:
+    responses.patch(f"{PROJECT_BASE}/m1/", json={"id": "m1", "role": "custom"})
+    project_members.update("acme", "ENG", "m1", UpdateProjectMember(role_id="r1"))
+    assert json.loads(responses.calls[0].request.body) == {"role_id": "r1"}

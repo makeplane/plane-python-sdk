@@ -431,6 +431,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_members_list",
         "workspace_members_partial_update",
         "workspace_members_remove",
+        "workspace_members_role_change_target",
         "workspace_page_templates_create",
         "workspace_page_templates_destroy",
         "workspace_page_templates_list",
@@ -2860,11 +2861,21 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "project_members_create": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_destroy": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_list": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
-    "project_members_retrieve": frozenset(["all", "id", "member_id", "role"]),
+    "project_members_create": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_destroy": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_list": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_partial_update": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "project_members_retrieve": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
     "project_page_templates_create": frozenset(
         [
             "all",
@@ -4056,10 +4067,42 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "roles_list": frozenset(
-        ["all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"]
+        [
+            "all",
+            "based_on_id",
+            "created_at",
+            "description",
+            "id",
+            "is_system",
+            "level",
+            "name",
+            "namespace",
+            "permission_scheme_ids",
+            "permissions",
+            "slug",
+            "sort_order",
+            "status",
+            "updated_at",
+        ]
     ),
     "roles_retrieve": frozenset(
-        ["all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"]
+        [
+            "all",
+            "based_on_id",
+            "created_at",
+            "description",
+            "id",
+            "is_system",
+            "level",
+            "name",
+            "namespace",
+            "permission_scheme_ids",
+            "permissions",
+            "slug",
+            "sort_order",
+            "status",
+            "updated_at",
+        ]
     ),
     "run_activities_create": frozenset(
         [
@@ -6273,8 +6316,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
-    "workspace_members_list": frozenset(["all", "id", "member_id", "role"]),
-    "workspace_members_partial_update": frozenset(["all", "id", "member_id", "role"]),
+    "workspace_members_list": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
+    "workspace_members_partial_update": frozenset(
+        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+    ),
     "workspace_page_templates_create": frozenset(
         [
             "all",
@@ -9944,15 +9991,25 @@ ProjectAutomationsRetrieveField = Literal[
     "updated_at",
 ]
 
-ProjectMembersCreateField = Literal["all", "id", "member_id", "role"]
+ProjectMembersCreateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
-ProjectMembersDestroyField = Literal["all", "id", "member_id", "role"]
+ProjectMembersDestroyField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
-ProjectMembersListField = Literal["all", "id", "member_id", "role"]
+ProjectMembersListField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
-ProjectMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
+ProjectMembersPartialUpdateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
-ProjectMembersRetrieveField = Literal["all", "id", "member_id", "role"]
+ProjectMembersRetrieveField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
 ProjectPagesCreateField = Literal[
     "access",
@@ -10780,11 +10837,39 @@ ReleasesRetrieveField = Literal[
 ]
 
 RolesListField = Literal[
-    "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
+    "all",
+    "based_on_id",
+    "created_at",
+    "description",
+    "id",
+    "is_system",
+    "level",
+    "name",
+    "namespace",
+    "permission_scheme_ids",
+    "permissions",
+    "slug",
+    "sort_order",
+    "status",
+    "updated_at",
 ]
 
 RolesRetrieveField = Literal[
-    "all", "description", "id", "is_system", "level", "name", "namespace", "slug", "status"
+    "all",
+    "based_on_id",
+    "created_at",
+    "description",
+    "id",
+    "is_system",
+    "level",
+    "name",
+    "namespace",
+    "permission_scheme_ids",
+    "permissions",
+    "slug",
+    "sort_order",
+    "status",
+    "updated_at",
 ]
 
 RunActivitiesCreateField = Literal[
@@ -12829,9 +12914,13 @@ WorkspaceAutomationsRetrieveField = Literal[
     "updated_at",
 ]
 
-WorkspaceMembersListField = Literal["all", "id", "member_id", "role"]
+WorkspaceMembersListField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
-WorkspaceMembersPartialUpdateField = Literal["all", "id", "member_id", "role"]
+WorkspaceMembersPartialUpdateField = Literal[
+    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+]
 
 WorkspacePagesCreateField = Literal[
     "access",
@@ -14503,11 +14592,17 @@ class ProjectAutomationsListFilters(TypedDict, total=False):
 
 
 class ProjectMembersListFilters(TypedDict, total=False):
+    display_name: str
+    email: str
+    first_name: str
+    is_bot: bool
+    last_name: str
     member_id: str
     member_id__in: Sequence[str]
     role: str
     role__in: Sequence[str]
     search: str
+    status: str
 
 
 class ProjectPagesListFilters(TypedDict, total=False):
@@ -14593,6 +14688,7 @@ class RolesListFilters(TypedDict, total=False):
     namespace: str
     search: str
     slug: str
+    workspace_only: bool
 
 
 class RunActivitiesListFilters(TypedDict, total=False):
@@ -14800,11 +14896,17 @@ class WorkspaceAutomationsListFilters(TypedDict, total=False):
 
 
 class WorkspaceMembersListFilters(TypedDict, total=False):
+    display_name: str
+    email: str
+    first_name: str
+    is_bot: bool
+    last_name: str
     member_id: str
     member_id__in: Sequence[str]
     role: str
     role__in: Sequence[str]
     search: str
+    status: str
 
 
 class WorkspacePagesListFilters(TypedDict, total=False):
