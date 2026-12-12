@@ -63,7 +63,10 @@ class CycleWorkItems(
         add: Sequence[str] = (),
         remove: Sequence[str] = (),
     ) -> CycleWorkItemManageResult:
-        """Add and remove in one request. An ID present in both is removed."""
+        """Add and remove in one request. Removal wins on APIs with plane-ee #12148.
+
+        Earlier APIs add overlapping IDs back.
+        """
         if not add and not remove:
             raise ValueError("Provide at least one work item to add or remove.")
         return self._custom_action(
