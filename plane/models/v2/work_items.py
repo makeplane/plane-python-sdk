@@ -7,6 +7,7 @@ from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import TypedDict
 
 from .agent_runs import AgentRunLite
 from .milestones import Milestone
@@ -205,8 +206,8 @@ class WorkItemAttachment(BaseModel):
 
 class CreateWorkItemAttachment(BaseModel):
     """POST body. This registers the attachment's metadata (name, size, content
-    type); the returned `asset_url` is where the caller then uploads the file
-    itself, and a follow-up PATCH (`WorkItemAttachmentConfirm`) marks it uploaded."""
+    type); use `upload_data` for the signed storage POST. Confirm afterward with
+    `WorkItemAttachmentConfirm`."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -225,6 +226,13 @@ class WorkItemAttachmentConfirm(BaseModel):
     is_uploaded: bool | None = None
 
 
+class WorkItemAttachmentPresignedPost(TypedDict):
+    """Storage URL and signed multipart form fields."""
+
+    url: str
+    fields: dict[str, str]
+
+
 class WorkItemAttachmentUploadResult(BaseModel):
     """The real response to `POST .../attachments/`: the golden documents a bare
     `WorkItemAttachment`, but the live server returns `{upload_data, attachment}`."""
@@ -233,7 +241,7 @@ class WorkItemAttachmentUploadResult(BaseModel):
 
     asset_id: str
     asset_url: str
-    upload_data: dict[str, object]
+    upload_data: WorkItemAttachmentPresignedPost
     attachment: WorkItemAttachment
 
 
