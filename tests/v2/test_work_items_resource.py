@@ -907,3 +907,20 @@ def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
     ]})
     assert [row.id for row in search.search("acme", "ENG-3")] == ["1"]
     assert responses.calls[0].request.params == {"query": "ENG-3", "limit": "10"}
+
+
+@pytest.mark.parametrize("delta_field", ["assignee_delta", "label_delta"])
+@responses.activate
+def test_sparse_relation_delta_uses_one_patch(work_items: WorkItems, delta_field: str) -> None:
+    url = f"{BASE}/wi-1/relation-delta/"
+    delta = {"add": ["id-1"], "remove": ["id-1"]}
+    responses.patch(url, json={"id": "wi-1"})
+    row = work_items.update(
+        "acme", "ENG", "wi-1",
+        UpdateWorkItem.model_validate({delta_field: delta, "parent_id": None}),
+        fields=["id"],
+    )
+    assert row.id == "wi-1"
+    assert len(responses.calls) == 1
+    assert responses.calls[0].request.params == {"fields": "id"}
+    assert json.loads(responses.calls[0].request.body) == {delta_field: delta, "parent_id": None}

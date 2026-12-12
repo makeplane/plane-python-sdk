@@ -84,7 +84,7 @@ class CreateWorkItem(BaseModel):
 
 
 class WorkItemRelationDelta(BaseModel):
-    """Apply removals first; preserve every unrelated relation."""
+    """Additions win on overlap. Unrelated relations are preserved."""
 
     add: list[str] = Field(default_factory=list, max_length=100)
     remove: list[str] = Field(default_factory=list, max_length=100)

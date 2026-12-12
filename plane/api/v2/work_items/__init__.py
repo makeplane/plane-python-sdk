@@ -204,10 +204,7 @@ class WorkItems(
             payload = self.transport.request(
                 "PATCH",
                 f"{self._detail_url(work_item, 'update', slug=slug, project_id=project)}relation-delta/",
-                params=self._query(
-                    {"fields": fields, "expand": expand, "include_custom_field_rows": "true" if include_custom_field_rows else None},
-                    action="update",
-                ),
+                params=self._query({"fields": fields, "expand": expand}, action="update"),
                 json=data.model_dump(mode="json", exclude_unset=True),
             )
             return self._load(self.model.model_validate(payload), slug, project, fields=fields)
