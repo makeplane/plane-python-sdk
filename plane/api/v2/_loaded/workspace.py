@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from ..page_templates import WorkspacePageTemplates
     from ..permission_schemes import PermissionSchemes
     from ..permissions import WorkspacePermissions
+    from ..project_templates import WorkspaceProjectTemplates
     from ..projects import Projects
     from ..releases import Releases
     from ..releases.tags import ReleaseTags
@@ -263,6 +264,16 @@ if TYPE_CHECKING:
         update = staticmethod(bind1(WorkspacePageTemplates.update))
         delete = staticmethod(bind1(WorkspacePageTemplates.delete))
 
+    class _OwnedWorkspaceProjectTemplates(Owned["WorkspaceProjectTemplates"]):
+        list = staticmethod(bind1(WorkspaceProjectTemplates.list))
+        iterate = staticmethod(bind1(WorkspaceProjectTemplates.iterate))
+        retrieve = staticmethod(bind1(WorkspaceProjectTemplates.retrieve))
+        create = staticmethod(bind1(WorkspaceProjectTemplates.create))
+        update = staticmethod(bind1(WorkspaceProjectTemplates.update))
+        delete = staticmethod(bind1(WorkspaceProjectTemplates.delete))
+        copy = staticmethod(bind1(WorkspaceProjectTemplates.copy))
+        use = staticmethod(bind1(WorkspaceProjectTemplates.use))
+
     class _OwnedWorkspaceWorkItemTemplates(Owned["WorkspaceWorkItemTemplates"]):
         list = staticmethod(bind1(WorkspaceWorkItemTemplates.list))
         iterate = staticmethod(bind1(WorkspaceWorkItemTemplates.iterate))
@@ -489,6 +500,13 @@ class LoadedWorkspace(Loaded, Workspace):
         return cast(
             "_OwnedWorkspacePageTemplates",
             Owned(self._resources.page_templates, self._ids, self._id_names),
+        )
+
+    @property
+    def project_templates(self) -> _OwnedWorkspaceProjectTemplates:
+        return cast(
+            "_OwnedWorkspaceProjectTemplates",
+            Owned(self._resources.project_templates, self._ids, self._id_names),
         )
 
     @property

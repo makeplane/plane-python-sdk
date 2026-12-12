@@ -53,6 +53,7 @@ from plane.api.v2.page_templates import ProjectPageTemplates, WorkspacePageTempl
 from plane.api.v2.pages import ProjectPages
 from plane.api.v2.permission_schemes import PermissionSchemes
 from plane.api.v2.permissions import ProjectPermissions, WorkspacePermissions
+from plane.api.v2.project_templates import WorkspaceProjectTemplates
 from plane.api.v2.releases.tags import ReleaseTags
 from plane.api.v2.roles import Roles
 from plane.api.v2.states import States
@@ -322,6 +323,12 @@ WORKSPACE_TREE_ATTACHMENTS = [
         lambda ws: ws.page_templates,
         WorkspacePageTemplates,
         "/workspaces/acme/page-templates/",
+    ),
+    (
+        "project_templates",
+        lambda ws: ws.project_templates,
+        WorkspaceProjectTemplates,
+        "/workspaces/acme/project-templates/",
     ),
     (
         "work_item_templates",
