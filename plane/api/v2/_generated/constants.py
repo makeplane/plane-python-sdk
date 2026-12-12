@@ -6110,7 +6110,9 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "dashboards_list": frozenset(
         ["-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"]
     ),
-    "estimate_points_list": frozenset(["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]),
+    "estimate_points_list": frozenset(
+        ["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]
+    ),
     "estimates_list": frozenset(["-created_at", "-id", "-name", "created_at", "id", "name"]),
     "group_sync_project_mappings_list": frozenset(
         ["-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"]
@@ -6132,7 +6134,24 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ["-created_at", "-id", "-target_date", "created_at", "id", "target_date"]
     ),
     "modules_list": frozenset(
-        ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+        [
+            "-created_at",
+            "-id",
+            "-name",
+            "-sort_order",
+            "-start_date",
+            "-status",
+            "-target_date",
+            "-updated_at",
+            "created_at",
+            "id",
+            "name",
+            "sort_order",
+            "start_date",
+            "status",
+            "target_date",
+            "updated_at",
+        ]
     ),
     "pages_list": frozenset(
         ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
@@ -7983,6 +8002,7 @@ ModulesListField = Literal[
     "created_at",
     "created_by_id",
     "description",
+    "description_text",
     "external_id",
     "external_source",
     "id",
@@ -7990,10 +8010,13 @@ ModulesListField = Literal[
     "logo_props",
     "member_ids",
     "name",
+    "project_id",
     "sort_order",
     "start_date",
     "status",
     "target_date",
+    "view_props",
+    "workspace_id",
 ]
 ModulesPartialUpdateField = Literal[
     "all",
@@ -11540,7 +11563,9 @@ CyclesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "
 DashboardsListOrderBy = Literal[
     "-created_at", "-id", "-name", "-updated_at", "created_at", "id", "name", "updated_at"
 ]
-EstimatePointsListOrderBy = Literal["-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"]
+EstimatePointsListOrderBy = Literal[
+    "-created_at", "-id", "-key", "created_at", "id", "key", "-value", "value"
+]
 EstimatesListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
 GroupSyncProjectMappingsListOrderBy = Literal[
     "-created_at", "-id", "-idp_group_name", "created_at", "id", "idp_group_name"
@@ -11559,7 +11584,24 @@ MembersListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 MilestonesListOrderBy = Literal[
     "-created_at", "-id", "-target_date", "created_at", "id", "target_date"
 ]
-ModulesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+ModulesListOrderBy = Literal[
+    "-created_at",
+    "-id",
+    "-name",
+    "-sort_order",
+    "-start_date",
+    "-status",
+    "-target_date",
+    "-updated_at",
+    "created_at",
+    "id",
+    "name",
+    "sort_order",
+    "start_date",
+    "status",
+    "target_date",
+    "updated_at",
+]
 PagesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
 PermissionSchemesListOrderBy = Literal[
     "-id", "-name", "-namespace", "-sort_order", "id", "name", "namespace", "sort_order"
@@ -11854,6 +11896,7 @@ class MilestonesListFilters(TypedDict, total=False):
 
 
 class ModulesListFilters(TypedDict, total=False):
+    is_archived: bool
     external_id: str
     external_source: str
     lead_id: str
