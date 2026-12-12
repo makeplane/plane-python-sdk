@@ -103,6 +103,29 @@ def test_find_customer_by_name(customers: Customers) -> None:
 
 
 @responses.activate
+def test_list_customer_work_items_sends_child_search_and_parses_pages(customers: Customers) -> None:
+    responses.get(
+        f"{BASE}/cu1/work-items/",
+        match=[
+            responses.matchers.query_param_matcher(
+                {"customer_request_id": "req", "work_item_search": "ENG-12", "paginate": "cursor"}
+            )
+        ],
+        json={
+            "data": [{"id": "wi-1", "identifier": "ENG-12"}],
+            "pagination": {"style": "cursor"},
+            "work_item_search_applied": True,
+        },
+    )
+    page = customers.work_items.list(
+        "acme", "cu1", customer_request_id="req", work_item_search="ENG-12", paginate="cursor"
+    )
+    assert [item.identifier for item in page.data] == ["ENG-12"]
+    assert page.model_extra == {"work_item_search_applied": True}
+    assert len(responses.calls) == 1
+
+
+@responses.activate
 def test_work_items_add_sends_add_body_and_returns_added(customers: Customers) -> None:
     responses.post(
         f"{BASE}/cu1/work-items/",
@@ -377,3 +400,14 @@ def test_name_upsert_accepts_the_documented_projection(customers: Customers) -> 
         customers.upsert_by_name("acme", CreateCustomer(name="Acme"), fields=("name",)).name
         == "Acme"
     )
+
+
+@responses.activate
+def test_customer_work_item_listing_can_expand_and_skip_count(customers: Customers) -> None:
+    responses.get(
+        f"{BASE}/cu1/work-items/",
+        match=[responses.matchers.query_param_matcher({"expand": "state", "count": "False"})],
+        json={"data": [{"id": "wi1"}], "pagination": {"style": "offset"}},
+    )
+    page = customers.work_items.list("acme", "cu1", expand=("state",), count=False)
+    assert page.data[0].id == "wi1"
