@@ -37,6 +37,7 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
         "update": "release_labels_partial_update",
         "delete": "release_labels_destroy",
         "bridge": "releases_labels",
+        "list_attached": "releases_labels_list",
     }
 
     def list(
@@ -132,13 +133,16 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
 
     def project_scoped(self) -> ProjectReleaseLabels:
         """Use the existing project-nested membership routes."""
-        return ProjectReleaseLabels(self.transport)
+        return (
+            self if isinstance(self, ProjectReleaseLabels) else ProjectReleaseLabels(self.transport)
+        )
 
     def list_attached(
         self,
         slug: str,
         release: str,
         *,
+        fields: Sequence[str] | None = None,
         per_page: int | None = None,
         offset: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -150,6 +154,7 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
         scope = {"project_id": project} if project is not None else {}
         url = self.url_for("add", slug=slug, release_id=release, **scope)
         params = {
+            "fields": fields,
             "per_page": per_page,
             "offset": offset,
             "paginate": paginate,
@@ -187,6 +192,11 @@ class ReleaseLabels(V2Resource[ReleaseLabel, CreateReleaseLabel, UpdateReleaseLa
 
 
 class ProjectReleaseLabels(ReleaseLabels):
+    operations = {
+        "bridge": "project_releases_labels",
+        "list_attached": "project_releases_labels_list",
+    }
+
     extra_paths = {
         verb: "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/labels/"
         for verb in ("add", "remove")

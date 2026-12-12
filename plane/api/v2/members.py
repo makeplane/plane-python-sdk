@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 
-from typing_extensions import Unpack
+from typing_extensions import TypedDict, Unpack
 
 from ...models.v2.members import (
     CreateProjectMember,
@@ -30,6 +30,12 @@ from ._generated.constants import (
 )
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
+
+
+class WorkspaceRoleChangeLookup(TypedDict):
+    member_id: str
+    role_slug: str
+
 
 __all__ = ["ProjectMembers", "WorkspaceMembers"]
 
@@ -252,14 +258,14 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
         return self._update(data, pk=member, params={"fields": fields, "expand": expand}, slug=slug)
 
     def resolve_role_change_target(
-        self, slug: str, *, member_id: str, role_slug: str
+        self, slug: str, **lookup: Unpack[WorkspaceRoleChangeLookup]
     ) -> WorkspaceRoleChangeTarget:
         """Resolve a user ID and workspace role slug with the membership write scope."""
         payload = self._custom_request(
             "role_change_target",
             method="GET",
             slug=slug,
-            params={"member_id": member_id, "role_slug": role_slug},
+            params=lookup,
         )
         return WorkspaceRoleChangeTarget.model_validate(payload)
 

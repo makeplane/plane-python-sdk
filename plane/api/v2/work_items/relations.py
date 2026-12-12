@@ -6,7 +6,11 @@ from __future__ import annotations
 
 from pydantic import TypeAdapter
 
-from ....models.v2.work_items import WorkItemRelationCreatedItem, WorkItemRelationCreate, WorkItemRelationList
+from ....models.v2.work_items import (
+    WorkItemRelationCreate,
+    WorkItemRelationCreatedItem,
+    WorkItemRelationList,
+)
 from .._kernel.resource import V2Resource
 
 
@@ -43,7 +47,8 @@ class WorkItemRelations(
         """Create edges and return the legacy projection of newly linked items."""
         payload = self.transport.request(
             "POST",
-            self._collection_url("create", slug=slug, project_id=project, work_item_id=work_item) + "create-items/",
+            self._collection_url("create", slug=slug, project_id=project, work_item_id=work_item)
+            + "create-items/",
             json=data.model_dump(mode="json", exclude_none=True),
         )
         return TypeAdapter(list[WorkItemRelationCreatedItem]).validate_python(payload)

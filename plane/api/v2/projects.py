@@ -92,6 +92,7 @@ class Projects(
         "archive": "projects_archive",
         "unarchive": "projects_unarchive",
         "summary": "projects_summary",
+        "settings": "projects_update_settings",
         "role_distribution": "project_role_distribution",
     }
 

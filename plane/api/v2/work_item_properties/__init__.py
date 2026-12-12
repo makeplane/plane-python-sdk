@@ -58,7 +58,11 @@ class WorkItemProperties(
     """Project-scoped property definitions."""
 
     path = "/workspaces/{slug}/projects/{project_id}/work-item-properties/"
-    extra_paths = {"create-for-type": "/workspaces/{slug}/projects/{project_id}/work-item-properties/create-for-type/"}
+    extra_paths = {
+        "create-for-type": (
+            "/workspaces/{slug}/projects/{project_id}/work-item-properties/create-for-type/"
+        ),
+    }
     model = WorkItemProperty
     loaded_model = LoadedWorkItemProperty
     loaded_names = ("slug", "project", "property")

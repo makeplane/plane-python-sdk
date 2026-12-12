@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from ..work_item_templates.workspace import WorkspaceWorkItemTemplates
     from ..work_item_types import WorkspaceWorkItemTypes
     from ..work_items.workspace import WorkspaceWorkItems
+    from ..workspace_states import WorkspaceStates
     from ..workspaces import Workspaces
 
     # Typed views on `Owned`: the child resource's own methods with `slug` already
@@ -54,6 +55,14 @@ if TYPE_CHECKING:
     # There is one view per resource `Workspaces.__init__` attaches, and
     # `tests/v2/test_loaded_navigation.py` sweeps that correspondence rather than
     # trusting it: a child attached without a property here fails by name.
+
+    class _OwnedWorkspaceStates(Owned["WorkspaceStates"]):
+        list = staticmethod(bind1(WorkspaceStates.list))
+        iterate = staticmethod(bind1(WorkspaceStates.iterate))
+        retrieve = staticmethod(bind1(WorkspaceStates.retrieve))
+        create = staticmethod(bind1(WorkspaceStates.create))
+        update = staticmethod(bind1(WorkspaceStates.update))
+        delete = staticmethod(bind1(WorkspaceStates.delete))
 
     class _OwnedProjects(Owned["Projects"]):
         list = staticmethod(bind1(Projects.list))
@@ -335,6 +344,12 @@ class LoadedWorkspace(Loaded, Workspace):
         return cast(
             "_OwnedWorkspaceFeatures",
             Owned(self._resources.features, self._ids, self._id_names),
+        )
+
+    @property
+    def states(self) -> _OwnedWorkspaceStates:
+        return cast(
+            "_OwnedWorkspaceStates", Owned(self._resources.states, self._ids, self._id_names)
         )
 
     @property

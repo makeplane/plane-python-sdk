@@ -282,8 +282,8 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         """Create a workspace wiki page. Omitting `data.collection_id` auto-assigns
         the default (public) collection (confirmed live) -- a private page needs an
         explicit private `collection_id`."""
-        page, _ = self.create_with_status(
-            slug, data, fields=fields, expand=expand, idempotency_key=idempotency_key
+        page, _ = self._create_with_status(
+            slug, data, params={"fields": fields, "expand": expand}, idempotency_key=idempotency_key
         )
         return page
 
@@ -301,10 +301,15 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         For a sub-page, 201 confirms the embed is stored in the parent document.
         A 202 means the page exists and its parent link is pending background repair.
         """
+        return self._create_with_status(
+            slug, data, params={"fields": fields, "expand": expand}, idempotency_key=idempotency_key
+        )
+
+    def _create_with_status(self, slug, data, *, params, idempotency_key):
         payload, status = self.transport.request_with_status(
             "POST",
             self._collection_url("create", slug=slug),
-            params=self._query({"fields": fields, "expand": expand}, action="create"),
+            params=self._query(params, action="create"),
             json=data.model_dump(mode="json", exclude_none=True),
             idempotency_key=idempotency_key,
         )

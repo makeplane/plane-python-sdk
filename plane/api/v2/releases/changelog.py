@@ -27,17 +27,30 @@ class ReleaseChangelogResource(
     }
 
     def project_scoped(self) -> ProjectReleaseChangelogResource:
-        return ProjectReleaseChangelogResource(self.transport)
+        return (
+            self
+            if isinstance(self, ProjectReleaseChangelogResource)
+            else ProjectReleaseChangelogResource(self.transport)
+        )
 
     def retrieve(self, slug: str, release: str, *, project: str | None = None) -> ReleaseChangelog:
         """The release's changelog. One per release, created implicitly with
         it -- there is no create/delete."""
-        return self._retrieve_singleton(slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
+        return self._retrieve_singleton(
+            slug=slug,
+            release_id=release,
+            **({"project_id": project} if project is not None else {}),
+        )
 
     def update(
         self, slug: str, release: str, data: UpdateReleaseChangelog, *, project: str | None = None
     ) -> ReleaseChangelog:
-        return self._update_singleton(data, slug=slug, release_id=release, **({"project_id": project} if project is not None else {}))
+        return self._update_singleton(
+            data,
+            slug=slug,
+            release_id=release,
+            **({"project_id": project} if project is not None else {}),
+        )
 
 
 class ProjectReleaseChangelogResource(ReleaseChangelogResource):

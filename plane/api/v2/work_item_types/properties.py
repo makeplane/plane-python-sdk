@@ -31,7 +31,11 @@ class WorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/"
-    extra_paths = {"manage": "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/manage/"}
+    extra_paths = {
+        "manage": (
+            "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/manage/"
+        ),
+    }
     model = WorkItemProperty
     operations = {
         "list": "work_item_type_properties_list",
@@ -257,5 +261,5 @@ class WorkspaceWorkItemTypeProperties(
         )
 
     def unlink(self, slug: str, type: str, property: str) -> None:
-        """Unlink a workspace property. Value retention requires the API change in plane-ee #12203."""
+        """Unlink a workspace property. Retaining values requires Plane EE #12203."""
         return self._delete(pk=property, slug=slug, type_id=type)

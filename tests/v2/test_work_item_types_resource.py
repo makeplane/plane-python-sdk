@@ -394,7 +394,9 @@ def test_remove_imported_types_uses_delete_body_and_preserves_governance_error(
 
 @responses.activate
 def test_resolve_project_type_posts_exact_name_once(work_item_types):
-    responses.post(f"{PROJECT_BASE}/resolve/", json={"id": "1", "name": "Bug", "is_active_in_project": True})
+    responses.post(
+        f"{PROJECT_BASE}/resolve/", json={"id": "1", "name": "Bug", "is_active_in_project": True}
+    )
     assert work_item_types.resolve("acme", "ENG", "Bug").is_active_in_project
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {"name": "Bug"}
@@ -403,6 +405,8 @@ def test_resolve_project_type_posts_exact_name_once(work_item_types):
 @responses.activate
 def test_confirmed_import_returns_rows_from_one_request(work_item_types):
     responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "1"}, {"id": "2"}])
-    assert [row.id for row in work_item_types.import_types_confirmed("acme", "ENG", ["1", "2"])] == ["1", "2"]
+    assert [
+        row.id for row in work_item_types.import_types_confirmed("acme", "ENG", ["1", "2"])
+    ] == ["1", "2"]
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}

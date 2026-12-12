@@ -30,6 +30,7 @@ from .._generated.constants import (
     WorkItemTypesListOrderBy,
     WorkItemTypesMarkDefaultField,
     WorkItemTypesPartialUpdateField,
+    WorkItemTypesResolveField,
     WorkItemTypesRetrieveField,
     WorkItemTypesSchemaFilters,
     WorkspaceWorkItemTypesCreateField,
@@ -202,13 +203,25 @@ class WorkItemTypes(
         )
         return self._load(row, slug, project, fields=fields)
 
-    def resolve(self, slug: str, project: str, name: str) -> LoadedWorkItemType:
+    def resolve(
+        self,
+        slug: str,
+        project: str,
+        name: str,
+        *,
+        fields: Sequence[WorkItemTypesResolveField] | None = None,
+        expand: Sequence[str] | None = None,
+    ) -> LoadedWorkItemType:
         """Find or create a project-owned type atomically by exact name."""
         row = self._custom_action(
-            "resolve", model=self.model, data=CreateWorkItemType(name=name),
-            slug=slug, project_id=project,
+            "resolve",
+            model=self.model,
+            data=CreateWorkItemType(name=name),
+            params={"fields": fields, "expand": expand},
+            slug=slug,
+            project_id=project,
         )
-        return self._load(row, slug, project)
+        return self._load(row, slug, project, fields=fields)
 
     def import_types_confirmed(
         self, slug: str, project: str, type_ids: Sequence[str]

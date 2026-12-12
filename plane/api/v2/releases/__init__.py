@@ -34,12 +34,12 @@ from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
 from .._kernel.transport import V2Transport
 from .._loaded.release import LoadedRelease
-from .changelog import ReleaseChangelogResource
+from .changelog import ProjectReleaseChangelogResource, ReleaseChangelogResource
 from .comments import ReleaseComments
-from .labels import ReleaseLabels
+from .labels import ProjectReleaseLabels, ReleaseLabels
 from .links import ReleaseLinks
 from .tags import ReleaseTags
-from .work_items import ReleaseWorkItems
+from .work_items import ProjectReleaseWorkItems, ReleaseWorkItems
 
 __all__ = [
     "ReleaseChangelogResource",
@@ -74,6 +74,9 @@ class Releases(
         self.links = ReleaseLinks(transport)
         self.changelog = ReleaseChangelogResource(transport)
         self.work_items = ReleaseWorkItems(transport)
+        self.project_changelog = ProjectReleaseChangelogResource(transport)
+        self.project_labels = ProjectReleaseLabels(transport)
+        self.project_work_items = ProjectReleaseWorkItems(transport)
 
     def list(
         self,

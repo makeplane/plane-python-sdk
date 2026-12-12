@@ -52,7 +52,14 @@ class WorkItemRelationDefinitions(
     ) -> Page[WorkItemRelationDefinition]:
         """One authorized page of relation definitions."""
         return self._list(
-            params={"fields": fields, "is_default": is_default, "is_active": is_active, "per_page": per_page, "offset": offset, "count": count},
+            params={
+                "fields": fields,
+                "is_default": is_default,
+                "is_active": is_active,
+                "per_page": per_page,
+                "offset": offset,
+                "count": count,
+            },
             slug=slug,
         )
 
@@ -66,7 +73,15 @@ class WorkItemRelationDefinitions(
         per_page: int | None = None,
     ) -> Iterator[WorkItemRelationDefinition]:
         """Every relation definition, following pages automatically."""
-        return self._iter(params={"fields": fields, "is_default": is_default, "is_active": is_active, "per_page": per_page}, slug=slug)
+        return self._iter(
+            params={
+                "fields": fields,
+                "is_default": is_default,
+                "is_active": is_active,
+                "per_page": per_page,
+            },
+            slug=slug,
+        )
 
     def retrieve(
         self,

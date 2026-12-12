@@ -51,7 +51,11 @@ class V2Transport:
         require_pql_confirmation: bool = False,
     ) -> Any:
         payload, _ = self.request_with_status(
-            method, path, params=params, json=json, require_pql_confirmation=require_pql_confirmation
+            method,
+            path,
+            params=params,
+            json=json,
+            require_pql_confirmation=require_pql_confirmation,
         )
         return payload
 
@@ -65,7 +69,9 @@ class V2Transport:
         idempotency_key: str | None = None,
         require_pql_confirmation: bool = False,
     ) -> tuple[Any, int]:
-        response = self._send(method, path, params=params, json=json, idempotency_key=idempotency_key)
+        response = self._send(
+            method, path, params=params, json=json, idempotency_key=idempotency_key
+        )
         payload = self._handle(response)
         if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
             raise PQLConfirmationError("Plane API did not confirm the PQL filter. Upgrade the API.")

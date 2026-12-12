@@ -251,9 +251,10 @@ class WorkItems(
         include_custom_field_rows: bool = False,
     ) -> LoadedWorkItem:
         if {"assignee_delta", "label_delta"} & data.model_fields_set:
+            detail_url = self._detail_url(work_item, "update", slug=slug, project_id=project)
             payload = self.transport.request(
                 "PATCH",
-                f"{self._detail_url(work_item, 'update', slug=slug, project_id=project)}relation-delta/",
+                f"{detail_url}relation-delta/",
                 params=self._query({"fields": fields, "expand": expand}, action="update"),
                 json=data.model_dump(mode="json", exclude_unset=True),
             )
@@ -309,7 +310,10 @@ class WorkItems(
     ) -> BulkWriteResponse:
         """Each item is `{"id": <uuid>, ...fields to change}`."""
         if any({"assignee_delta", "label_delta"} & row.keys() for row in items):
-            self._check_cap(len(items), empty_detail="Provide a non-empty list of write bodies, each with an id.")
+            self._check_cap(
+                len(items),
+                empty_detail="Provide a non-empty list of write bodies, each with an id.",
+            )
             return self._batch(
                 "bulk-relation-delta",
                 {"items": [dict(row) for row in items], "all_or_none": all_or_none},

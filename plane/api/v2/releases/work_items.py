@@ -31,7 +31,11 @@ class ReleaseWorkItems(
     }
 
     def project_scoped(self) -> ProjectReleaseWorkItems:
-        return ProjectReleaseWorkItems(self.transport)
+        return (
+            self
+            if isinstance(self, ProjectReleaseWorkItems)
+            else ProjectReleaseWorkItems(self.transport)
+        )
 
     def list(
         self,
@@ -39,6 +43,7 @@ class ReleaseWorkItems(
         release: str,
         *,
         fields: Sequence[Literal["id", "project_id", "name"]] = ("id", "project_id", "name"),
+        expand: Sequence[str] | None = None,
         per_page: int | None = None,
         offset: int | None = None,
         count: bool | None = None,
@@ -50,6 +55,7 @@ class ReleaseWorkItems(
         return self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "per_page": per_page,
                 "offset": offset,
                 "count": count,
