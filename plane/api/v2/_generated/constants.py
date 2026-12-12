@@ -13850,6 +13850,9 @@ class WorkspaceWorkItemsListFilters(TypedDict, total=False):
     label_id: str
     label_id__in: Sequence[str]
     label_id__isnull: bool
+    milestone_id: str
+    milestone_id__in: Sequence[str]
+    milestone_id__isnull: bool
     module_id: str
     module_id__in: Sequence[str]
     module_id__isnull: bool
