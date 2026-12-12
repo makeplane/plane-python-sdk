@@ -429,3 +429,47 @@ def test_list_attached_pages_with_counted_cursor(collections: Collections) -> No
         "paginate": "cursor",
         "count": "True",
     }
+
+
+@pytest.mark.parametrize("direction", ["append", "before", "after"])
+@responses.activate
+def test_move_or_reorder_accepts_typed_placement(collections: Collections, direction: str) -> None:
+    from plane.models.v2.collections import CollectionPagePlacement
+
+    expected = {"type": direction}
+    if direction != "append":
+        expected["target_page_id"] = "neighbor"
+        expected["parent_id"] = "branch"
+    responses.patch(
+        f"{BASE}/c1/pages/p1/",
+        json={"id": "membership", "collection_id": "c2", "page_id": "p1", "sort_order": 12.5},
+    )
+    updated = collections.pages.update(
+        "acme",
+        "c1",
+        "p1",
+        UpdateCollectionPage(
+            collection_id="c2", sort_order=0, placement=CollectionPagePlacement(**expected)
+        ),
+    )
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {
+        "collection_id": "c2",
+        "sort_order": 0,
+        "placement": expected,
+    }
+    assert (updated.id, updated.collection_id, updated.page_id, updated.sort_order) == (
+        "membership",
+        "c2",
+        "p1",
+        12.5,
+    )
+
+
+def test_directional_placement_requires_a_target() -> None:
+    from pydantic import ValidationError
+
+    from plane.models.v2.collections import CollectionPagePlacement
+
+    with pytest.raises(ValidationError, match="target_page_id"):
+        CollectionPagePlacement(type="before")

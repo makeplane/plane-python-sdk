@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .common import CursorPage
 from .pages import Page
@@ -139,11 +139,26 @@ class CollectionPageMembership(BaseModel):
     sort_order: float | None = None
 
 
+class CollectionPagePlacement(BaseModel):
+    """Place the page inside a branch. Omitting the parent selects the root."""
+
+    type: Literal["append", "before", "after"]
+    parent_id: str | None = None
+    target_page_id: str | None = None
+
+    @model_validator(mode="after")
+    def validate_target(self) -> CollectionPagePlacement:
+        if self.type in {"before", "after"} and not self.target_page_id:
+            raise ValueError("target_page_id is required for before and after placement")
+        return self
+
+
 class UpdateCollectionPage(BaseModel):
-    """Move a page to another collection or set its position in the current one."""
+    """Move or reorder a page. Placement takes precedence over a numeric position."""
 
     collection_id: str | None = None
     sort_order: float | None = None
+    placement: CollectionPagePlacement | None = None
 
 
 class CollectionPagesManageResult(BaseModel):
