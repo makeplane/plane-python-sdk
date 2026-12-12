@@ -41,10 +41,28 @@ class V2Transport:
         json: Any = None,
         require_pql_confirmation: bool = False,
     ) -> Any:
+        payload, _ = self.request_with_status(
+            method, path, params=params, json=json, require_pql_confirmation=require_pql_confirmation
+        )
+        return payload
+
+    def request_with_status(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        json: Any = None,
+        idempotency_key: str | None = None,
+        require_pql_confirmation: bool = False,
+    ) -> tuple[Any, int]:
+        headers = self._headers()
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
         response = self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
-            headers=self._headers(),
+            headers=headers,
             params=params,
             json=json,
             timeout=self.config.timeout,
@@ -52,7 +70,7 @@ class V2Transport:
         payload = self._handle(response)
         if require_pql_confirmation and response.headers.get("X-Plane-PQL-Applied") != "true":
             raise PQLConfirmationError("Plane API did not confirm the PQL filter. Upgrade the API.")
-        return payload
+        return payload, response.status_code
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}

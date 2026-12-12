@@ -164,5 +164,9 @@ class Collections(
         )
         return self._load(row, slug, fields=fields)
 
-    def delete(self, slug: str, collection: str) -> None:
-        return self._delete(pk=collection, slug=slug)
+    def delete(self, slug: str, collection: str, *, archive_pages: bool | None = None) -> None:
+        """Delete a collection, optionally keeping pages in a public collection unarchived."""
+        params = {} if archive_pages is None else {"archive_pages": str(archive_pages).lower()}
+        self.transport.request(
+            "DELETE", self._detail_url(collection, "delete", slug=slug), params=params or None
+        )

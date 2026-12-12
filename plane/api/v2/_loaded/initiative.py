@@ -28,11 +28,14 @@ if TYPE_CHECKING:
         remove = staticmethod(bind2(InitiativeLabels.remove))
 
     class _OwnedInitiativeProjects(Owned["InitiativeProjects"]):
+        list = staticmethod(bind2(InitiativeProjects.list))
         add = staticmethod(bind2(InitiativeProjects.add))
         remove = staticmethod(bind2(InitiativeProjects.remove))
 
     class _OwnedInitiativeWorkItems(Owned["InitiativeWorkItems"]):
+        list = staticmethod(bind2(InitiativeWorkItems.list))
         add = staticmethod(bind2(InitiativeWorkItems.add))
+        manage = staticmethod(bind2(InitiativeWorkItems.manage))
         remove = staticmethod(bind2(InitiativeWorkItems.remove))
 
 

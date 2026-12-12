@@ -364,3 +364,45 @@ def test_workspace_properties_link_and_unlink(
 
 # -- Navigation: a fetched work item type reaches its properties -- see
 # tests/v2/test_loaded_work_item_types.py.
+
+
+@responses.activate
+def test_remove_imported_types_uses_delete_body_and_preserves_governance_error(
+    config: Configuration,
+) -> None:
+    from plane.api.v2 import PlaneAPIError
+
+    resource = WorkItemTypes(V2Transport(config))
+    url = "https://api.example.com/api/v2/workspaces/acme/projects/p1/work-item-types/import/"
+    responses.delete(
+        url,
+        status=409,
+        json={
+            "status": 409,
+            "code": "work_item_types_managed_at_project",
+            "detail": "Project-managed types.",
+        },
+        content_type="application/problem+json",
+    )
+    responses.delete(url, status=200)
+    with pytest.raises(PlaneAPIError) as error:
+        resource.remove_imported_types("acme", "p1", ["t1"])
+    assert (error.value.status, error.value.code) == (409, "work_item_types_managed_at_project")
+    resource.remove_imported_types("acme", "p1", ["t1"])
+    assert json.loads(responses.calls[1].request.body) == {"work_item_types": ["t1"]}
+
+
+@responses.activate
+def test_resolve_project_type_posts_exact_name_once(work_item_types):
+    responses.post(f"{PROJECT_BASE}/resolve/", json={"id": "1", "name": "Bug", "is_active_in_project": True})
+    assert work_item_types.resolve("acme", "ENG", "Bug").is_active_in_project
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"name": "Bug"}
+
+
+@responses.activate
+def test_confirmed_import_returns_rows_from_one_request(work_item_types):
+    responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "1"}, {"id": "2"}])
+    assert [row.id for row in work_item_types.import_types_confirmed("acme", "ENG", ["1", "2"])] == ["1", "2"]
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}

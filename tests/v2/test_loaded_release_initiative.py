@@ -178,3 +178,67 @@ def test_listed_and_iterated_initiatives_are_both_navigable(config: Configuratio
     page.data[0].projects.add(["p1"])
 
     assert responses.calls[1].request.url == f"{base}/initiatives/in1/projects/"
+
+
+@responses.activate
+def test_initiative_child_list_projections_reach_the_wire(config: Configuration) -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    base = "https://api.example.com/api/v2/workspaces/acme/initiatives/in1"
+    responses.get(
+        f"{base}/projects/",
+        json={"data": [{"id": "p1", "name": "Alpha"}], "pagination": {"style": "offset"}},
+    )
+    responses.get(
+        f"{base}/work-items/",
+        json={"data": [{"id": "w1", "name": "Beta"}], "pagination": {"style": "cursor"}},
+    )
+    initiatives = Initiatives(V2Transport(config))
+    projects = initiatives.projects.list(
+        "acme", "in1", fields=["name"], expand=["project_lead"], per_page=2, offset=4
+    )
+    work_items = initiatives.work_items.list(
+        "acme",
+        "in1",
+        fields=["name"],
+        expand=["state"],
+        per_page=2,
+        paginate="cursor",
+        cursor="token",
+    )
+    assert [project.id for project in projects.data] == ["p1"]
+    assert [item.id for item in work_items.data] == ["w1"]
+    assert len(responses.calls) == 2
+    urls = [urlparse(call.request.url) for call in responses.calls]
+    assert parse_qs(urls[0].query) == {
+        "fields": ["name"],
+        "expand": ["project_lead"],
+        "per_page": ["2"],
+        "offset": ["4"],
+    }
+    assert parse_qs(urls[1].query) == {
+        "fields": ["name"],
+        "expand": ["state"],
+        "per_page": ["2"],
+        "paginate": ["cursor"],
+        "cursor": ["token"],
+    }
+
+
+@responses.activate
+def test_list_initiatives_all_keeps_the_server_fields(config: Configuration) -> None:
+    base = "https://api.example.com/api/v2/workspaces/acme/initiatives/"
+    responses.get(
+        base,
+        json={
+            "data": [{"id": "in1", "name": "Roadmap", "description_html": "<p>Roadmap</p>"}],
+            "pagination": {"style": "offset"},
+        },
+    )
+    result = Initiatives(V2Transport(config)).list("acme", fields=["all"])
+    assert result.data[0].model_dump(exclude_unset=True) == {
+        "id": "in1",
+        "name": "Roadmap",
+        "description_html": "<p>Roadmap</p>",
+    }
+    assert responses.calls[0].request.url == f"{base}?fields=all"

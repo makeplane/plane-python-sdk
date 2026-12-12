@@ -117,8 +117,10 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "initiatives_list",
         "initiatives_partial_update",
         "initiatives_projects",
+        "initiatives_projects_list",
         "initiatives_retrieve",
         "initiatives_work_items",
+        "initiatives_work_items_list",
         "intakes_create",
         "intakes_destroy",
         "intakes_list",
@@ -235,6 +237,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "projects_retrieve",
         "projects_summary",
         "projects_unarchive",
+        "projects_update_settings",
         "projects_upsert",
         "release_comments_create",
         "release_comments_destroy",
@@ -322,6 +325,10 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_dependencies_create",
         "work_item_dependencies_destroy",
         "work_item_dependencies_list",
+        "work_item_pages_create",
+        "work_item_pages_destroy",
+        "work_item_pages_list",
+        "work_item_pages_retrieve",
         "work_item_properties_create",
         "work_item_properties_destroy",
         "work_item_properties_list",
@@ -1745,6 +1752,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
             "start_date",
             "state",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "initiatives_destroy": frozenset(
@@ -1764,6 +1774,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
             "start_date",
             "state",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "initiatives_list": frozenset(
@@ -1783,6 +1796,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
             "start_date",
             "state",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "initiatives_partial_update": frozenset(
@@ -1802,6 +1818,51 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
             "start_date",
             "state",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "initiatives_projects_list": frozenset(
+        [
+            "all",
+            "archive_in",
+            "archived_at",
+            "close_in",
+            "cover_image",
+            "cover_image_url",
+            "created_at",
+            "created_by_id",
+            "cycle_view",
+            "default_assignee_id",
+            "default_state_id",
+            "description",
+            "description_html",
+            "emoji",
+            "estimate_id",
+            "external_id",
+            "external_source",
+            "guest_view_all_features",
+            "icon_prop",
+            "id",
+            "identifier",
+            "intake_view",
+            "is_issue_type_enabled",
+            "is_time_tracking_enabled",
+            "issue_views_view",
+            "logo_props",
+            "module_view",
+            "name",
+            "network",
+            "page_view",
+            "priority",
+            "project_lead_id",
+            "start_date",
+            "state_id",
+            "target_date",
+            "timezone",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "initiatives_retrieve": frozenset(
@@ -1821,6 +1882,42 @@ FIELDS: dict[str, frozenset[str]] = {
             "project_ids",
             "start_date",
             "state",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "initiatives_work_items_list": frozenset(
+        [
+            "all",
+            "archived_at",
+            "assignee_ids",
+            "completed_at",
+            "created_at",
+            "created_by_id",
+            "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
+            "id",
+            "identifier",
+            "is_draft",
+            "label_ids",
+            "milestone_id",
+            "module_ids",
+            "name",
+            "parent_id",
+            "priority",
+            "project_id",
+            "sequence_id",
+            "sort_order",
+            "start_date",
+            "state_id",
+            "target_date",
+            "type_id",
+            "updated_at",
+            "updated_by_id",
         ]
     ),
     "intakes_create": frozenset(
@@ -2812,10 +2909,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -2825,9 +2924,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "project_pages_destroy": frozenset(
@@ -2836,10 +2940,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -2849,9 +2955,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "project_pages_list": frozenset(
@@ -2860,10 +2971,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -2873,9 +2986,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "project_pages_partial_update": frozenset(
@@ -2884,10 +3002,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -2897,9 +3017,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "project_pages_retrieve": frozenset(
@@ -2908,10 +3033,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -2921,9 +3048,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "project_templates_copy": frozenset(
@@ -3329,6 +3461,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3360,6 +3493,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "projects_destroy": frozenset(
@@ -3369,6 +3505,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3400,6 +3537,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "projects_list": frozenset(
@@ -3409,6 +3549,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3440,6 +3581,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "projects_partial_update": frozenset(
@@ -3449,6 +3593,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3480,6 +3625,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "projects_retrieve": frozenset(
@@ -3489,6 +3637,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3520,6 +3669,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "projects_upsert": frozenset(
@@ -3529,6 +3681,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "archived_at",
             "close_in",
             "cover_image",
+            "cover_image_asset_id",
             "cover_image_url",
             "created_at",
             "created_by_id",
@@ -3560,6 +3713,9 @@ FIELDS: dict[str, frozenset[str]] = {
             "state_id",
             "target_date",
             "timezone",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "release_comments_create": frozenset(
@@ -4663,6 +4819,62 @@ FIELDS: dict[str, frozenset[str]] = {
             "external_source",
             "id",
             "work_item_id",
+        ]
+    ),
+    "work_item_pages_create": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "id",
+            "page_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
+            "workspace_id",
+        ]
+    ),
+    "work_item_pages_destroy": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "id",
+            "page_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
+            "workspace_id",
+        ]
+    ),
+    "work_item_pages_list": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "id",
+            "page_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
+            "workspace_id",
+        ]
+    ),
+    "work_item_pages_retrieve": frozenset(
+        [
+            "all",
+            "created_at",
+            "created_by_id",
+            "id",
+            "page_id",
+            "project_id",
+            "updated_at",
+            "updated_by_id",
+            "work_item_id",
+            "workspace_id",
         ]
     ),
     "work_item_properties_create": frozenset(
@@ -6107,10 +6319,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -6120,9 +6334,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "workspace_pages_destroy": frozenset(
@@ -6131,10 +6350,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -6144,9 +6365,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "workspace_pages_list": frozenset(
@@ -6155,10 +6381,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -6168,9 +6396,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "workspace_pages_partial_update": frozenset(
@@ -6179,10 +6412,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -6192,9 +6427,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "workspace_pages_retrieve": frozenset(
@@ -6203,10 +6443,12 @@ FIELDS: dict[str, frozenset[str]] = {
             "all",
             "archived_at",
             "collection_id",
+            "collection_sort_order",
             "color",
             "created_at",
             "created_by_id",
             "description_html",
+            "description_json",
             "description_stripped",
             "external_id",
             "external_source",
@@ -6216,9 +6458,14 @@ FIELDS: dict[str, frozenset[str]] = {
             "logo_props",
             "name",
             "owned_by_id",
+            "page_collection_id",
             "parent_id",
+            "project_ids",
             "sort_order",
+            "updated_at",
+            "updated_by_id",
             "view_props",
+            "workspace_id",
         ]
     ),
     "workspace_run_activities_list": frozenset(
@@ -6860,7 +7107,20 @@ ORDER_BY: dict[str, frozenset[str]] = {
         ]
     ),
     "project_work_item_templates_list": frozenset(["-created_at", "-id", "created_at", "id"]),
-    "projects_list": frozenset(["-created_at", "-id", "-name", "created_at", "id", "name"]),
+    "projects_list": frozenset(
+        [
+            "-created_at",
+            "-id",
+            "-name",
+            "-network",
+            "-updated_at",
+            "created_at",
+            "id",
+            "name",
+            "network",
+            "updated_at",
+        ]
+    ),
     "release_comments_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "release_labels_list": frozenset(
         ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
@@ -6897,6 +7157,7 @@ ORDER_BY: dict[str, frozenset[str]] = {
     "webhook_logs_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "webhooks_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "widgets_list": frozenset(["-created_at", "-id", "created_at", "id"]),
+    "work_item_pages_list": frozenset(["-created_at", "-id", "created_at", "id"]),
     "work_item_properties_list": frozenset(
         ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
     ),
@@ -7039,7 +7300,21 @@ EXPAND: dict[str, frozenset[str]] = {
     "initiatives_destroy": frozenset(["lead"]),
     "initiatives_list": frozenset(["lead"]),
     "initiatives_partial_update": frozenset(["lead"]),
+    "initiatives_projects_list": frozenset(["default_assignee", "project_lead"]),
     "initiatives_retrieve": frozenset(["lead"]),
+    "initiatives_work_items_list": frozenset(
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "state",
+            "type",
+        ]
+    ),
     "modules_create": frozenset(["lead", "members"]),
     "modules_destroy": frozenset(["lead", "members"]),
     "modules_list": frozenset(["lead", "members"]),
@@ -7067,11 +7342,71 @@ EXPAND: dict[str, frozenset[str]] = {
     "project_views_list": frozenset(["owned_by"]),
     "project_views_partial_update": frozenset(["owned_by"]),
     "project_views_retrieve": frozenset(["owned_by"]),
-    "projects_create": frozenset(["default_assignee", "project_lead"]),
-    "projects_destroy": frozenset(["default_assignee", "project_lead"]),
-    "projects_list": frozenset(["default_assignee", "project_lead"]),
-    "projects_partial_update": frozenset(["default_assignee", "project_lead"]),
-    "projects_retrieve": frozenset(["default_assignee", "project_lead"]),
+    "projects_create": frozenset(
+        [
+            "default_assignee",
+            "features",
+            "labels",
+            "project_lead",
+            "states",
+            "type_workflows",
+            "work_item_properties",
+            "work_item_types",
+            "workflows",
+        ]
+    ),
+    "projects_destroy": frozenset(
+        [
+            "default_assignee",
+            "features",
+            "labels",
+            "project_lead",
+            "states",
+            "type_workflows",
+            "work_item_properties",
+            "work_item_types",
+            "workflows",
+        ]
+    ),
+    "projects_list": frozenset(
+        [
+            "default_assignee",
+            "features",
+            "labels",
+            "project_lead",
+            "states",
+            "type_workflows",
+            "work_item_properties",
+            "work_item_types",
+            "workflows",
+        ]
+    ),
+    "projects_partial_update": frozenset(
+        [
+            "default_assignee",
+            "features",
+            "labels",
+            "project_lead",
+            "states",
+            "type_workflows",
+            "work_item_properties",
+            "work_item_types",
+            "workflows",
+        ]
+    ),
+    "projects_retrieve": frozenset(
+        [
+            "default_assignee",
+            "features",
+            "labels",
+            "project_lead",
+            "states",
+            "type_workflows",
+            "work_item_properties",
+            "work_item_types",
+            "workflows",
+        ]
+    ),
     "projects_upsert": frozenset(["default_assignee", "project_lead"]),
     "releases_create": frozenset(["lead", "tag"]),
     "releases_destroy": frozenset(["lead", "tag"]),
@@ -7094,6 +7429,10 @@ EXPAND: dict[str, frozenset[str]] = {
     "teamspaces_partial_update": frozenset(["lead"]),
     "teamspaces_retrieve": frozenset(["lead"]),
     "work_item_comments_upsert": frozenset(["actor", "agent_run"]),
+    "work_item_pages_create": frozenset(["page"]),
+    "work_item_pages_destroy": frozenset(["page"]),
+    "work_item_pages_list": frozenset(["page"]),
+    "work_item_pages_retrieve": frozenset(["page"]),
     "work_items_archive": frozenset(
         [
             "assignees",
@@ -7285,6 +7624,8 @@ PAGINATION: dict[str, frozenset[str]] = {
     "group_sync_workspace_mappings_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "initiative_labels_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "initiatives_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "initiatives_projects_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "initiatives_work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "intakes_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "labels_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "links_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -7300,6 +7641,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "project_members_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_page_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "project_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_views_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "project_work_item_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "projects_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -7318,6 +7660,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "webhook_logs_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "webhooks_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "widgets_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "work_item_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_property_contexts_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_property_options_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -7350,7 +7693,6 @@ PAGINATION: dict[str, frozenset[str]] = {
     ),
     "workspace_work_item_types_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),
-    "project_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
 }
 
 ERROR_CODES: frozenset[str] = frozenset(
@@ -8600,6 +8942,9 @@ InitiativesCreateField = Literal[
     "project_ids",
     "start_date",
     "state",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 InitiativesDestroyField = Literal[
@@ -8618,6 +8963,9 @@ InitiativesDestroyField = Literal[
     "project_ids",
     "start_date",
     "state",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 InitiativesListField = Literal[
@@ -8636,6 +8984,9 @@ InitiativesListField = Literal[
     "project_ids",
     "start_date",
     "state",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 InitiativesPartialUpdateField = Literal[
@@ -8654,6 +9005,9 @@ InitiativesPartialUpdateField = Literal[
     "project_ids",
     "start_date",
     "state",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 InitiativesRetrieveField = Literal[
@@ -8672,6 +9026,9 @@ InitiativesRetrieveField = Literal[
     "project_ids",
     "start_date",
     "state",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 IntakesCreateField = Literal[
@@ -9519,10 +9876,12 @@ ProjectPagesCreateField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -9532,9 +9891,14 @@ ProjectPagesCreateField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 ProjectPagesDestroyField = Literal[
@@ -9542,10 +9906,12 @@ ProjectPagesDestroyField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -9555,9 +9921,14 @@ ProjectPagesDestroyField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 ProjectPagesListField = Literal[
@@ -9565,10 +9936,12 @@ ProjectPagesListField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -9578,9 +9951,14 @@ ProjectPagesListField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 ProjectPagesPartialUpdateField = Literal[
@@ -9588,10 +9966,12 @@ ProjectPagesPartialUpdateField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -9601,9 +9981,14 @@ ProjectPagesPartialUpdateField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 ProjectPagesRetrieveField = Literal[
@@ -9611,10 +9996,12 @@ ProjectPagesRetrieveField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -9624,9 +10011,14 @@ ProjectPagesRetrieveField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 ProjectViewsCreateField = Literal[
@@ -9830,6 +10222,7 @@ ProjectsCreateField = Literal[
     "archived_at",
     "close_in",
     "cover_image",
+    "cover_image_asset_id",
     "cover_image_url",
     "created_at",
     "created_by_id",
@@ -9861,6 +10254,9 @@ ProjectsCreateField = Literal[
     "state_id",
     "target_date",
     "timezone",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ProjectsDestroyField = Literal[
@@ -9908,6 +10304,7 @@ ProjectsListField = Literal[
     "archived_at",
     "close_in",
     "cover_image",
+    "cover_image_asset_id",
     "cover_image_url",
     "created_at",
     "created_by_id",
@@ -9939,6 +10336,9 @@ ProjectsListField = Literal[
     "state_id",
     "target_date",
     "timezone",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ProjectsPartialUpdateField = Literal[
@@ -9947,6 +10347,7 @@ ProjectsPartialUpdateField = Literal[
     "archived_at",
     "close_in",
     "cover_image",
+    "cover_image_asset_id",
     "cover_image_url",
     "created_at",
     "created_by_id",
@@ -9978,6 +10379,9 @@ ProjectsPartialUpdateField = Literal[
     "state_id",
     "target_date",
     "timezone",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ProjectsRetrieveField = Literal[
@@ -9986,6 +10390,7 @@ ProjectsRetrieveField = Literal[
     "archived_at",
     "close_in",
     "cover_image",
+    "cover_image_asset_id",
     "cover_image_url",
     "created_at",
     "created_by_id",
@@ -10017,6 +10422,9 @@ ProjectsRetrieveField = Literal[
     "state_id",
     "target_date",
     "timezone",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 
 ProjectsUpsertField = Literal[
@@ -12347,10 +12755,12 @@ WorkspacePagesCreateField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -12360,9 +12770,14 @@ WorkspacePagesCreateField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 WorkspacePagesDestroyField = Literal[
@@ -12370,10 +12785,12 @@ WorkspacePagesDestroyField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -12383,9 +12800,14 @@ WorkspacePagesDestroyField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 WorkspacePagesListField = Literal[
@@ -12393,10 +12815,12 @@ WorkspacePagesListField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -12406,9 +12830,14 @@ WorkspacePagesListField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 WorkspacePagesPartialUpdateField = Literal[
@@ -12416,10 +12845,12 @@ WorkspacePagesPartialUpdateField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -12429,9 +12860,14 @@ WorkspacePagesPartialUpdateField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 WorkspacePagesRetrieveField = Literal[
@@ -12439,10 +12875,12 @@ WorkspacePagesRetrieveField = Literal[
     "all",
     "archived_at",
     "collection_id",
+    "collection_sort_order",
     "color",
     "created_at",
     "created_by_id",
     "description_html",
+    "description_json",
     "description_stripped",
     "external_id",
     "external_source",
@@ -12452,9 +12890,14 @@ WorkspacePagesRetrieveField = Literal[
     "logo_props",
     "name",
     "owned_by_id",
+    "page_collection_id",
     "parent_id",
+    "project_ids",
     "sort_order",
+    "updated_at",
+    "updated_by_id",
     "view_props",
+    "workspace_id",
 ]
 
 WorkspaceRunActivitiesListField = Literal[
@@ -13068,7 +13511,18 @@ ProjectViewsListOrderBy = Literal[
 
 ProjectWorkItemTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 
-ProjectsListOrderBy = Literal["-created_at", "-id", "-name", "created_at", "id", "name"]
+ProjectsListOrderBy = Literal[
+    "-created_at",
+    "-id",
+    "-name",
+    "-network",
+    "-updated_at",
+    "created_at",
+    "id",
+    "name",
+    "network",
+    "updated_at",
+]
 
 ReleaseCommentsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 
@@ -13619,6 +14073,79 @@ ProjectTemplatesUseField = Literal[
 ]
 
 ProjectTemplatesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
+
+InitiativesProjectsListField = Literal[
+    "all",
+    "archive_in",
+    "archived_at",
+    "close_in",
+    "cover_image",
+    "cover_image_url",
+    "created_at",
+    "created_by_id",
+    "cycle_view",
+    "default_assignee_id",
+    "default_state_id",
+    "description",
+    "description_html",
+    "emoji",
+    "estimate_id",
+    "external_id",
+    "external_source",
+    "guest_view_all_features",
+    "icon_prop",
+    "id",
+    "identifier",
+    "intake_view",
+    "is_issue_type_enabled",
+    "is_time_tracking_enabled",
+    "issue_views_view",
+    "logo_props",
+    "module_view",
+    "name",
+    "network",
+    "page_view",
+    "priority",
+    "project_lead_id",
+    "start_date",
+    "state_id",
+    "target_date",
+    "timezone",
+    "updated_at",
+    "updated_by_id",
+]
+
+InitiativesWorkItemsListField = Literal[
+    "all",
+    "archived_at",
+    "assignee_ids",
+    "completed_at",
+    "created_at",
+    "created_by_id",
+    "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
+    "id",
+    "identifier",
+    "is_draft",
+    "label_ids",
+    "milestone_id",
+    "module_ids",
+    "name",
+    "parent_id",
+    "priority",
+    "project_id",
+    "sequence_id",
+    "sort_order",
+    "start_date",
+    "state_id",
+    "target_date",
+    "type_id",
+    "updated_at",
+    "updated_by_id",
+]
 
 
 class ActivitiesListFilters(TypedDict, total=False):

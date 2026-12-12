@@ -37,6 +37,7 @@ from .attachments import WorkItemAttachments
 from .comments import WorkItemComments
 from .dependencies import WorkItemDependencies
 from .links import WorkItemLinks
+from .pages import WorkItemPages
 from .relations import WorkItemRelations
 from .subscribers import WorkItemSubscribersResource
 from .worklogs import WorkItemWorklogs
@@ -93,6 +94,7 @@ class WorkItems(
         self.comments = WorkItemComments(transport)
         self.attachments = WorkItemAttachments(transport)
         self.links = WorkItemLinks(transport)
+        self.pages = WorkItemPages(transport)
         self.worklogs = WorkItemWorklogs(transport)
         self.activities = WorkItemActivities(transport)
         self.relations = WorkItemRelations(transport)
