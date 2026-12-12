@@ -6,15 +6,17 @@ import builtins
 from collections.abc import Sequence
 
 from ....models.v2.collections import (
+    CollectionAttachedPage,
     CollectionPageMembership,
+    CollectionPagesCursorPage,
     CollectionPageSearch,
     CollectionPagesManage,
     CollectionPagesManageResult,
     UpdateCollectionPage,
 )
-from ....models.v2.pages import Page as PageModel
+from ....models.v2.common import OffsetPage
 from .._generated.constants import CollectionsPagesSearchField
-from .._kernel.pagination import Page, PaginateStyle, parse_page
+from .._kernel.pagination import PaginateStyle
 from .._kernel.resource import V2Resource
 
 __all__ = ["CollectionPages"]
@@ -49,23 +51,38 @@ class CollectionPages(
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
-    ) -> Page[PageModel]:
-        """List visible collection pages, optionally filtering by search or parent."""
-        payload = self._custom_request(
-            "list",
-            method="GET",
-            params={
+        offset: int | None = None,
+        count: bool | None = None,
+        include_page_summary: bool = False,
+    ) -> OffsetPage[CollectionAttachedPage] | CollectionPagesCursorPage:
+        """List visible attached pages, filtered before offset or cursor pagination.
+
+        Set include_page_summary to request the compact page metadata and the
+        membership ID, parent, collection ID, and collection sort order.
+        """
+        params = self._query(
+            {
                 "search": search,
                 "branch": "true" if branch else None,
                 "parent_id": parent_id,
                 "per_page": per_page,
                 "paginate": paginate,
                 "cursor": cursor,
+                "offset": offset,
+                "count": count,
             },
-            slug=slug,
-            collection_id=collection,
+            action="list",
         )
-        return parse_page(payload, PageModel)
+        if include_page_summary:
+            params["fields"] = (
+                "collection_id,page_collection_id,collection_sort_order,parent_id,page_summary"
+            )
+        payload = self.transport.request(
+            "GET", self.url_for("list", slug=slug, collection_id=collection), params=params
+        )
+        if payload.get("pagination", {}).get("style") == "cursor":
+            return CollectionPagesCursorPage.model_validate(payload)
+        return OffsetPage[CollectionAttachedPage].model_validate(payload)
 
     def manage(
         self, slug: str, collection: str, data: CollectionPagesManage

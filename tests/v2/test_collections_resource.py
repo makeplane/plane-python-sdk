@@ -351,3 +351,125 @@ def test_delete_can_keep_public_pages_unarchived(collections: Collections) -> No
     responses.delete(f"{BASE}/c1/", status=204)
     collections.delete("acme", "c1", archive_pages=False)
     assert responses.calls[0].request.url == f"{BASE}/c1/?archive_pages=false"
+
+
+@responses.activate
+def test_list_attached_pages_with_filters_and_offset(collections: Collections) -> None:
+    responses.get(
+        f"{BASE}/c1/pages/",
+        json={
+            "data": [
+                {
+                    "id": "p2",
+                    "parent_id": "p0",
+                    "page_collection_id": "link2",
+                    "page_summary": {"id": "p2", "name": "Migration & setup"},
+                }
+            ],
+            "pagination": {"style": "offset"},
+            "total_count": 3,
+            "next": 2,
+            "previous": 0,
+        },
+    )
+    page = collections.pages.list(
+        "acme",
+        "c1",
+        search="Migration & setup",
+        parent_id="p0",
+        per_page=1,
+        offset=1,
+        include_page_summary=True,
+    )
+
+    assert page.data[0].page_collection_id == "link2"
+    assert page.data[0].page_summary == {"id": "p2", "name": "Migration & setup"}
+    assert page.pagination.style == "offset"
+    assert page.total_count == 3 and page.next == 2 and page.previous == 0
+    assert dict(responses.calls[0].request.params) == {
+        "search": "Migration & setup",
+        "parent_id": "p0",
+        "per_page": "1",
+        "offset": "1",
+        "fields": "collection_id,page_collection_id,collection_sort_order,parent_id,page_summary",
+    }
+
+
+@responses.activate
+def test_list_attached_pages_with_counted_cursor(collections: Collections) -> None:
+    responses.get(
+        f"{BASE}/c1/pages/",
+        json={
+            "data": [{"id": "p2", "parent_id": "p0"}],
+            "pagination": {"style": "cursor"},
+            "has_more": True,
+            "next_cursor": "next",
+            "prev_cursor": "previous",
+            "total_count": 3,
+        },
+    )
+    page = collections.pages.list(
+        "acme",
+        "c1",
+        search="Migration",
+        parent_id="p0",
+        per_page=1,
+        cursor="current",
+        paginate="cursor",
+        count=True,
+    )
+    assert page.pagination.style == "cursor"
+    assert page.prev_cursor == "previous" and page.next_cursor == "next"
+    assert page.total_count == 3 and page.data[0].id == "p2"
+    assert dict(responses.calls[0].request.params) == {
+        "search": "Migration",
+        "parent_id": "p0",
+        "per_page": "1",
+        "cursor": "current",
+        "paginate": "cursor",
+        "count": "True",
+    }
+
+
+@pytest.mark.parametrize("direction", ["append", "before", "after"])
+@responses.activate
+def test_move_or_reorder_accepts_typed_placement(collections: Collections, direction: str) -> None:
+    from plane.models.v2.collections import CollectionPagePlacement
+
+    expected = {"type": direction}
+    if direction != "append":
+        expected["target_page_id"] = "neighbor"
+        expected["parent_id"] = "branch"
+    responses.patch(
+        f"{BASE}/c1/pages/p1/",
+        json={"id": "membership", "collection_id": "c2", "page_id": "p1", "sort_order": 12.5},
+    )
+    updated = collections.pages.update(
+        "acme",
+        "c1",
+        "p1",
+        UpdateCollectionPage(
+            collection_id="c2", sort_order=0, placement=CollectionPagePlacement(**expected)
+        ),
+    )
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {
+        "collection_id": "c2",
+        "sort_order": 0,
+        "placement": expected,
+    }
+    assert (updated.id, updated.collection_id, updated.page_id, updated.sort_order) == (
+        "membership",
+        "c2",
+        "p1",
+        12.5,
+    )
+
+
+def test_directional_placement_requires_a_target() -> None:
+    from pydantic import ValidationError
+
+    from plane.models.v2.collections import CollectionPagePlacement
+
+    with pytest.raises(ValidationError, match="target_page_id"):
+        CollectionPagePlacement(type="before")
