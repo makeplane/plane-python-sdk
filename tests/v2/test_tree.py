@@ -80,6 +80,7 @@ from plane.api.v2.work_item_types import (
 from plane.api.v2.work_items import WorkspaceWorkItems
 from plane.api.v2.workflows import Workflows, WorkflowStates, WorkflowTransitions
 from plane.api.v2.worklogs import ProjectWorklogs
+from plane.api.v2.workspace_states import WorkspaceStates
 from plane.config import Configuration
 from tests.v2.tree_walk import all_resource_classes, reachable_resources
 
@@ -268,7 +269,6 @@ def test_every_resource_class_is_reachable_from_the_namespace(config: Configurat
 # `expected_url` is `None` only for `group_sync` itself: it is a grouping node like
 # `Wiki` (see `plane/api/v2/wiki_node.py`), with no `path` of its own -- its three
 # children each get their own row with a real URL instead.
-from plane.api.v2.workspace_states import WorkspaceStates
 
 
 WORKSPACE_TREE_ATTACHMENTS = [
