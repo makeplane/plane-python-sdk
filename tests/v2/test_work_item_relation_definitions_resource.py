@@ -142,3 +142,37 @@ def test_registry_filters_send_false_and_omit_none(relation_definitions):
     assert list(relation_definitions.iterate("acme", is_active=False)) == []
     query = parse_qs(urlsplit(responses.calls[0].request.url).query)
     assert query == {"is_active": ["False"]}
+
+
+@responses.activate
+def test_list_forwards_native_cursor_and_false_filters(
+    relation_definitions: WorkItemRelationDefinitions,
+) -> None:
+    responses.get(
+        f"{BASE}/",
+        json={
+            "data": [{"id": "next-definition"}],
+            "pagination": {"style": "cursor"},
+            "has_more": True,
+            "next_cursor": "NEXT",
+        },
+    )
+    page = relation_definitions.list(
+        "acme",
+        paginate="cursor",
+        cursor="PAGE+TOKEN",
+        per_page=200,
+        is_active=False,
+        is_default=False,
+    )
+    (call,) = responses.calls
+    assert parse_qs(urlsplit(call.request.url).query) == {
+        "paginate": ["cursor"],
+        "cursor": ["PAGE+TOKEN"],
+        "per_page": ["200"],
+        "is_active": ["False"],
+        "is_default": ["False"],
+    }
+    assert [row.id for row in page.data] == ["next-definition"]
+    assert page.next_cursor == "NEXT"
+    assert page.has_more is True

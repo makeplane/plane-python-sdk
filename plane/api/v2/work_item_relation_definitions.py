@@ -18,7 +18,7 @@ from ._generated.constants import (
     WorkItemRelationDefinitionsRetrieveField,
 )
 from ._kernel.errors import MultipleMatchesFound, NoMatchFound
-from ._kernel.pagination import Page
+from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
 
 
@@ -48,6 +48,8 @@ class WorkItemRelationDefinitions(
         is_active: bool | None = None,
         per_page: int | None = None,
         offset: int | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
         count: bool | None = None,
     ) -> Page[WorkItemRelationDefinition]:
         """One authorized page of relation definitions."""
@@ -58,6 +60,8 @@ class WorkItemRelationDefinitions(
                 "is_active": is_active,
                 "per_page": per_page,
                 "offset": offset,
+                "paginate": paginate,
+                "cursor": cursor,
                 "count": count,
             },
             slug=slug,
@@ -71,6 +75,8 @@ class WorkItemRelationDefinitions(
         is_default: bool | None = None,
         is_active: bool | None = None,
         per_page: int | None = None,
+        paginate: PaginateStyle | None = None,
+        cursor: str | None = None,
     ) -> Iterator[WorkItemRelationDefinition]:
         """Every relation definition, following pages automatically."""
         return self._iter(
@@ -79,6 +85,8 @@ class WorkItemRelationDefinitions(
                 "is_default": is_default,
                 "is_active": is_active,
                 "per_page": per_page,
+                "paginate": paginate,
+                "cursor": cursor,
             },
             slug=slug,
         )
