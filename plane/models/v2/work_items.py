@@ -390,11 +390,20 @@ class WorkItemActivity(BaseModel):
 # -- Relations ----------------------------------------------------------------
 
 
-class WorkItemRelationList(BaseModel):
-    """Related work item ids grouped by direction label (dynamic mapping, access via
-    `.model_extra`); each value is a `list[str]` of ids."""
+RelationDirection = Literal["outward", "inward"]
 
-    model_config = ConfigDict(extra="allow")
+
+class _WorkItemRelationship(BaseModel):
+    id: str
+    related_work_item_id: str
+    created_at: datetime | None = None
+    created_by_id: str | None = None
+
+
+class WorkItemRelation(_WorkItemRelationship):
+    relation_definition_id: str
+    direction: RelationDirection
+    direction_label: str
 
 
 class WorkItemRelationCreatedItem(BaseModel):
@@ -411,7 +420,7 @@ class WorkItemRelationCreatedItem(BaseModel):
 class WorkItemRelationCreate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    direction: str
+    direction: RelationDirection
     relation_definition_id: str
     work_item_ids: list[str]
 
@@ -419,18 +428,8 @@ class WorkItemRelationCreate(BaseModel):
 # -- Dependencies ---------------------------------------------------------------
 
 
-class WorkItemDependencyList(BaseModel):
-    """The six fixed dependency directions. Always present in the response, each
-    a (possibly empty) list of related work item ids."""
-
-    model_config = ConfigDict(extra="allow")
-
-    blocked_by: list[str] = []
-    blocking: list[str] = []
-    start_after: list[str] = []
-    start_before: list[str] = []
-    finish_after: list[str] = []
-    finish_before: list[str] = []
+class WorkItemDependency(_WorkItemRelationship):
+    relation_type: DependencyRelationType
 
 
 class WorkItemDependencyCreate(BaseModel):

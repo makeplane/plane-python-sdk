@@ -76,11 +76,12 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemRelations.list))
         create = staticmethod(bind3(WorkItemRelations.create))
         delete = staticmethod(bind3(WorkItemRelations.delete))
-        delete_by_definition = staticmethod(bind3(WorkItemRelations.delete_by_definition))
+        retrieve = staticmethod(bind3(WorkItemRelations.retrieve))
 
     class _OwnedDependencies(Owned["WorkItemDependencies"]):
         list = staticmethod(bind3(WorkItemDependencies.list))
         create = staticmethod(bind3(WorkItemDependencies.create))
+        retrieve = staticmethod(bind3(WorkItemDependencies.retrieve))
         delete = staticmethod(bind3(WorkItemDependencies.delete))
 
     class _OwnedSubscribers(Owned["WorkItemSubscribersResource"]):

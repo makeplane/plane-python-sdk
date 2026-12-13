@@ -947,89 +947,92 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
 
 
 @responses.activate
-def test_relations_list_and_create_hit_the_collection_url(
-    relations: WorkItemRelations,
-) -> None:
-    """`list`/`create` return a dict-shaped envelope, not a paginated `Page` -- so
-    `list` goes through the kernel's `_retrieve_singleton(action="list")`, which
-    builds this same URL and validates the query string, rather than calling
-    `transport.request` itself."""
-    responses.get(f"{BASE}/w1/relations/", json={"blocking": ["w2"]})
-    responses.post(f"{BASE}/w1/relations/", json={"blocking": ["w2", "w3"]}, status=201)
-    responses.delete(f"{BASE}/w1/relations/w2/", status=204)
+def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations) -> None:
+    url = f"{BASE}/w1/relations/"
+    row = {
+        "id": "r1",
+        "related_work_item_id": "w2",
+        "relation_definition_id": "rd1",
+        "direction": "inward",
+        "direction_label": "implemented by",
+    }
+    responses.get(url, json={"data": [row], "pagination": {"style": "offset"}, "next": None})
+    responses.get(url + "r1/", json=row)
+    responses.post(url, json=[row], status=201)
+    responses.delete(url + "r1/", status=204)
 
-    listed = relations.list("acme", "ENG", "w1")
-    assert listed.model_extra == {"blocking": ["w2"]}
-    assert responses.calls[0].request.url == f"{BASE}/w1/relations/"
-
-    created = relations.create(
+    page = relations.list(
         "acme",
         "ENG",
         "w1",
-        WorkItemRelationCreate(
-            direction="blocking", relation_definition_id="rd1", work_item_ids=["w3"]
-        ),
+        related_work_item_id="w2",
+        relation_definition_id="rd1",
+        direction="inward",
     )
-    assert created.model_extra == {"blocking": ["w2", "w3"]}
-    assert responses.calls[1].request.url == f"{BASE}/w1/relations/"
-
-    assert relations.delete("acme", "ENG", "w1", "w2") is None
-    assert responses.calls[2].request.url == f"{BASE}/w1/relations/w2/"
+    assert page.data[0].id == "r1"
+    assert responses.calls[0].request.params == {
+        "related_work_item_id": "w2",
+        "relation_definition_id": "rd1",
+        "direction": "inward",
+    }
+    assert relations.retrieve("acme", "ENG", "w1", "r1").related_work_item_id == "w2"
+    data = WorkItemRelationCreate(
+        direction="inward", relation_definition_id="rd1", work_item_ids=["w2"]
+    )
+    assert relations.create("acme", "ENG", "w1", data)[0].id == "r1"
+    assert json.loads(responses.calls[2].request.body) == data.model_dump()
+    assert relations.delete("acme", "ENG", "w1", "r1") is None
+    assert [call.request.url.split("?")[0] for call in responses.calls] == [
+        url,
+        url + "r1/",
+        url,
+        url + "r1/",
+    ]
 
 
 @responses.activate
-def test_relation_definition_delete_uses_scoped_route(relations: WorkItemRelations) -> None:
-    definition = "12345678-1234-1234-1234-123456789012"
-    url = f"{BASE}/w1/relations/w2/by-definition/{definition}/"
-    responses.delete(url, status=204)
-    assert relations.delete_by_definition("acme", "ENG", "w1", "w2", definition) is None
-    assert [request.request.url for request in responses.calls] == [url]
-
-
-@responses.activate
-def test_dependencies_list_and_create_hit_the_collection_url(
-    dependencies: WorkItemDependencies,
-) -> None:
+def test_dependencies_use_filtered_pages_and_link_ids(dependencies: WorkItemDependencies) -> None:
+    url = f"{BASE}/w1/dependencies/"
+    row = {"id": "d1", "related_work_item_id": "w2", "relation_type": "blocking"}
     responses.get(
-        f"{BASE}/w1/dependencies/",
+        url,
         json={
-            "blocked_by": [],
-            "blocking": ["w2"],
-            "start_after": [],
-            "start_before": [],
-            "finish_after": [],
-            "finish_before": [],
+            "data": [row],
+            "pagination": {"style": "cursor"},
+            "next_cursor": "next-page",
+            "has_more": True,
         },
     )
-    responses.post(
-        f"{BASE}/w1/dependencies/",
-        json={
-            "blocked_by": [],
-            "blocking": ["w2", "w3"],
-            "start_after": [],
-            "start_before": [],
-            "finish_after": [],
-            "finish_before": [],
-        },
-        status=201,
+    responses.get(url + "d1/", json=row)
+    responses.post(url, json=[row], status=201)
+    responses.delete(url + "d1/", status=204)
+    page = dependencies.list(
+        "acme", "ENG", "w1", related_work_item_id="w2", relation_type="blocking", paginate="cursor"
     )
-    responses.delete(f"{BASE}/w1/dependencies/w2/", status=204)
-
-    listed = dependencies.list("acme", "ENG", "w1")
-    assert listed.blocking == ["w2"]
-    assert responses.calls[0].request.url == f"{BASE}/w1/dependencies/"
-
-    created = dependencies.create(
-        "acme",
-        "ENG",
-        "w1",
-        WorkItemDependencyCreate(relation_type="blocking", work_item_ids=["w3"]),
+    assert page.data[0].id == "d1"
+    assert page.pagination.style == "cursor"
+    assert responses.calls[0].request.params == {
+        "related_work_item_id": "w2",
+        "relation_type": "blocking",
+        "paginate": "cursor",
+    }
+    assert dependencies.retrieve("acme", "ENG", "w1", "d1").relation_type == "blocking"
+    assert (
+        dependencies.create(
+            "acme",
+            "ENG",
+            "w1",
+            WorkItemDependencyCreate(relation_type="blocking", work_item_ids=["w2"]),
+        )[0].id
+        == "d1"
     )
-    assert created.blocking == ["w2", "w3"]
-    assert responses.calls[1].request.url == f"{BASE}/w1/dependencies/"
-
-    assert dependencies.delete("acme", "ENG", "w1", "w2") is None
-    assert responses.calls[2].request.url == f"{BASE}/w1/dependencies/w2/"
+    assert dependencies.delete("acme", "ENG", "w1", "d1") is None
+    assert [call.request.url.split("?")[0] for call in responses.calls] == [
+        url,
+        url + "d1/",
+        url,
+        url + "d1/",
+    ]
 
 
 @responses.activate
