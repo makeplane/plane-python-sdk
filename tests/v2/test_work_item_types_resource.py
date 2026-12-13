@@ -311,14 +311,14 @@ def test_properties_list_and_retrieve(properties: WorkItemTypeProperties) -> Non
 def test_properties_link_posts_to_the_collection_url_with_ids_body(
     properties: WorkItemTypeProperties,
 ) -> None:
-    responses.post(f"{PROJECT_BASE}/1/properties/", json={"properties": ["p1", "p2"]})
+    responses.post(f"{PROJECT_BASE}/1/properties/", json={"added": ["p1", "p2"], "removed": []})
 
     result = properties.link("acme", "ENG", "1", ["p1", "p2"])
 
-    assert result.properties == ["p1", "p2"]
+    assert result.added == ["p1", "p2"] and result.removed == []
     assert responses.calls[0].request.url == f"{PROJECT_BASE}/1/properties/"
     body = json.loads(responses.calls[0].request.body)
-    assert body == {"properties": ["p1", "p2"]}
+    assert body == {"add": ["p1", "p2"]}
 
 
 @responses.activate
@@ -351,11 +351,11 @@ def test_workspace_properties_list_uses_a_workspace_only_path(
 def test_workspace_properties_link_and_unlink(
     workspace_properties: WorkspaceWorkItemTypeProperties,
 ) -> None:
-    responses.post(f"{WORKSPACE_BASE}/1/properties/", json={"properties": ["p1"]})
+    responses.post(f"{WORKSPACE_BASE}/1/properties/", json={"added": ["p1"], "removed": []})
     responses.delete(f"{WORKSPACE_BASE}/1/properties/p1/", status=204)
 
     linked = workspace_properties.link("acme", "1", ["p1"])
-    assert linked.properties == ["p1"]
+    assert linked.added == ["p1"] and linked.removed == []
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/1/properties/"
 
     assert workspace_properties.unlink("acme", "1", "p1") is None
@@ -416,11 +416,11 @@ def test_property_link_sends_mixed_batch_to_collection(config, workspace):
         resource = WorkItemTypeProperties(V2Transport(config))
         url = f"{PROJECT_BASE}/1/properties/"
         scope = ("acme", "ENG", "1")
-    responses.post(url, json={"properties": ["p2"], "detached": ["p1"]})
-    result = resource.link(*scope, ["p2"], detach=["p1"])
-    assert result.model_dump() == {"properties": ["p2"], "detached": ["p1"]}
+    responses.post(url, json={"added": ["p2"], "removed": ["p1"]})
+    result = resource.link(*scope, ["p2"], remove=["p1"])
+    assert result.model_dump() == {"added": ["p2"], "removed": ["p1"]}
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {
-        "properties": ["p2"],
-        "detach_properties": ["p1"],
+        "add": ["p2"],
+        "remove": ["p1"],
     }

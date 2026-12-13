@@ -115,17 +115,17 @@ class WorkItemTypeProperties(
         slug: str,
         project: str,
         type: str,
-        property_ids: Sequence[str],
+        add: Sequence[str] = (),
         *,
-        detach: Sequence[str] | None = None,
+        remove: Sequence[str] = (),
     ) -> WorkItemPropertyAttachResult:
-        """Attach or detach property definitions atomically and return the linked IDs."""
+        """Add or remove property definitions atomically and return the changed IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(
-                properties=list(property_ids),
-                detach_properties=list(detach) if detach is not None else None,
+                add=list(add) if add else None,
+                remove=list(remove) if remove else None,
             ),
             slug=slug,
             project_id=project,
@@ -217,17 +217,17 @@ class WorkspaceWorkItemTypeProperties(
         self,
         slug: str,
         type: str,
-        property_ids: Sequence[str],
+        add: Sequence[str] = (),
         *,
-        detach: Sequence[str] | None = None,
+        remove: Sequence[str] = (),
     ) -> WorkItemPropertyAttachResult:
-        """Attach or detach property definitions atomically and return the linked IDs."""
+        """Add or remove property definitions atomically and return the changed IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(
-                properties=list(property_ids),
-                detach_properties=list(detach) if detach is not None else None,
+                add=list(add) if add else None,
+                remove=list(remove) if remove else None,
             ),
             slug=slug,
             type_id=type,
