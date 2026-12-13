@@ -37,6 +37,15 @@ class ReleaseWorkItems(
             else ProjectReleaseWorkItems(self.transport)
         )
 
+    def _release_scope(self, project: str | None) -> tuple[ReleaseWorkItems, dict[str, str]]:
+        if project is not None:
+            if not project.strip():
+                raise ValueError("Provide a project ID for project-scoped release work items.")
+            return self.project_scoped(), {"project_id": project}
+        if isinstance(self, ProjectReleaseWorkItems):
+            raise ValueError("Provide a project ID for project-scoped release work items.")
+        return self, {}
+
     def list(
         self,
         slug: str,
@@ -51,8 +60,8 @@ class ReleaseWorkItems(
         cursor: str | None = None,
         project: str | None = None,
     ) -> Page[ReleaseWorkItem]:
-        scope = {"project_id": project} if project is not None else {}
-        return self._list(
+        resource, scope = self._release_scope(project)
+        return resource._list(
             params={
                 "fields": fields,
                 "expand": expand,
@@ -80,8 +89,8 @@ class ReleaseWorkItems(
             raise ValueError("Provide at least one id to add or remove.")
         if max(len(data.add or ()), len(data.remove or ())) > BRIDGE_MAX_IDS:
             raise ValueError(f"At most {BRIDGE_MAX_IDS} ids per side.")
-        scope = {"project_id": project} if project is not None else {}
-        url = self._collection_url("bridge", slug=slug, release_id=release, **scope)
+        resource, scope = self._release_scope(project)
+        url = resource._collection_url("bridge", slug=slug, release_id=release, **scope)
         payload = self.transport.request(
             "POST", url, json=data.model_dump(mode="json", exclude_none=True)
         )
@@ -92,16 +101,16 @@ class ReleaseWorkItems(
     ) -> builtins.list[str]:
         """Attach 1..100 work items to this release; returns the ids actually
         confirmed (including already-attached items)."""
-        scope = {"project_id": project} if project is not None else {}
-        return self._bridge(key="add", ids=work_item_ids, slug=slug, release_id=release, **scope)
+        resource, scope = self._release_scope(project)
+        return resource._bridge(key="add", ids=work_item_ids, slug=slug, release_id=release, **scope)
 
     def remove(
         self, slug: str, release: str, work_item_ids: Sequence[str], *, project: str | None = None
     ) -> builtins.list[str]:
         """Detach 1..100 work items from this release; returns the ids
         actually removed."""
-        scope = {"project_id": project} if project is not None else {}
-        return self._bridge(key="remove", ids=work_item_ids, slug=slug, release_id=release, **scope)
+        resource, scope = self._release_scope(project)
+        return resource._bridge(key="remove", ids=work_item_ids, slug=slug, release_id=release, **scope)
 
 
 class ProjectReleaseWorkItems(ReleaseWorkItems):

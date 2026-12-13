@@ -428,3 +428,32 @@ def test_release_work_item_cursor_with_sparse_fields(
     assert page.data[0].model_dump(exclude_unset=True) == {"name": "Point"}
     query = parse_qs(urlsplit(responses.calls[0].request.url).query)
     assert query == {"fields": ["name"], "paginate": ["cursor"], "cursor": ["opaque"]}
+
+
+@responses.activate
+@pytest.mark.parametrize("method", ["list", "add", "remove", "manage"])
+def test_workspace_release_resource_routes_explicit_project(releases: Releases, method: str) -> None:
+    from plane.models.v2.releases import ReleaseChildManageRequest
+
+    url = BASE.replace("/acme/releases", "/acme/projects/proj/releases") + "/r/work-items/"
+    resource = releases.work_items
+    if method == "list":
+        responses.get(url, json={"pagination": {"style": "offset"}, "data": []})
+        assert resource.list("acme", "r", project="proj").data == []
+    else:
+        responses.post(url, json={"added": ["wi-1"], "removed": ["wi-2"]})
+        if method == "add":
+            assert resource.add("acme", "r", ["wi-1"], project="proj") == ["wi-1"]
+        elif method == "remove":
+            assert resource.remove("acme", "r", ["wi-2"], project="proj") == ["wi-2"]
+        else:
+            data = ReleaseChildManageRequest(add=["wi-1"], remove=["wi-2"])
+            assert resource.manage("acme", "r", data, project="proj").removed == ["wi-2"]
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_project_release_work_items_require_explicit_project(releases: Releases) -> None:
+    with pytest.raises(ValueError, match="Provide a project ID"):
+        releases.work_items.project_scoped().list("acme", "r")
+    assert not responses.calls
