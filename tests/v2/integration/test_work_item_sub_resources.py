@@ -205,57 +205,45 @@ def relation_definition_id(client: PlaneClient, workspace_slug: str) -> str:
 
 
 class TestRelations:
-    def test_create_list_and_delete_by_related_id(
+    def test_create_list_and_delete_by_link_id(
         self,
-        client: PlaneClient,
-        workspace_slug: str,
         work_item: Any,
         other_work_item: Any,
         relation_definition_id: str,
     ) -> None:
-        # Through the resource rather than `transport.request`: a hand-rolled request
-        # skips `_query`'s validation and is exactly the bypass CLAUDE.md rules out.
-        definition = client.v2.workspaces.work_item_relation_definitions.retrieve(
-            workspace_slug, relation_definition_id
-        )
-        direction = definition.outward
-        assert direction is not None
-
-        work_item.relations.create(
+        [link] = work_item.relations.create(
             WorkItemRelationCreate(
-                direction=direction,
+                direction="outward",
                 relation_definition_id=relation_definition_id,
                 work_item_ids=[other_work_item.id],
             ),
         )
         try:
-            result = work_item.relations.list()
-            all_related_ids = {rid for ids in result.model_extra.values() for rid in ids}
-            assert other_work_item.id in all_related_ids
+            assert link.related_work_item_id == other_work_item.id
+            assert work_item.relations.retrieve(link.id).id == link.id
+            assert link.id in {row.id for row in work_item.relations.list().data}
         finally:
-            work_item.relations.delete(other_work_item.id)
+            work_item.relations.delete(link.id)
 
-        result_after = work_item.relations.list()
-        all_related_ids_after = {rid for ids in result_after.model_extra.values() for rid in ids}
-        assert other_work_item.id not in all_related_ids_after
+        assert link.id not in {row.id for row in work_item.relations.list().data}
 
 
 class TestDependencies:
-    def test_create_list_and_delete_by_related_id(
+    def test_create_list_and_delete_by_link_id(
         self,
         work_item: Any,
         other_work_item: Any,
     ) -> None:
-        work_item.dependencies.create(
+        [link] = work_item.dependencies.create(
             WorkItemDependencyCreate(
                 relation_type="blocked_by", work_item_ids=[other_work_item.id]
             ),
         )
         try:
-            result = work_item.dependencies.list()
-            assert other_work_item.id in result.blocked_by
+            assert link.related_work_item_id == other_work_item.id
+            assert work_item.dependencies.retrieve(link.id).id == link.id
+            assert link.id in {row.id for row in work_item.dependencies.list().data}
         finally:
-            work_item.dependencies.delete(other_work_item.id)
+            work_item.dependencies.delete(link.id)
 
-        result_after = work_item.dependencies.list()
-        assert other_work_item.id not in result_after.blocked_by
+        assert link.id not in {row.id for row in work_item.dependencies.list().data}

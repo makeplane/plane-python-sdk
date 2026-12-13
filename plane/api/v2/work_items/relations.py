@@ -65,10 +65,10 @@ class WorkItemRelations(
         return TypeAdapter(list[WorkItemRelation]).validate_python(payload)
 
     def retrieve(
-        self, slug: str, project: str, work_item: str, relation_id: str
+        self, slug: str, project: str, work_item: str, relation: str
     ) -> WorkItemRelation:
-        return self._retrieve(pk=relation_id, slug=slug, project_id=project, work_item_id=work_item)
+        return self._retrieve(pk=relation, slug=slug, project_id=project, work_item_id=work_item)
 
-    def delete(self, slug: str, project: str, work_item: str, relation_id: str) -> None:
+    def delete(self, slug: str, project: str, work_item: str, relation: str) -> None:
         """Unlink by the link's UUID."""
-        self._delete(pk=relation_id, slug=slug, project_id=project, work_item_id=work_item)
+        self._delete(pk=relation, slug=slug, project_id=project, work_item_id=work_item)

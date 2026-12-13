@@ -67,12 +67,12 @@ class WorkItemDependencies(
         return TypeAdapter(list[WorkItemDependency]).validate_python(payload)
 
     def retrieve(
-        self, slug: str, project: str, work_item: str, dependency_id: str
+        self, slug: str, project: str, work_item: str, dependency: str
     ) -> WorkItemDependency:
         return self._retrieve(
-            pk=dependency_id, slug=slug, project_id=project, work_item_id=work_item
+            pk=dependency, slug=slug, project_id=project, work_item_id=work_item
         )
 
-    def delete(self, slug: str, project: str, work_item: str, dependency_id: str) -> None:
+    def delete(self, slug: str, project: str, work_item: str, dependency: str) -> None:
         """Unlink by the link's UUID."""
-        self._delete(pk=dependency_id, slug=slug, project_id=project, work_item_id=work_item)
+        self._delete(pk=dependency, slug=slug, project_id=project, work_item_id=work_item)
