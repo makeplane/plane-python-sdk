@@ -20,6 +20,7 @@ from plane.api.v2.work_items.activities import WorkItemActivities
 from plane.api.v2.work_items.attachments import WorkItemAttachments
 from plane.api.v2.work_items.dependencies import WorkItemDependencies
 from plane.api.v2.work_items.links import WorkItemLinks
+from plane.api.v2.work_items.relation_entries import WorkItemRelationEntries
 from plane.api.v2.work_items.relations import WorkItemRelations
 from plane.api.v2.work_items.subscribers import WorkItemSubscribersResource
 from plane.api.v2.work_items.worklogs import WorkItemWorklogs
@@ -40,6 +41,7 @@ from plane.models.v2.work_items import (
     WorkItemAttachmentConfirm,
     WorkItemDependencyCreate,
     WorkItemRelationCreate,
+    WorkItemRelationEntryCreate,
 )
 
 BASE = "https://api.example.com/api/v2/workspaces/acme/projects/ENG/work-items"
@@ -947,8 +949,9 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
 
 
 @responses.activate
-def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations) -> None:
-    url = f"{BASE}/w1/relations/"
+def test_relation_entries_use_cursor_pages_and_ids(config: Configuration) -> None:
+    relations = WorkItemRelationEntries(V2Transport(config))
+    url = f"{BASE}/w1/relation-entries/"
     row = {
         "id": "r1",
         "related_work_item_id": "w2",
@@ -958,7 +961,15 @@ def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations)
         "created_at": "2026-09-07T12:00:00Z",
         "created_by_id": None,
     }
-    responses.get(url, json={"data": [row], "pagination": {"style": "offset"}, "next": None})
+    responses.get(
+        url,
+        json={
+            "data": [row],
+            "pagination": {"style": "cursor"},
+            "next_cursor": None,
+            "has_more": False,
+        },
+    )
     responses.get(url + "r1/", json=row)
     responses.post(url, json=[row], status=201)
     responses.delete(url + "r1/", status=204)
@@ -978,7 +989,7 @@ def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations)
         "direction": "inward",
     }
     assert relations.retrieve("acme", "ENG", "w1", "r1").related_work_item_id == "w2"
-    data = WorkItemRelationCreate(
+    data = WorkItemRelationEntryCreate(
         direction="inward", relation_definition_id="rd1", work_item_ids=["w2"]
     )
     assert relations.create("acme", "ENG", "w1", data)[0].id == "r1"
@@ -993,54 +1004,49 @@ def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations)
 
 
 @responses.activate
-def test_dependencies_use_filtered_pages_and_link_ids(dependencies: WorkItemDependencies) -> None:
+def test_dependencies_keep_grouped_responses_and_pair_delete(
+    dependencies: WorkItemDependencies,
+) -> None:
     url = f"{BASE}/w1/dependencies/"
-    row = {
-        "id": "d1",
-        "related_work_item_id": "w2",
-        "relation_type": "blocking",
-        "created_at": "2026-09-07T12:00:00Z",
-        "created_by_id": "u1",
-    }
-    responses.get(
-        url,
-        json={
-            "data": [row],
-            "pagination": {"style": "cursor"},
-            "next_cursor": "next-page",
-            "has_more": True,
-        },
-    )
-    responses.get(url + "d1/", json=row)
-    responses.post(url, json=[row], status=201)
-    responses.delete(url + "d1/", status=204)
-    page = dependencies.list(
-        "acme", "ENG", "w1", related_work_item_id="w2", relation_type="blocking", paginate="cursor"
-    )
-    assert page.data[0].id == "d1"
-    assert page.pagination.style == "cursor"
-    assert responses.calls[0].request.params == {
-        "related_work_item_id": "w2",
-        "relation_type": "blocking",
-        "paginate": "cursor",
-    }
-    assert dependencies.retrieve("acme", "ENG", "w1", "d1").relation_type == "blocking"
-    assert (
-        dependencies.create(
-            "acme",
-            "ENG",
-            "w1",
-            WorkItemDependencyCreate(relation_type="blocking", work_item_ids=["w2"]),
-        )[0].id
-        == "d1"
-    )
-    assert dependencies.delete("acme", "ENG", "w1", "d1") is None
-    assert [call.request.url.split("?")[0] for call in responses.calls] == [
-        url,
-        url + "d1/",
-        url,
-        url + "d1/",
+    grouped = {"blocking": ["w2"]}
+    responses.get(url, json=grouped)
+    responses.post(url, json=grouped, status=201)
+    responses.delete(url + "w2/", status=204)
+
+    assert dependencies.list("acme", "ENG", "w1").blocking == ["w2"]
+    data = WorkItemDependencyCreate(relation_type="blocking", work_item_ids=["w2"])
+    assert dependencies.create("acme", "ENG", "w1", data).blocking == ["w2"]
+    dependencies.delete("acme", "ENG", "w1", "w2")
+    assert [(call.request.method, call.request.url) for call in responses.calls] == [
+        ("GET", url),
+        ("POST", url),
+        ("DELETE", url + "w2/"),
     ]
+    assert json.loads(responses.calls[1].request.body) == data.model_dump()
+
+
+@responses.activate
+def test_relations_keep_grouped_responses_and_label_directions(
+    relations: WorkItemRelations,
+) -> None:
+    url = f"{BASE}/w1/relations/"
+    grouped = {"implements": ["w2"], "implemented by": []}
+    responses.get(url, json=grouped)
+    responses.post(url, json=grouped, status=201)
+    responses.delete(url + "w2/", status=204)
+
+    assert relations.list("acme", "ENG", "w1").model_dump() == grouped
+    data = WorkItemRelationCreate(
+        direction="implements", relation_definition_id="rd1", work_item_ids=["w2"]
+    )
+    assert relations.create("acme", "ENG", "w1", data).model_dump() == grouped
+    relations.delete("acme", "ENG", "w1", "w2")
+    assert [(call.request.method, call.request.url) for call in responses.calls] == [
+        ("GET", url),
+        ("POST", url),
+        ("DELETE", url + "w2/"),
+    ]
+    assert json.loads(responses.calls[1].request.body) == data.model_dump()
 
 
 @responses.activate

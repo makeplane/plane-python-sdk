@@ -340,7 +340,6 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_dependencies_create",
         "work_item_dependencies_destroy",
         "work_item_dependencies_list",
-        "work_item_dependencies_retrieve",
         "work_item_pages_create",
         "work_item_pages_destroy",
         "work_item_pages_list",
@@ -365,10 +364,13 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_relation_definitions_list",
         "work_item_relation_definitions_partial_update",
         "work_item_relation_definitions_retrieve",
+        "work_item_relation_entries_create",
+        "work_item_relation_entries_destroy",
+        "work_item_relation_entries_list",
+        "work_item_relation_entries_retrieve",
         "work_item_relations_create",
         "work_item_relations_destroy",
         "work_item_relations_list",
-        "work_item_relations_retrieve",
         "work_item_type_properties_attach",
         "work_item_type_properties_detach",
         "work_item_type_properties_list",
@@ -8204,13 +8206,12 @@ PAGINATION: dict[str, frozenset[str]] = {
     "webhook_logs_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "webhooks_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "widgets_list": frozenset(["count", "offset", "paginate", "per_page"]),
-    "work_item_dependencies_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_property_contexts_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_property_options_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_relation_definitions_list": frozenset(["count", "offset", "paginate", "per_page"]),
-    "work_item_relations_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "work_item_relation_entries_list": frozenset(["paginate", "per_page"]),
     "work_item_type_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_types_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -15458,6 +15459,13 @@ class WorkItemPropertyOptionsListFilters(TypedDict, total=False):
     external_source: str
     name: str
     search: str
+
+
+class WorkItemRelationEntriesListFilters(TypedDict, total=False):
+    cursor: str
+    direction: str
+    related_work_item_id: str
+    relation_definition_id: str
 
 
 class WorkItemTypesListFilters(TypedDict, total=False):

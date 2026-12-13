@@ -1,78 +1,40 @@
-"""Typed work-item dependencies identified by link UUID."""
+"""Work item dependencies (api_v2). Same non-paginated, dict-shaped `list`/`create`
+as `WorkItemRelations`, but the six directions are fixed by the API, not a
+per-workspace label set."""
 
 from __future__ import annotations
 
-from typing import Literal
-
-from pydantic import TypeAdapter
-
-from ....models.v2.work_items import (
-    DependencyRelationType,
-    WorkItemDependency,
-    WorkItemDependencyCreate,
-)
-from .._kernel.pagination import Page
+from ....models.v2.work_items import WorkItemDependencyCreate, WorkItemDependencyList
 from .._kernel.resource import V2Resource
 
 
 class WorkItemDependencies(
-    V2Resource[WorkItemDependency, WorkItemDependencyCreate, WorkItemDependencyCreate]
+    V2Resource[WorkItemDependencyList, WorkItemDependencyCreate, WorkItemDependencyCreate]
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/dependencies/"
-    model = WorkItemDependency
+    model = WorkItemDependencyList
     operations = {
         "list": "work_item_dependencies_list",
-        "retrieve": "work_item_dependencies_retrieve",
         "create": "work_item_dependencies_create",
         "delete": "work_item_dependencies_destroy",
     }
 
-    def list(
-        self,
-        slug: str,
-        project: str,
-        work_item: str,
-        *,
-        related_work_item_id: str | None = None,
-        relation_type: DependencyRelationType | None = None,
-        per_page: int | None = None,
-        offset: int | None = None,
-        cursor: str | None = None,
-        paginate: Literal["offset", "cursor"] | None = None,
-        count: bool | None = None,
-    ) -> Page[WorkItemDependency]:
-        """Fetch a page of links relative to the path work item."""
-        return self._list(
-            slug=slug,
-            project_id=project,
-            work_item_id=work_item,
-            params={
-                "related_work_item_id": related_work_item_id,
-                "relation_type": relation_type,
-                "per_page": per_page,
-                "offset": offset,
-                "cursor": cursor,
-                "paginate": paginate,
-                "count": count,
-            },
+    def list(self, slug: str, project: str, work_item: str) -> WorkItemDependencyList:
+        """Every related work item id, grouped by dependency direction.
+
+        Goes through the kernel's `_retrieve_singleton` for the same reason
+        `WorkItemRelations.list` does: identical URL, plus `_query` validation."""
+        return self._retrieve_singleton(
+            action="list", slug=slug, project_id=project, work_item_id=work_item
         )
 
     def create(
         self, slug: str, project: str, work_item: str, data: WorkItemDependencyCreate
-    ) -> list[WorkItemDependency]:
-        """Create links and return all confirmed links for the requested targets."""
-        payload = self._custom_request(
-            "create", data=data, slug=slug, project_id=project, work_item_id=work_item
-        )
-        return TypeAdapter(list[WorkItemDependency]).validate_python(payload)
+    ) -> WorkItemDependencyList:
+        return self._create(data, slug=slug, project_id=project, work_item_id=work_item)
 
-    def retrieve(
-        self, slug: str, project: str, work_item: str, dependency: str
-    ) -> WorkItemDependency:
-        return self._retrieve(
-            pk=dependency, slug=slug, project_id=project, work_item_id=work_item
+    def delete(self, slug: str, project: str, work_item: str, related_work_item: str) -> None:
+        """Delete by the *related* work item's id -- see `WorkItemRelations.delete`."""
+        return self._delete(
+            pk=related_work_item, slug=slug, project_id=project, work_item_id=work_item
         )
-
-    def delete(self, slug: str, project: str, work_item: str, dependency: str) -> None:
-        """Unlink by the link's UUID."""
-        self._delete(pk=dependency, slug=slug, project_id=project, work_item_id=work_item)

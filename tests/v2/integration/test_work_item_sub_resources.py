@@ -26,7 +26,7 @@ from plane.models.v2.work_items import (
     UpdateWorkItemWorklog,
     WorkItemAttachmentConfirm,
     WorkItemDependencyCreate,
-    WorkItemRelationCreate,
+    WorkItemRelationEntryCreate,
 )
 
 from ._guard import skip_absent_capability
@@ -211,8 +211,8 @@ class TestRelations:
         other_work_item: Any,
         relation_definition_id: str,
     ) -> None:
-        [link] = work_item.relations.create(
-            WorkItemRelationCreate(
+        [link] = work_item.relation_entries.create(
+            WorkItemRelationEntryCreate(
                 direction="outward",
                 relation_definition_id=relation_definition_id,
                 work_item_ids=[other_work_item.id],
@@ -220,30 +220,28 @@ class TestRelations:
         )
         try:
             assert link.related_work_item_id == other_work_item.id
-            assert work_item.relations.retrieve(link.id).id == link.id
-            assert link.id in {row.id for row in work_item.relations.list().data}
+            assert work_item.relation_entries.retrieve(link.id).id == link.id
+            assert link.id in {row.id for row in work_item.relation_entries.list().data}
         finally:
-            work_item.relations.delete(link.id)
+            work_item.relation_entries.delete(link.id)
 
-        assert link.id not in {row.id for row in work_item.relations.list().data}
+        assert link.id not in {row.id for row in work_item.relation_entries.list().data}
 
 
 class TestDependencies:
-    def test_create_list_and_delete_by_link_id(
+    def test_create_list_and_delete_by_related_work_item(
         self,
         work_item: Any,
         other_work_item: Any,
     ) -> None:
-        [link] = work_item.dependencies.create(
-            WorkItemDependencyCreate(
-                relation_type="blocked_by", work_item_ids=[other_work_item.id]
-            ),
+        target_id = other_work_item.id
+        grouped = work_item.dependencies.create(
+            WorkItemDependencyCreate(relation_type="blocked_by", work_item_ids=[target_id])
         )
+        assert target_id in grouped.blocked_by
         try:
-            assert link.related_work_item_id == other_work_item.id
-            assert work_item.dependencies.retrieve(link.id).id == link.id
-            assert link.id in {row.id for row in work_item.dependencies.list().data}
+            assert target_id in work_item.dependencies.list().blocked_by
         finally:
-            work_item.dependencies.delete(link.id)
+            work_item.dependencies.delete(target_id)
 
-        assert link.id not in {row.id for row in work_item.dependencies.list().data}
+        assert target_id not in work_item.dependencies.list().blocked_by

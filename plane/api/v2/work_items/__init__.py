@@ -39,6 +39,7 @@ from .comments import WorkItemComments
 from .dependencies import WorkItemDependencies
 from .links import WorkItemLinks
 from .pages import WorkItemPages
+from .relation_entries import WorkItemRelationEntries
 from .relations import WorkItemRelations
 from .subscribers import WorkItemSubscribersResource
 from .worklogs import WorkItemWorklogs
@@ -50,6 +51,7 @@ __all__ = [
     "WorkItemComments",
     "WorkItemDependencies",
     "WorkItemLinks",
+    "WorkItemRelationEntries",
     "WorkItemRelations",
     "WorkItemSubscribersResource",
     "WorkItemWorklogs",
@@ -98,6 +100,7 @@ class WorkItems(
         self.pages = WorkItemPages(transport)
         self.worklogs = WorkItemWorklogs(transport)
         self.activities = WorkItemActivities(transport)
+        self.relation_entries = WorkItemRelationEntries(transport)
         self.relations = WorkItemRelations(transport)
         self.dependencies = WorkItemDependencies(transport)
         self.subscribers = WorkItemSubscribersResource(transport)

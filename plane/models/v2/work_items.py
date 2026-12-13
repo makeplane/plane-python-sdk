@@ -386,37 +386,17 @@ class WorkItemActivity(BaseModel):
 # -- Relations ----------------------------------------------------------------
 
 
-RelationDirection = Literal["outward", "inward"]
-
-
-class _WorkItemRelationship(BaseModel):
-    id: str
-    related_work_item_id: str
-    created_at: datetime
-    created_by_id: str | None
-
-
-class WorkItemRelation(_WorkItemRelationship):
-    relation_definition_id: str
-    direction: RelationDirection
-    direction_label: str
-
-
-class WorkItemRelationCreatedItem(BaseModel):
-    """Hydrated work item returned for a newly committed relation edge."""
+class WorkItemRelationList(BaseModel):
+    """Related work item ids grouped by direction label (dynamic mapping, access via
+    `.model_extra`); each value is a `list[str]` of ids."""
 
     model_config = ConfigDict(extra="allow")
-
-    id: str
-    name: str
-    project_id: str
-    relation_type: str
 
 
 class WorkItemRelationCreate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    direction: RelationDirection
+    direction: str
     relation_definition_id: str
     work_item_ids: list[str]
 
@@ -424,14 +404,48 @@ class WorkItemRelationCreate(BaseModel):
 # -- Dependencies ---------------------------------------------------------------
 
 
-class WorkItemDependency(_WorkItemRelationship):
-    relation_type: DependencyRelationType
+class WorkItemDependencyList(BaseModel):
+    """The six fixed dependency directions. Always present in the response, each
+    a (possibly empty) list of related work item ids."""
+
+    model_config = ConfigDict(extra="allow")
+
+    blocked_by: list[str] = []
+    blocking: list[str] = []
+    start_after: list[str] = []
+    start_before: list[str] = []
+    finish_after: list[str] = []
+    finish_before: list[str] = []
 
 
 class WorkItemDependencyCreate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     relation_type: DependencyRelationType
+    work_item_ids: list[str]
+
+
+# -- Relation entries ---------------------------------------------------------
+
+
+RelationDirection = Literal["outward", "inward"]
+
+
+class WorkItemRelationEntry(BaseModel):
+    id: str
+    related_work_item_id: str
+    relation_definition_id: str
+    direction: RelationDirection
+    direction_label: str
+    created_at: datetime
+    created_by_id: str | None
+
+
+class WorkItemRelationEntryCreate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    direction: RelationDirection
+    relation_definition_id: str
     work_item_ids: list[str]
 
 

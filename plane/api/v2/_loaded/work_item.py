@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from ..work_items.dependencies import WorkItemDependencies
     from ..work_items.links import WorkItemLinks
     from ..work_items.pages import WorkItemPages
+    from ..work_items.relation_entries import WorkItemRelationEntries
     from ..work_items.relations import WorkItemRelations
     from ..work_items.subscribers import WorkItemSubscribersResource
     from ..work_items.worklogs import WorkItemWorklogs
@@ -76,12 +77,16 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemRelations.list))
         create = staticmethod(bind3(WorkItemRelations.create))
         delete = staticmethod(bind3(WorkItemRelations.delete))
-        retrieve = staticmethod(bind3(WorkItemRelations.retrieve))
+
+    class _OwnedRelationEntries(Owned["WorkItemRelationEntries"]):
+        list = staticmethod(bind3(WorkItemRelationEntries.list))
+        create = staticmethod(bind3(WorkItemRelationEntries.create))
+        retrieve = staticmethod(bind3(WorkItemRelationEntries.retrieve))
+        delete = staticmethod(bind3(WorkItemRelationEntries.delete))
 
     class _OwnedDependencies(Owned["WorkItemDependencies"]):
         list = staticmethod(bind3(WorkItemDependencies.list))
         create = staticmethod(bind3(WorkItemDependencies.create))
-        retrieve = staticmethod(bind3(WorkItemDependencies.retrieve))
         delete = staticmethod(bind3(WorkItemDependencies.delete))
 
     class _OwnedSubscribers(Owned["WorkItemSubscribersResource"]):
@@ -126,6 +131,13 @@ class LoadedWorkItem(Loaded, WorkItem):
     def activities(self) -> _OwnedActivities:
         return cast(
             "_OwnedActivities", Owned(self._resources.activities, self._ids, self._id_names)
+        )
+
+    @property
+    def relation_entries(self) -> _OwnedRelationEntries:
+        return cast(
+            "_OwnedRelationEntries",
+            Owned(self._resources.relation_entries, self._ids, self._id_names),
         )
 
     @property
