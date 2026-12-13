@@ -8211,7 +8211,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "work_item_property_contexts_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_property_options_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_relation_definitions_list": frozenset(["count", "offset", "paginate", "per_page"]),
-    "work_item_relation_entries_list": frozenset(["paginate", "per_page"]),
+    "work_item_relation_entries_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_type_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_types_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),

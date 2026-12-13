@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Literal
-
 from pydantic import TypeAdapter
 
-from ....models.v2.common import CursorPage
 from ....models.v2.work_items import (
     RelationDirection,
     WorkItemRelationEntry,
     WorkItemRelationEntryCreate,
 )
+from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
 
 
@@ -37,13 +35,13 @@ class WorkItemRelationEntries(
         relation_definition_id: str | None = None,
         direction: RelationDirection | None = None,
         per_page: int | None = None,
+        offset: int | None = None,
         cursor: str | None = None,
-        paginate: Literal["cursor"] | None = None,
-    ) -> CursorPage[WorkItemRelationEntry]:
+        paginate: PaginateStyle | None = None,
+        count: bool | None = None,
+    ) -> Page[WorkItemRelationEntry]:
         """Fetch a page of links relative to the path work item."""
-        payload = self._custom_request(
-            "list",
-            method="GET",
+        return self._list(
             slug=slug,
             project_id=project,
             work_item_id=work_item,
@@ -52,11 +50,12 @@ class WorkItemRelationEntries(
                 "relation_definition_id": relation_definition_id,
                 "direction": direction,
                 "per_page": per_page,
+                "offset": offset,
                 "cursor": cursor,
                 "paginate": paginate,
+                "count": count,
             },
         )
-        return CursorPage[WorkItemRelationEntry].model_validate(payload)
 
     def create(
         self, slug: str, project: str, work_item: str, data: WorkItemRelationEntryCreate

@@ -948,8 +948,11 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
     assert responses.calls[3].request.url == f"{BASE}/w1/links/l1/"
 
 
+@pytest.mark.parametrize("cursor_mode", [False, True])
 @responses.activate
-def test_relation_entries_use_cursor_pages_and_ids(config: Configuration) -> None:
+def test_relation_entries_use_standard_pages_and_ids(
+    config: Configuration, cursor_mode: bool
+) -> None:
     relations = WorkItemRelationEntries(V2Transport(config))
     url = f"{BASE}/w1/relation-entries/"
     row = {
@@ -961,19 +964,17 @@ def test_relation_entries_use_cursor_pages_and_ids(config: Configuration) -> Non
         "created_at": "2026-09-07T12:00:00Z",
         "created_by_id": None,
     }
-    responses.get(
-        url,
-        json={
-            "data": [row],
-            "pagination": {"style": "cursor"},
-            "next_cursor": None,
-            "has_more": False,
-        },
+    pagination = (
+        {"pagination": {"style": "cursor"}, "next_cursor": None, "has_more": False}
+        if cursor_mode
+        else {"pagination": {"style": "offset"}, "total_count": 3, "next": 2, "previous": None}
     )
+    responses.get(url, json={"data": [row], **pagination})
     responses.get(url + "r1/", json=row)
     responses.post(url, json=[row], status=201)
     responses.delete(url + "r1/", status=204)
 
+    query = {"paginate": "cursor", "cursor": "next-page"} if cursor_mode else {"offset": 1}
     page = relations.list(
         "acme",
         "ENG",
@@ -981,12 +982,15 @@ def test_relation_entries_use_cursor_pages_and_ids(config: Configuration) -> Non
         related_work_item_id="w2",
         relation_definition_id="rd1",
         direction="inward",
+        **query,
     )
     assert page.data[0].id == "r1"
+    assert page.pagination.style == ("cursor" if cursor_mode else "offset")
     assert responses.calls[0].request.params == {
         "related_work_item_id": "w2",
         "relation_definition_id": "rd1",
         "direction": "inward",
+        **{name: str(value) for name, value in query.items()},
     }
     assert relations.retrieve("acme", "ENG", "w1", "r1").related_work_item_id == "w2"
     data = WorkItemRelationEntryCreate(
