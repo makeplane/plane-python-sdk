@@ -395,15 +395,15 @@ RelationDirection = Literal["outward", "inward"]
 
 class _WorkItemRelationship(BaseModel):
     id: str
-    related_work_item_id: str
+    related_work_item_id: str | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
 
 
 class WorkItemRelation(_WorkItemRelationship):
-    relation_definition_id: str
-    direction: RelationDirection
-    direction_label: str
+    relation_definition_id: str | None = None
+    direction: RelationDirection | None = None
+    direction_label: str | None = None
 
 
 class WorkItemRelationCreatedItem(BaseModel):
@@ -429,7 +429,7 @@ class WorkItemRelationCreate(BaseModel):
 
 
 class WorkItemDependency(_WorkItemRelationship):
-    relation_type: DependencyRelationType
+    relation_type: DependencyRelationType | None = None
 
 
 class WorkItemDependencyCreate(BaseModel):

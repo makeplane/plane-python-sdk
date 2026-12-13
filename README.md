@@ -12,6 +12,21 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
+## Work-item relationship changes in 0.3.4
+
+The API v2 relation and dependency resources now address each link by its own
+ID. Replace imports of `WorkItemRelationList` and `WorkItemDependencyList`
+with `WorkItemRelation` and `WorkItemDependency`.
+
+- `list` returns a v2 page. Read links from `page.data` and continue with the
+  page's native offset or cursor. Each row carries the link `id` and the
+  target's `related_work_item_id`.
+- `create` returns a list of confirmed links. For custom relations, send
+  `direction="outward"` or `direction="inward"` with `relation_definition_id`.
+- Pass the link's `id` to `retrieve` and `delete`. To find a link from a
+  target ID, list with `related_work_item_id` and, for custom relations, use
+  the definition ID and direction to select the intended link.
+
 ## Breaking Changes (v0.2.0 vs v0.1.x)
 
 This SDK (v0.2.0) replaces the v0.1.x OpenAPI-generated client and introduces intentional breaking changes for a cleaner, type-safe developer experience.
