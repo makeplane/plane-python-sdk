@@ -495,6 +495,7 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_work_item_types_retrieve",
         "workspace_work_items_count",
         "workspace_work_items_list",
+        "workspace_work_items_search",
         "workspaces_artifacts_create",
         "workspaces_artifacts_publish_create",
         "workspaces_artifacts_retrieve",
