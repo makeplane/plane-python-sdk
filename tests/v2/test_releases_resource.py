@@ -423,16 +423,27 @@ def test_release_work_item_cursor_with_sparse_fields(
     if project is not None:
         resource = resource.project_scoped()
     page = resource.list(
-        "acme", "r", project=project, fields=["name", "priority"], paginate="cursor", cursor="opaque"
+        "acme",
+        "r",
+        project=project,
+        fields=["name", "priority"],
+        paginate="cursor",
+        cursor="opaque",
     )
-    assert page.data[0].model_dump(exclude_unset=True) == {"id": "item-1", "name": "Point", "priority": "urgent"}
+    assert page.data[0].model_dump(exclude_unset=True) == {
+        "id": "item-1",
+        "name": "Point",
+        "priority": "urgent",
+    }
     query = parse_qs(urlsplit(responses.calls[0].request.url).query)
     assert query == {"fields": ["name,priority"], "paginate": ["cursor"], "cursor": ["opaque"]}
 
 
 @responses.activate
 @pytest.mark.parametrize("method", ["list", "add", "remove", "manage"])
-def test_workspace_release_resource_routes_explicit_project(releases: Releases, method: str) -> None:
+def test_workspace_release_resource_routes_explicit_project(
+    releases: Releases, method: str
+) -> None:
     from plane.models.v2.releases import ReleaseChildManageRequest
 
     url = BASE.replace("/acme/releases", "/acme/projects/proj/releases") + "/r/work-items/"
@@ -457,7 +468,6 @@ def test_project_release_work_items_require_explicit_project(releases: Releases)
     with pytest.raises(ValueError, match="Provide a project ID"):
         releases.work_items.project_scoped().list("acme", "r")
     assert not responses.calls
-
 
 
 @responses.activate

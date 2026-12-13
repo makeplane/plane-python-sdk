@@ -111,14 +111,21 @@ class WorkItemTypeProperties(
         )
 
     def link(
-        self, slug: str, project: str, type: str, property_ids: Sequence[str], *, detach: Sequence[str] | None = None
+        self,
+        slug: str,
+        project: str,
+        type: str,
+        property_ids: Sequence[str],
+        *,
+        detach: Sequence[str] | None = None,
     ) -> WorkItemPropertyAttachResult:
         """Attach or detach property definitions atomically and return the linked IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(
-                properties=list(property_ids), detach_properties=list(detach) if detach is not None else None
+                properties=list(property_ids),
+                detach_properties=list(detach) if detach is not None else None,
             ),
             slug=slug,
             project_id=project,
@@ -207,14 +214,20 @@ class WorkspaceWorkItemTypeProperties(
         return self._retrieve(pk=property, params={"fields": fields}, slug=slug, type_id=type)
 
     def link(
-        self, slug: str, type: str, property_ids: Sequence[str], *, detach: Sequence[str] | None = None
+        self,
+        slug: str,
+        type: str,
+        property_ids: Sequence[str],
+        *,
+        detach: Sequence[str] | None = None,
     ) -> WorkItemPropertyAttachResult:
         """Attach or detach property definitions atomically and return the linked IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
             data=WorkItemPropertyAttach(
-                properties=list(property_ids), detach_properties=list(detach) if detach is not None else None
+                properties=list(property_ids),
+                detach_properties=list(detach) if detach is not None else None,
             ),
             slug=slug,
             type_id=type,

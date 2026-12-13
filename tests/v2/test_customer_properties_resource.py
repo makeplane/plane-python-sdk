@@ -169,7 +169,13 @@ def test_customer_property_option_retains_inactive_and_audit_metadata() -> None:
             "id": "property",
             "options": [
                 {**fields, "id": "active", "is_active": True},
-                {**fields, "id": "inactive", "is_active": False, "parent_id": "active", "logo_props": {"color": "blue"}},
+                {
+                    **fields,
+                    "id": "inactive",
+                    "is_active": False,
+                    "parent_id": "active",
+                    "logo_props": {"color": "blue"},
+                },
             ],
         }
     )

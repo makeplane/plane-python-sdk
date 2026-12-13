@@ -395,18 +395,18 @@ def test_remove_imported_types_uses_delete_body_and_preserves_governance_error(
 @responses.activate
 def test_confirmed_import_returns_rows_from_one_request(work_item_types):
     responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "1"}, {"id": "2"}])
-    assert [
-        row.id for row in work_item_types.import_types("acme", "ENG", ["1", "2"])
-    ] == ["1", "2"]
+    assert [row.id for row in work_item_types.import_types("acme", "ENG", ["1", "2"])] == ["1", "2"]
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}
-
 
 
 @responses.activate
 @pytest.mark.parametrize("workspace", [False, True])
 def test_property_link_sends_mixed_batch_to_collection(config, workspace):
-    from plane.api.v2.work_item_types.properties import WorkItemTypeProperties, WorkspaceWorkItemTypeProperties
+    from plane.api.v2.work_item_types.properties import (
+        WorkItemTypeProperties,
+        WorkspaceWorkItemTypeProperties,
+    )
 
     if workspace:
         resource = WorkspaceWorkItemTypeProperties(V2Transport(config))
@@ -420,4 +420,7 @@ def test_property_link_sends_mixed_batch_to_collection(config, workspace):
     result = resource.link(*scope, ["p2"], detach=["p1"])
     assert result.model_dump() == {"properties": ["p2"], "detached": ["p1"]}
     assert len(responses.calls) == 1
-    assert json.loads(responses.calls[0].request.body) == {"properties": ["p2"], "detach_properties": ["p1"]}
+    assert json.loads(responses.calls[0].request.body) == {
+        "properties": ["p2"],
+        "detach_properties": ["p1"],
+    }

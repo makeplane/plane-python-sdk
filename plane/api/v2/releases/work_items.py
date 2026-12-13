@@ -15,9 +15,7 @@ from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import BRIDGE_MAX_IDS, V2Resource
 
 
-class ReleaseWorkItems(
-    V2Resource[WorkItem, ReleaseChildManageRequest, ReleaseChildManageRequest]
-):
+class ReleaseWorkItems(V2Resource[WorkItem, ReleaseChildManageRequest, ReleaseChildManageRequest]):
     """Membership bridge between a release and work items: `add` attaches work
     items to the release, `remove` detaches them. Both POST to
     `.../releases/{release_id}/work-items/` and return the ids actually
@@ -102,7 +100,9 @@ class ReleaseWorkItems(
         """Attach 1..100 work items to this release; returns the ids actually
         confirmed (including already-attached items)."""
         resource, scope = self._release_scope(project)
-        return resource._bridge(key="add", ids=work_item_ids, slug=slug, release_id=release, **scope)
+        return resource._bridge(
+            key="add", ids=work_item_ids, slug=slug, release_id=release, **scope
+        )
 
     def remove(
         self, slug: str, release: str, work_item_ids: Sequence[str], *, project: str | None = None
@@ -110,7 +110,9 @@ class ReleaseWorkItems(
         """Detach 1..100 work items from this release; returns the ids
         actually removed."""
         resource, scope = self._release_scope(project)
-        return resource._bridge(key="remove", ids=work_item_ids, slug=slug, release_id=release, **scope)
+        return resource._bridge(
+            key="remove", ids=work_item_ids, slug=slug, release_id=release, **scope
+        )
 
 
 class ProjectReleaseWorkItems(ReleaseWorkItems):

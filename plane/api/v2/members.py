@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 
-from typing_extensions import TypedDict, Unpack
+from typing_extensions import Unpack
 
 from ...models.v2.members import (
     CreateProjectMember,
@@ -29,7 +29,6 @@ from ._generated.constants import (
 )
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
-
 
 __all__ = ["ProjectMembers", "WorkspaceMembers"]
 

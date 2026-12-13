@@ -18,7 +18,13 @@ def test_list_create_and_delete_address_links(config):
         "work_item_id": "item-1",
         "project_id": "project-1",
         "workspace_id": "workspace-1",
-        "page": {"id": "page-1", "name": "Design", "access": 1, "is_locked": True, "archived_at": "2026-01-01T00:00:00Z"},
+        "page": {
+            "id": "page-1",
+            "name": "Design",
+            "access": 1,
+            "is_locked": True,
+            "archived_at": "2026-01-01T00:00:00Z",
+        },
     }
     responses.get(url, json={"data": [row], "pagination": {"style": "offset"}})
     responses.post(url, json=row, status=201)

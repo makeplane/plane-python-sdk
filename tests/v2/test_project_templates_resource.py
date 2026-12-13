@@ -37,13 +37,20 @@ def test_project_template_copy_and_use():
     base = "https://api.example.com"
     path = f"{base}/api/v2/workspaces/acme/project-templates/"
     responses.post(f"{path}copy/", json={"id": "copy"}, status=201)
-    responses.post(f"{path}copy/use/", json={"id": "project", "project_lead": {"id": "user"}}, status=201)
+    responses.post(
+        f"{path}copy/use/", json={"id": "project", "project_lead": {"id": "user"}}, status=201
+    )
     resource = PlaneClient(base_url=base, api_key="test").v2.workspaces.project_templates
     assert resource.copy("acme", "source", fields=["id"]).id == "copy"
-    project = resource.use("acme", "copy", name="Project", identifier="PRJ", fields=["id"], expand=["project_lead"])
+    project = resource.use(
+        "acme", "copy", name="Project", identifier="PRJ", fields=["id"], expand=["project_lead"]
+    )
     assert project.id == "project"
     assert project.model_dump(exclude_unset=True)["project_lead"] == {"id": "user"}
-    assert [call.request.params for call in responses.calls] == [{"fields": "id"}, {"fields": "id", "expand": "project_lead"}]
+    assert [call.request.params for call in responses.calls] == [
+        {"fields": "id"},
+        {"fields": "id", "expand": "project_lead"},
+    ]
     assert json.loads(responses.calls[0].request.body) == {"template_id": "source"}
     assert json.loads(responses.calls[1].request.body) == {"name": "Project", "identifier": "PRJ"}
 
