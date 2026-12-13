@@ -955,6 +955,8 @@ def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations)
         "relation_definition_id": "rd1",
         "direction": "inward",
         "direction_label": "implemented by",
+        "created_at": "2026-09-07T12:00:00Z",
+        "created_by_id": None,
     }
     responses.get(url, json={"data": [row], "pagination": {"style": "offset"}, "next": None})
     responses.get(url + "r1/", json=row)
@@ -993,7 +995,13 @@ def test_relations_use_filtered_pages_and_link_ids(relations: WorkItemRelations)
 @responses.activate
 def test_dependencies_use_filtered_pages_and_link_ids(dependencies: WorkItemDependencies) -> None:
     url = f"{BASE}/w1/dependencies/"
-    row = {"id": "d1", "related_work_item_id": "w2", "relation_type": "blocking"}
+    row = {
+        "id": "d1",
+        "related_work_item_id": "w2",
+        "relation_type": "blocking",
+        "created_at": "2026-09-07T12:00:00Z",
+        "created_by_id": "u1",
+    }
     responses.get(
         url,
         json={
@@ -1412,16 +1420,6 @@ def test_bulk_relation_delta_uses_standard_bulk_update(work_items: WorkItems) ->
     (call,) = responses.calls
     assert (call.request.method, call.request.url) == ("POST", url)
     assert json.loads(call.request.body) == {"items": items, "all_or_none": True}
-
-
-def test_relationship_read_models_accept_an_id_only_projection():
-    from plane.models.v2 import WorkItemDependency, WorkItemRelation
-
-    for model in (WorkItemDependency, WorkItemRelation):
-        link = model.model_validate({"id": "link-id"})
-        assert link.related_work_item_id is None
-        assert link.model_dump(exclude_unset=True) == {"id": "link-id"}
-
 
 
 def test_custom_field_multi_omission_is_distinct_from_false():
