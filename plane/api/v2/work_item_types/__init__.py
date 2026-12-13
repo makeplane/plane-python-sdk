@@ -30,7 +30,6 @@ from .._generated.constants import (
     WorkItemTypesListOrderBy,
     WorkItemTypesMarkDefaultField,
     WorkItemTypesPartialUpdateField,
-    WorkItemTypesResolveField,
     WorkItemTypesRetrieveField,
     WorkItemTypesSchemaFilters,
     WorkspaceWorkItemTypesCreateField,
@@ -66,7 +65,6 @@ class WorkItemTypes(
     loaded_names = ("slug", "project", "type")
     extra_paths = {
         "enable": "/workspaces/{slug}/projects/{project_id}/work-item-types/enable/",
-        "resolve": "/workspaces/{slug}/projects/{project_id}/work-item-types/resolve/",
         "import_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
         "remove_imported_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
     }
@@ -77,7 +75,6 @@ class WorkItemTypes(
         "update": "work_item_types_partial_update",
         "delete": "work_item_types_destroy",
         "enable": "work_item_types_enable",
-        "resolve": "work_item_types_resolve",
         "import_types": "work_item_types_import",
         "mark-default": "work_item_types_mark_default",
         "schema": "work_item_types_schema",
@@ -200,26 +197,6 @@ class WorkItemTypes(
         `_custom_action` against the `extra_paths` override, not `_action`."""
         row = self._custom_action(
             "enable", model=self.model, params={"fields": fields}, slug=slug, project_id=project
-        )
-        return self._load(row, slug, project, fields=fields)
-
-    def resolve(
-        self,
-        slug: str,
-        project: str,
-        name: str,
-        *,
-        fields: Sequence[WorkItemTypesResolveField] | None = None,
-        expand: Sequence[str] | None = None,
-    ) -> LoadedWorkItemType:
-        """Find or create a project-owned type atomically by exact name."""
-        row = self._custom_action(
-            "resolve",
-            model=self.model,
-            data=CreateWorkItemType(name=name),
-            params={"fields": fields, "expand": expand},
-            slug=slug,
-            project_id=project,
         )
         return self._load(row, slug, project, fields=fields)
 

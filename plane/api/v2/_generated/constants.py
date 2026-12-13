@@ -50,16 +50,13 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "customer_requests_retrieve",
         "customer_requests_work_items_manage",
         "customers_create",
-        "customers_delete_by_external_reference",
         "customers_destroy",
         "customers_list",
         "customers_partial_update",
         "customers_retrieve",
         "customers_upsert",
-        "customers_upsert_by_name",
         "customers_work_items",
         "customers_work_items_list",
-        "customers_work_items_manage_all_links",
         "cycles_archive",
         "cycles_bulk_create",
         "cycles_bulk_delete",
@@ -383,7 +380,6 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_item_types_list",
         "work_item_types_mark_default",
         "work_item_types_partial_update",
-        "work_item_types_resolve",
         "work_item_types_retrieve",
         "work_item_types_schema",
         "work_items_archive",
@@ -405,12 +401,9 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "work_items_use",
         "workflow_states_create",
         "workflow_states_destroy",
-        "workflow_states_destroy_by_state_id",
         "workflow_states_list",
         "workflow_states_partial_update",
-        "workflow_states_partial_update_by_state_id",
         "workflow_states_retrieve",
-        "workflow_states_retrieve_by_state_id",
         "workflow_transitions_create",
         "workflow_transitions_destroy",
         "workflow_transitions_list",
@@ -450,7 +443,6 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_members_list",
         "workspace_members_partial_update",
         "workspace_members_remove",
-        "workspace_members_role_change_target",
         "workspace_page_templates_create",
         "workspace_page_templates_destroy",
         "workspace_page_templates_list",
@@ -1229,33 +1221,6 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
             "revenue",
             "stage",
-            "website_url",
-        ]
-    ),
-    "customers_upsert_by_name": frozenset(
-        [
-            "all",
-            "archived_at",
-            "contract_status",
-            "created_at",
-            "created_by_id",
-            "customer_request_count",
-            "description",
-            "description_html",
-            "domain",
-            "email",
-            "employees",
-            "external_id",
-            "external_source",
-            "id",
-            "logo_asset_id",
-            "logo_props",
-            "logo_url",
-            "name",
-            "revenue",
-            "stage",
-            "updated_at",
-            "updated_by_id",
             "website_url",
         ]
     ),
@@ -2913,19 +2878,19 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "project_members_create": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "project_members_destroy": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "project_members_list": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "project_members_partial_update": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "project_members_retrieve": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "project_page_templates_create": frozenset(
         [
@@ -4800,7 +4765,7 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "teamspaces_members_list": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "teamspaces_partial_update": frozenset(
         [
@@ -5721,29 +5686,6 @@ FIELDS: dict[str, frozenset[str]] = {
             "name",
         ]
     ),
-    "work_item_types_resolve": frozenset(
-        [
-            "all",
-            "created_at",
-            "description",
-            "external_id",
-            "external_source",
-            "governance_mode",
-            "id",
-            "is_active",
-            "is_active_in_project",
-            "is_default",
-            "is_default_in_project",
-            "is_epic",
-            "level",
-            "logo_props",
-            "name",
-            "project_ids",
-            "rollout",
-            "updated_at",
-            "updated_by_id",
-        ]
-    ),
     "work_item_types_retrieve": frozenset(
         [
             "all",
@@ -6113,21 +6055,6 @@ FIELDS: dict[str, frozenset[str]] = {
             "workflow_id",
         ]
     ),
-    "workflow_states_partial_update_by_state_id": frozenset(
-        (
-            "all",
-            "allow_issue_creation",
-            "created_at",
-            "created_by_id",
-            "id",
-            "is_default",
-            "state_id",
-            "type",
-            "updated_at",
-            "updated_by_id",
-            "workflow_id",
-        )
-    ),
     "workflow_states_retrieve": frozenset(
         [
             "all",
@@ -6140,21 +6067,6 @@ FIELDS: dict[str, frozenset[str]] = {
             "type",
             "workflow_id",
         ]
-    ),
-    "workflow_states_retrieve_by_state_id": frozenset(
-        (
-            "all",
-            "allow_issue_creation",
-            "created_at",
-            "created_by_id",
-            "id",
-            "is_default",
-            "state_id",
-            "type",
-            "updated_at",
-            "updated_by_id",
-            "workflow_id",
-        )
     ),
     "workflow_transitions_create": frozenset(
         [
@@ -6666,10 +6578,10 @@ FIELDS: dict[str, frozenset[str]] = {
         ]
     ),
     "workspace_members_list": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "workspace_members_partial_update": frozenset(
-        ["all", "id", "is_active", "member_id", "role", "role_id", "role_value"]
+        ["all", "id", "is_active", "member_id", "role", "role_id"]
     ),
     "workspace_page_templates_create": frozenset(
         [
@@ -8060,7 +7972,6 @@ EXPAND: dict[str, frozenset[str]] = {
     "work_item_pages_destroy": frozenset(["page"]),
     "work_item_pages_list": frozenset(["page"]),
     "work_item_pages_retrieve": frozenset(["page"]),
-    "work_item_types_resolve": frozenset(["properties"]),
     "work_items_archive": frozenset(
         [
             "assignees",
@@ -10521,23 +10432,23 @@ ProjectAutomationsRetrieveField = Literal[
 ]
 
 ProjectMembersCreateField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 ProjectMembersDestroyField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 ProjectMembersListField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 ProjectMembersPartialUpdateField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 ProjectMembersRetrieveField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 ProjectPagesCreateField = Literal[
@@ -13544,11 +13455,11 @@ WorkspaceAutomationsRetrieveField = Literal[
 ]
 
 WorkspaceMembersListField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 WorkspaceMembersPartialUpdateField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 WorkspacePagesCreateField = Literal[
@@ -14963,32 +14874,6 @@ InitiativesWorkItemsListField = Literal[
     "updated_by_id",
 ]
 
-CustomersUpsertByNameField = Literal[
-    "all",
-    "archived_at",
-    "contract_status",
-    "created_at",
-    "created_by_id",
-    "customer_request_count",
-    "description",
-    "description_html",
-    "domain",
-    "email",
-    "employees",
-    "external_id",
-    "external_source",
-    "id",
-    "logo_asset_id",
-    "logo_props",
-    "logo_url",
-    "name",
-    "revenue",
-    "stage",
-    "updated_at",
-    "updated_by_id",
-    "website_url",
-]
-
 CustomersWorkItemsListField = Literal[
     "all",
     "archived_at",
@@ -15022,7 +14907,7 @@ CustomersWorkItemsListField = Literal[
 ]
 
 TeamspacesMembersListField = Literal[
-    "all", "id", "is_active", "member_id", "role", "role_id", "role_value"
+    "all", "id", "is_active", "member_id", "role", "role_id"
 ]
 
 TeamspacesProjectsListField = Literal[
@@ -15064,34 +14949,6 @@ TeamspacesProjectsListField = Literal[
     "timezone",
     "updated_at",
     "updated_by_id",
-]
-
-WorkflowStatesPartialUpdateByStateIdField = Literal[
-    "all",
-    "allow_issue_creation",
-    "created_at",
-    "created_by_id",
-    "id",
-    "is_default",
-    "state_id",
-    "type",
-    "updated_at",
-    "updated_by_id",
-    "workflow_id",
-]
-
-WorkflowStatesRetrieveByStateIdField = Literal[
-    "all",
-    "allow_issue_creation",
-    "created_at",
-    "created_by_id",
-    "id",
-    "is_default",
-    "state_id",
-    "type",
-    "updated_at",
-    "updated_by_id",
-    "workflow_id",
 ]
 
 WorkspaceStatesCreateField = Literal[
@@ -16075,28 +15932,6 @@ WorkItemPagesRetrieveField = Literal[
     "updated_by_id",
     "work_item_id",
     "workspace_id",
-]
-
-WorkItemTypesResolveField = Literal[
-    "all",
-    "created_at",
-    "description",
-    "external_id",
-    "external_source",
-    "governance_mode",
-    "id",
-    "is_active",
-    "is_active_in_project",
-    "is_default",
-    "is_default_in_project",
-    "is_epic",
-    "level",
-    "logo_props",
-    "name",
-    "project_ids",
-    "rollout",
-    "updated_at",
-    "updated_by_id",
 ]
 
 WorkItemPagesListOrderBy = Literal["-created_at", "-id", "created_at", "id"]

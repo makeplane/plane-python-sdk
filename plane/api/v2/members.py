@@ -14,7 +14,6 @@ from ...models.v2.members import (
     UpdateProjectMember,
     UpdateWorkspaceMember,
     WorkspaceMemberRemove,
-    WorkspaceRoleChangeTarget,
 )
 from ._generated.constants import (
     ProjectMembersCreateField,
@@ -30,11 +29,6 @@ from ._generated.constants import (
 )
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
-
-
-class WorkspaceRoleChangeLookup(TypedDict):
-    member_id: str
-    role_slug: str
 
 
 __all__ = ["ProjectMembers", "WorkspaceMembers"]
@@ -178,14 +172,12 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
     path = "/workspaces/{slug}/members/"
     extra_paths = {
         "remove": "/workspaces/{slug}/members/remove/",
-        "role_change_target": "/workspaces/{slug}/members/role-change-target/",
     }
     model = Member
     operations = {
         "list": "workspace_members_list",
         "update": "workspace_members_partial_update",
         "remove": "workspace_members_remove",
-        "role_change_target": "workspace_members_role_change_target",
     }
 
     def list(
@@ -256,18 +248,6 @@ class WorkspaceMembers(V2Resource[Member, CreateProjectMember, UpdateWorkspaceMe
         """Change a member's workspace role. `member` is the roster row's `id`, not the user's.
         Demoting to `guest` also makes them a guest in every project and drops their teamspaces."""
         return self._update(data, pk=member, params={"fields": fields, "expand": expand}, slug=slug)
-
-    def resolve_role_change_target(
-        self, slug: str, **lookup: Unpack[WorkspaceRoleChangeLookup]
-    ) -> WorkspaceRoleChangeTarget:
-        """Resolve a user ID and workspace role slug with the membership write scope."""
-        payload = self._custom_request(
-            "role_change_target",
-            method="GET",
-            slug=slug,
-            params=lookup,
-        )
-        return WorkspaceRoleChangeTarget.model_validate(payload)
 
     def remove(self, slug: str, data: WorkspaceMemberRemove) -> None:
         """Remove a member from the workspace by email (v1 parity) --

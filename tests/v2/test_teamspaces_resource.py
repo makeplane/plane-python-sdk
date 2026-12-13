@@ -190,8 +190,8 @@ def test_list_members_supports_roster_role_and_active_projection(teamspaces):
         f"{BASE}/team/members/",
         json={
             "pagination": {"style": "offset"},
-            "data": [{"id": "member", "role_value": 5, "is_active": True}],
+            "data": [{"id": "member", "role": "guest", "is_active": True}],
         },
     )
-    page = teamspaces.list_members("acme", "team", fields=["role_value", "is_active"])
-    assert page.data[0].role_value == 5 and page.data[0].is_active is True
+    page = teamspaces.list_members("acme", "team", fields=["role", "is_active"])
+    assert page.data[0].role == "guest" and page.data[0].is_active is True

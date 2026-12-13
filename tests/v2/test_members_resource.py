@@ -223,17 +223,6 @@ def test_remove_posts_to_remove_sub_path_keyed_by_email(
 
 
 @responses.activate
-def test_resolve_workspace_role_change_target(workspace_members: WorkspaceMembers) -> None:
-    responses.get(
-        f"{WORKSPACE_BASE}/role-change-target/", json={"membership_id": "m1", "role_id": "r1"}
-    )
-    result = workspace_members.resolve_role_change_target("acme", member_id="u1", role_slug="guest")
-    assert result.membership_id == "m1"
-    assert result.role_id == "r1"
-    assert responses.calls[0].request.url.endswith("?member_id=u1&role_slug=guest")
-
-
-@responses.activate
 def test_update_project_member_by_role_id(project_members: ProjectMembers) -> None:
     responses.patch(f"{PROJECT_BASE}/m1/", json={"id": "m1", "role": "custom"})
     project_members.update("acme", "ENG", "m1", UpdateProjectMember(role_id="r1"))

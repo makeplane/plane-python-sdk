@@ -29,11 +29,9 @@ class CustomerWorkItems(
 
     path = "/workspaces/{slug}/customers/{customer_id}/work-items/"
     model = CustomerWorkItemManageResponse
-    extra_paths = {"manage_all_links": f"{path}all-links/"}
     operations = {
         "list": "customers_work_items_list",
         "bridge": "customers_work_items",
-        "manage_all_links": "customers_work_items_manage_all_links",
     }
 
     def list(
@@ -74,19 +72,9 @@ class CustomerWorkItems(
     def manage(
         self, slug: str, customer: str, data: CustomerWorkItemManageRequest
     ) -> CustomerWorkItemManageResponse:
-        """Add and remove direct links in one POST, returning the affected IDs."""
+        """Add direct links or remove all customer links for each item in one POST."""
         return _manage_customer_work_items(
             self.transport, self.url_for("bridge", slug=slug, customer_id=customer), data
-        )
-
-    def manage_all_links(
-        self, slug: str, customer: str, data: CustomerWorkItemManageRequest
-    ) -> CustomerWorkItemManageResponse:
-        """Remove direct and request-backed links. Optional adds are direct."""
-        if not data.remove:
-            raise ValueError("At least one ID is required to remove all customer links.")
-        return _manage_customer_work_items(
-            self.transport, self.url_for("manage_all_links", slug=slug, customer_id=customer), data
         )
 
     def add(self, slug: str, customer: str, work_item_ids: Sequence[str]) -> builtins.list[str]:

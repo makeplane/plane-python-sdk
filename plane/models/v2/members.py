@@ -32,7 +32,6 @@ class Member(BaseModel):
     id: str
     member_id: str | None = None
     role: str | None = None
-    role_value: int | None = None
     is_active: bool | None = None
     member: MemberUser | None = None
 
@@ -62,11 +61,6 @@ class UpdateWorkspaceMember(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    role_id: str
-
-
-class WorkspaceRoleChangeTarget(BaseModel):
-    membership_id: str
     role_id: str
 
 

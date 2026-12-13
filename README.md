@@ -27,6 +27,19 @@ with `WorkItemRelation` and `WorkItemDependency`.
   target ID, list with `related_work_item_id` and, for custom relations, use
   the definition ID and direction to select the intended link.
 
+## Other API v2 changes in 0.3.4
+
+- The minimum supported Pydantic version is 2.5.
+- `UpdateWorkspaceMember` requires `role_id`. It no longer accepts `role`.
+- `WorkItemTemplateData` rejects unknown fields.
+- `WorkItemAttachmentUploadResult.upload_data` is a `WorkItemAttachmentPresignedPost`. Read `upload_data.url` and `upload_data.fields` as attributes.
+- `CustomerProperty.options` contains `CustomerPropertyOption` models.
+- `CustomerWorkItemManageResponse` requires both `added` and `removed` in the response.
+- V2 members expose the role slug and role ID. The numeric `role_value` field is removed.
+- Resolve types and workspace members through their filtered lists. Use standard resource
+  methods for customer changes, attached properties, and workflow state rows.
+- V1 models and clients keep their existing contracts.
+
 ## Breaking Changes (v0.2.0 vs v0.1.x)
 
 This SDK (v0.2.0) replaces the v0.1.x OpenAPI-generated client and introduces intentional breaking changes for a cleaner, type-safe developer experience.
@@ -1638,7 +1651,7 @@ print(f"Attachment ID: {attachment.id}")
 
 - Python 3.10+
 - requests >= 2.31.0
-- pydantic >= 2.4.0
+- pydantic >= 2.5.0
 
 ## Development
 
