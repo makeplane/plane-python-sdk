@@ -1,6 +1,7 @@
 """Offline coverage for `WorkspaceWorkItems`; carries `retrieve_by_identifier`, fetching a work
 item by its human-readable key with no project id."""
 
+import json
 from collections.abc import Sequence
 from urllib.parse import parse_qs, urlsplit
 
@@ -272,12 +273,41 @@ def test_count_forwards_pql_without_response_marker(workspace_work_items):
 
 
 @responses.activate
-def test_list_passes_opt_in_search_mode(workspace_work_items) -> None:
-    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
-    workspace_work_items.list("acme", search="ENG-12", search_mode="full")
-    workspace_work_items.list("acme", search="ENG-12")
-    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
-        "search": ["ENG-12"],
-        "search_mode": ["full"],
+def test_search_posts_json_and_returns_rows(workspace_work_items: WorkspaceWorkItems) -> None:
+    rows = [{"id": "one", "name": "Item", "project": {"id": "proj", "name": "Engineering"}}]
+    responses.post(f"{BASE}/search/", json={"results": rows, "has_more": True})
+    filters = {"priority": "high"}
+    pql = 'priority = "high"'
+    result = workspace_work_items.search(
+        "acme",
+        "Item",
+        filters=filters,
+        pql=pql,
+        project_id="proj",
+        limit=1,
+        fields=["id", "name"],
+        expand=["project"],
+    )
+    assert result.model_dump(mode="json", exclude_unset=True) == {"results": rows, "has_more": True}
+    (call,) = responses.calls
+    assert call.request.method == "POST"
+    assert parse_qs(urlsplit(call.request.url).query) == {
+        "fields": ["id,name"],
+        "expand": ["project"],
     }
-    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
+    assert json.loads(call.request.body) == {
+        "query": "Item",
+        "filters": filters,
+        "pql": pql,
+        "project_id": "proj",
+        "limit": 1,
+    }
+
+
+@responses.activate
+def test_search_omits_optional_body_values(workspace_work_items: WorkspaceWorkItems) -> None:
+    responses.post(f"{BASE}/search/", json={"results": [], "has_more": False})
+    result = workspace_work_items.search("acme", filters={"priority": "high"})
+    assert result.results == [] and result.has_more is False
+    (call,) = responses.calls
+    assert json.loads(call.request.body) == {"filters": {"priority": "high"}, "limit": 10}

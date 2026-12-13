@@ -10,7 +10,12 @@ from collections.abc import Iterator, Sequence
 
 from typing_extensions import Unpack
 
-from ....models.v2.work_items import CreateWorkItem, UpdateWorkItem, WorkItem, WorkItemSearchResult
+from ....models.v2.work_items import (
+    CreateWorkItem,
+    UpdateWorkItem,
+    WorkItem,
+    WorkItemSearchResponse,
+)
 from ....models.work_items import WorkItemGroupedCountResponse
 from .._generated.constants import (
     WorkItemsRetrieveByIdentifierField,
@@ -58,6 +63,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
     path = "/workspaces/{slug}/work-items/"
     extra_paths = {
         "count": "/workspaces/{slug}/work-items/count/",
+        "search": "/workspaces/{slug}/work-items/search/",
         "retrieve_by_identifier": "/workspaces/{slug}/work-items/{identifier}/",
     }
     model = WorkItem
@@ -141,14 +147,41 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         )
         return WorkItemGroupedCountResponse.model_validate(response)
 
-    def search(self, slug: str, query: str, *, limit: int = 10) -> list[WorkItemSearchResult]:
-        """Search visible work items by title, project or sequence."""
+    def search(
+        self,
+        slug: str,
+        query: str | None = None,
+        *,
+        filters: dict[str, object] | None = None,
+        pql: str | None = None,
+        project_id: str | None = None,
+        limit: int = 10,
+        fields: Sequence[WorkspaceWorkItemsListField] | None = None,
+        expand: Sequence[str] | None = None,
+    ) -> WorkItemSearchResponse:
+        """Search visible work items, optionally narrowed by rich filters, PQL or project.
+
+        The engine sets the order. The result includes up to 100 standard work-item
+        rows and indicates whether additional rows match.
+        """
+        body = {
+            key: value
+            for key, value in {
+                "query": query,
+                "filters": filters,
+                "pql": pql,
+                "project_id": project_id,
+                "limit": limit,
+            }.items()
+            if value is not None
+        }
         payload = self.transport.request(
-            "GET",
-            f"{self._collection_url('list', slug=slug)}search/",
-            params={"query": query, "limit": limit},
+            "POST",
+            self.url_for("search", slug=slug),
+            params=self._query({"fields": fields, "expand": expand}, action="list"),
+            json=body,
         )
-        return [WorkItemSearchResult.model_validate(row) for row in payload["results"]]
+        return WorkItemSearchResponse.model_validate(payload)
 
     def retrieve_by_identifier(
         self,

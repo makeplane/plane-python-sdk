@@ -145,13 +145,9 @@ class WorkItemRelationDelta(BaseModel):
     remove: list[str] = Field(default_factory=list, max_length=100)
 
 
-class WorkItemSearchResult(BaseModel):
-    id: str
-    name: str
-    sequence_id: int
-    project_identifier: str
-    project_id: str
-    type_id: str | None = None
+class WorkItemSearchResponse(BaseModel):
+    results: list[WorkItem]
+    has_more: bool
 
 
 class UpdateWorkItem(BaseModel):

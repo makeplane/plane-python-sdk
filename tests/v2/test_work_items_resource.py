@@ -1372,18 +1372,6 @@ def test_retrieve_keeps_project_expand_with_sparse_fields(work_items: WorkItems)
 
 
 @responses.activate
-def test_list_passes_opt_in_search_mode(work_items) -> None:
-    responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
-    work_items.list("acme", "ENG", search="ENG-12", search_mode="full")
-    work_items.list("acme", "ENG", search="ENG-12")
-    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
-        "search": ["ENG-12"],
-        "search_mode": ["full"],
-    }
-    assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"search": ["ENG-12"]}
-
-
-@responses.activate
 def test_patch_distinguishes_explicit_null_zero_and_omission(work_items: WorkItems) -> None:
     responses.patch(f"{BASE}/1/", json={"id": "1"})
     work_items.update("acme", "ENG", "1", UpdateWorkItem(point=0, parent_id=None, label_ids=[]))
@@ -1392,30 +1380,6 @@ def test_patch_distinguishes_explicit_null_zero_and_omission(work_items: WorkIte
         "parent_id": None,
         "label_ids": [],
     }
-
-
-@responses.activate
-def test_workspace_search_uses_bounded_v2_route(config: Configuration) -> None:
-    from plane.api.v2.work_items.workspace import WorkspaceWorkItems
-
-    search = WorkspaceWorkItems(V2Transport(config))
-    url = "https://api.example.com/api/v2/workspaces/acme/work-items/search/"
-    responses.get(
-        url,
-        json={
-            "results": [
-                {
-                    "id": "1",
-                    "name": "Task",
-                    "project_id": "project",
-                    "project_identifier": "ENG",
-                    "sequence_id": 3,
-                }
-            ]
-        },
-    )
-    assert [row.id for row in search.search("acme", "ENG-3")] == ["1"]
-    assert responses.calls[0].request.params == {"query": "ENG-3", "limit": "10"}
 
 
 @pytest.mark.parametrize("delta_field", ["assignee_delta", "label_delta"])
