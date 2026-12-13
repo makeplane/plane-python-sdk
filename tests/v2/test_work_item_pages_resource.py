@@ -18,7 +18,7 @@ def test_list_create_and_delete_address_links(config):
         "work_item_id": "item-1",
         "project_id": "project-1",
         "workspace_id": "workspace-1",
-        "page": {"id": "page-1", "name": "Design"},
+        "page": {"id": "page-1", "name": "Design", "access": 1, "is_locked": True, "archived_at": "2026-01-01T00:00:00Z"},
     }
     responses.get(url, json={"data": [row], "pagination": {"style": "offset"}})
     responses.post(url, json=row, status=201)
@@ -28,7 +28,11 @@ def test_list_create_and_delete_address_links(config):
         "acme", "ENG", "item-1", CreateWorkItemPage(page_id="page-1"), expand=("page",)
     )
     assert listed.data == [attached]
+    assert attached.page is not None
     assert attached.id != attached.page.id
+    assert attached.page.access == 1
+    assert attached.page.is_locked is True
+    assert attached.page.archived_at.isoformat() == "2026-01-01T00:00:00+00:00"
     assert links.delete("acme", "ENG", "item-1", attached.id) is None
     assert [call.request.method for call in responses.calls] == ["GET", "POST", "DELETE"]
     assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {

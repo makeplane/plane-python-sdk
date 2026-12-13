@@ -24,8 +24,7 @@ from .._kernel.resource import V2Resource
 
 
 class ProjectPageTemplates(V2Resource[PageTemplate, CreatePageTemplate, UpdatePageTemplate]):
-    """Project-scoped work item templates, plus `use` (instantiate a work item
-    from a template in one call)."""
+    """Project-scoped page templates."""
 
     path = "/workspaces/{slug}/projects/{project_id}/page-templates/"
     model = PageTemplate

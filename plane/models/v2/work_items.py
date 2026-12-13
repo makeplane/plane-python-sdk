@@ -39,7 +39,7 @@ class WorkItemCustomField(BaseModel):
     value: JsonValue
     value_detail: JsonValue = None
     value_type: str | None = None
-    is_multi: bool = False
+    is_multi: bool | None = None
     rows: list[CustomFieldValueRow] | None = None
 
 

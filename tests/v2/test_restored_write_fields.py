@@ -105,7 +105,25 @@ def test_picklist_option_edit_append_and_omission(config, options):
     properties = CustomerProperties(V2Transport(config))
     url = BASE + "customer-properties/id/"
     body = {"options": options} if options is not None else {}
-    response = {"id": "id", "options": [{"id": OPTION, "name": "Retained", "is_default": False}]}
+    option = {
+        "id": OPTION,
+        "name": "Retained",
+        "description": "",
+        "is_default": False,
+        "is_active": True,
+        "sort_order": 0,
+        "logo_props": {},
+        "external_id": None,
+        "external_source": None,
+        "parent_id": None,
+        "property_id": "id",
+        "workspace_id": "workspace",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "created_by_id": None,
+        "updated_by_id": None,
+    }
+    response = {"id": "id", "options": [option]}
     responses.patch(url, json=response, match=[matchers.json_params_matcher(body)])
     data = UpdateCustomerProperty()
     if options is not None:

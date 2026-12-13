@@ -177,11 +177,11 @@ def test_enable_posts_to_the_collection_level_action(work_item_types: WorkItemTy
 def test_import_types_posts_the_ids_envelope(work_item_types: WorkItemTypes) -> None:
     """Also collection-level, and also routed through the kernel (`_custom_request`),
     not a hand-built URL."""
-    responses.post(f"{PROJECT_BASE}/import/", json="", status=200)
+    responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "type-a"}, {"id": "type-b"}], status=200)
 
     result = work_item_types.import_types("acme", "ENG", ["type-a", "type-b"])
 
-    assert result is None
+    assert [row.id for row in result] == ["type-a", "type-b"]
     assert responses.calls[0].request.url == f"{PROJECT_BASE}/import/"
     body = json.loads(responses.calls[0].request.body)
     assert body == {"work_item_types": ["type-a", "type-b"]}
@@ -406,7 +406,28 @@ def test_resolve_project_type_posts_exact_name_once(work_item_types):
 def test_confirmed_import_returns_rows_from_one_request(work_item_types):
     responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "1"}, {"id": "2"}])
     assert [
-        row.id for row in work_item_types.import_types_confirmed("acme", "ENG", ["1", "2"])
+        row.id for row in work_item_types.import_types("acme", "ENG", ["1", "2"])
     ] == ["1", "2"]
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}
+
+
+
+@responses.activate
+@pytest.mark.parametrize("workspace", [False, True])
+def test_property_link_sends_mixed_batch_to_collection(config, workspace):
+    from plane.api.v2.work_item_types.properties import WorkItemTypeProperties, WorkspaceWorkItemTypeProperties
+
+    if workspace:
+        resource = WorkspaceWorkItemTypeProperties(V2Transport(config))
+        url = "https://api.example.com/api/v2/workspaces/acme/work-item-types/1/properties/"
+        scope = ("acme", "1")
+    else:
+        resource = WorkItemTypeProperties(V2Transport(config))
+        url = f"{PROJECT_BASE}/1/properties/"
+        scope = ("acme", "ENG", "1")
+    responses.post(url, json={"properties": ["p2"], "detached": ["p1"]})
+    result = resource.link(*scope, ["p2"], detach=["p1"])
+    assert result.model_dump() == {"properties": ["p2"], "detached": ["p1"]}
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"properties": ["p2"], "detach_properties": ["p1"]}

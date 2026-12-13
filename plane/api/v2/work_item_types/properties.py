@@ -31,11 +31,6 @@ class WorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/"
-    extra_paths = {
-        "manage": (
-            "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/properties/manage/"
-        ),
-    }
     model = WorkItemProperty
     operations = {
         "list": "work_item_type_properties_list",
@@ -116,33 +111,15 @@ class WorkItemTypeProperties(
         )
 
     def link(
-        self, slug: str, project: str, type: str, property_ids: Sequence[str]
+        self, slug: str, project: str, type: str, property_ids: Sequence[str], *, detach: Sequence[str] | None = None
     ) -> WorkItemPropertyAttachResult:
-        """Link existing property definitions to this work item type; returns the
-        full set of linked property ids."""
+        """Attach or detach property definitions atomically and return the linked IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
-            data=WorkItemPropertyAttach(properties=list(property_ids)),
-            slug=slug,
-            project_id=project,
-            type_id=type,
-        )
-
-    def manage(
-        self,
-        slug: str,
-        project: str,
-        type: str,
-        *,
-        attach: Sequence[str],
-        detach: Sequence[str],
-    ) -> WorkItemPropertyAttachResult:
-        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
-        return self._custom_action(
-            "manage",
-            model=WorkItemPropertyAttachResult,
-            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            data=WorkItemPropertyAttach(
+                properties=list(property_ids), detach_properties=list(detach) if detach is not None else None
+            ),
             slug=slug,
             project_id=project,
             type_id=type,
@@ -158,7 +135,6 @@ class WorkspaceWorkItemTypeProperties(
     V2Resource[WorkItemProperty, WorkItemPropertyAttach, WorkItemPropertyAttach]
 ):
     path = "/workspaces/{slug}/work-item-types/{type_id}/properties/"
-    extra_paths = {"manage": "/workspaces/{slug}/work-item-types/{type_id}/properties/manage/"}
     model = WorkItemProperty
     operations = {
         "list": "workspace_work_item_type_properties_list",
@@ -231,35 +207,19 @@ class WorkspaceWorkItemTypeProperties(
         return self._retrieve(pk=property, params={"fields": fields}, slug=slug, type_id=type)
 
     def link(
-        self, slug: str, type: str, property_ids: Sequence[str]
+        self, slug: str, type: str, property_ids: Sequence[str], *, detach: Sequence[str] | None = None
     ) -> WorkItemPropertyAttachResult:
-        """Link existing property definitions to this workspace-level work item
-        type; returns the full set of linked property ids."""
+        """Attach or detach property definitions atomically and return the linked IDs."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
-            data=WorkItemPropertyAttach(properties=list(property_ids)),
-            slug=slug,
-            type_id=type,
-        )
-
-    def manage(
-        self,
-        slug: str,
-        type: str,
-        *,
-        attach: Sequence[str],
-        detach: Sequence[str],
-    ) -> WorkItemPropertyAttachResult:
-        """Apply an atomic batch of up to 50 attachment and detachment IDs."""
-        return self._custom_action(
-            "manage",
-            model=WorkItemPropertyAttachResult,
-            data=WorkItemPropertyAttach(properties=list(attach), detach_properties=list(detach)),
+            data=WorkItemPropertyAttach(
+                properties=list(property_ids), detach_properties=list(detach) if detach is not None else None
+            ),
             slug=slug,
             type_id=type,
         )
 
     def unlink(self, slug: str, type: str, property: str) -> None:
-        """Unlink a workspace property. Retaining values requires Plane EE #12203."""
+        """Unlink a workspace property from this type and preserve work item values."""
         return self._delete(pk=property, slug=slug, type_id=type)

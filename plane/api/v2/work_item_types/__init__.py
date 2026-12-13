@@ -223,7 +223,7 @@ class WorkItemTypes(
         )
         return self._load(row, slug, project, fields=fields)
 
-    def import_types_confirmed(
+    def import_types(
         self, slug: str, project: str, type_ids: Sequence[str]
     ) -> builtins.list[LoadedWorkItemType]:
         """Import a batch and return the project type rows confirmed by the API."""
@@ -236,19 +236,6 @@ class WorkItemTypes(
         if not isinstance(payload, list):
             raise ValueError("The Plane API did not return an imported type list.")
         return [self._load(self.model.model_validate(row), slug, project) for row in payload]
-
-    def import_types(self, slug: str, project: str, type_ids: builtins.list[str]) -> None:
-        """Import the given (global/system) work item type ids into this project.
-        Collection-level (no `{pk}`), so this goes through the kernel's
-        `_custom_request` against the `extra_paths` override rather than a
-        hand-built URL; the response carries nothing to return."""
-        self._custom_request(
-            "import_types",
-            data=WorkItemTypeImport(work_item_types=list(type_ids)),
-            slug=slug,
-            project_id=project,
-        )
-        return None
 
     def remove_imported_types(self, slug: str, project: str, type_ids: Sequence[str]) -> None:
         """Remove imported workspace types from a governed project."""

@@ -1457,3 +1457,12 @@ def test_relationship_read_models_accept_an_id_only_projection():
         link = model.model_validate({"id": "link-id"})
         assert link.related_work_item_id is None
         assert link.model_dump(exclude_unset=True) == {"id": "link-id"}
+
+
+
+def test_custom_field_multi_omission_is_distinct_from_false():
+    from plane.models.v2.work_items import WorkItemCustomField
+
+    payload = {"id": "prop", "value": "value"}
+    assert WorkItemCustomField.model_validate(payload).is_multi is None
+    assert WorkItemCustomField.model_validate({**payload, "is_multi": False}).is_multi is False

@@ -148,23 +148,33 @@ def test_find_by_display_name(customer_properties: CustomerProperties) -> None:
 def test_customer_property_option_retains_inactive_and_audit_metadata() -> None:
     from plane.models.v2.customer_properties import CustomerProperty
 
+    fields = {
+        "name": "Option",
+        "description": "",
+        "is_default": False,
+        "sort_order": 0,
+        "logo_props": {},
+        "external_id": None,
+        "external_source": None,
+        "parent_id": None,
+        "property_id": "property",
+        "workspace_id": "workspace",
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "created_by_id": None,
+        "updated_by_id": None,
+    }
     prop = CustomerProperty.model_validate(
         {
             "id": "property",
             "options": [
-                {"id": "active", "is_active": True},
-                {
-                    "id": "inactive",
-                    "is_active": False,
-                    "parent_id": "active",
-                    "logo_props": {"color": "blue"},
-                },
-                {"id": "older-api"},
+                {**fields, "id": "active", "is_active": True},
+                {**fields, "id": "inactive", "is_active": False, "parent_id": "active", "logo_props": {"color": "blue"}},
             ],
         }
     )
     assert prop.options is not None
-    assert [option.is_active for option in prop.options] == [True, False, None]
+    assert [option.is_active for option in prop.options] == [True, False]
     assert prop.options[1].parent_id == "active"
     assert prop.options[1].logo_props == {"color": "blue"}
-    assert "is_active" not in prop.options[2].model_fields_set
+    assert prop.options[1].sort_order == 0

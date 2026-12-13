@@ -4,19 +4,19 @@ from __future__ import annotations
 
 import builtins
 from collections.abc import Sequence
-from typing import Literal
 
 from ....models.v2.releases import (
     ReleaseChildManageRequest,
     ReleaseChildManageResult,
-    ReleaseWorkItem,
 )
+from ....models.v2.work_items import WorkItem
+from .._generated.constants import ReleasesWorkItemsListField
 from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import BRIDGE_MAX_IDS, V2Resource
 
 
 class ReleaseWorkItems(
-    V2Resource[ReleaseWorkItem, ReleaseChildManageRequest, ReleaseChildManageRequest]
+    V2Resource[WorkItem, ReleaseChildManageRequest, ReleaseChildManageRequest]
 ):
     """Membership bridge between a release and work items: `add` attaches work
     items to the release, `remove` detaches them. Both POST to
@@ -24,7 +24,7 @@ class ReleaseWorkItems(
     changed."""
 
     path = "/workspaces/{slug}/releases/{release_id}/work-items/"
-    model = ReleaseWorkItem
+    model = WorkItem
     operations = {
         "bridge": "releases_work_items",
         "list": "releases_work_items_list",
@@ -51,7 +51,7 @@ class ReleaseWorkItems(
         slug: str,
         release: str,
         *,
-        fields: Sequence[Literal["id", "project_id", "name"]] = ("id", "project_id", "name"),
+        fields: Sequence[ReleasesWorkItemsListField] | None = None,
         expand: Sequence[str] | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -59,7 +59,7 @@ class ReleaseWorkItems(
         paginate: PaginateStyle | None = None,
         cursor: str | None = None,
         project: str | None = None,
-    ) -> Page[ReleaseWorkItem]:
+    ) -> Page[WorkItem]:
         resource, scope = self._release_scope(project)
         return resource._list(
             params={

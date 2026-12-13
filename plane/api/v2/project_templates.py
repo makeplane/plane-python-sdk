@@ -137,7 +137,7 @@ class WorkspaceProjectTemplates(
             "use", model=Project, pk=template, data=_UseTemplate(name=name, identifier=identifier),
             params={"fields": fields, "expand": expand}, slug=slug,
         )
-        return Projects(self.transport)._load(row, slug, fields=fields)
+        return Projects(self.transport)._load(row, slug)
 
     def delete(self, slug: str, template: str) -> None:
         return self._delete(pk=template, slug=slug)

@@ -414,7 +414,7 @@ def test_release_work_item_cursor_with_sparse_fields(
         f"{root}/r/work-items/",
         json={
             "pagination": {"style": "cursor"},
-            "data": [{"name": "Point"}],
+            "data": [{"id": "item-1", "name": "Point", "priority": "urgent"}],
             "next_cursor": None,
             "has_more": False,
         },
@@ -423,11 +423,11 @@ def test_release_work_item_cursor_with_sparse_fields(
     if project is not None:
         resource = resource.project_scoped()
     page = resource.list(
-        "acme", "r", project=project, fields=["name"], paginate="cursor", cursor="opaque"
+        "acme", "r", project=project, fields=["name", "priority"], paginate="cursor", cursor="opaque"
     )
-    assert page.data[0].model_dump(exclude_unset=True) == {"name": "Point"}
+    assert page.data[0].model_dump(exclude_unset=True) == {"id": "item-1", "name": "Point", "priority": "urgent"}
     query = parse_qs(urlsplit(responses.calls[0].request.url).query)
-    assert query == {"fields": ["name"], "paginate": ["cursor"], "cursor": ["opaque"]}
+    assert query == {"fields": ["name,priority"], "paginate": ["cursor"], "cursor": ["opaque"]}
 
 
 @responses.activate
@@ -457,3 +457,14 @@ def test_project_release_work_items_require_explicit_project(releases: Releases)
     with pytest.raises(ValueError, match="Provide a project ID"):
         releases.work_items.project_scoped().list("acme", "r")
     assert not responses.calls
+
+
+
+@responses.activate
+def test_release_work_item_list_uses_default_projection(releases: Releases) -> None:
+    responses.get(
+        f"{BASE}/r/work-items/",
+        json={"pagination": {"style": "offset"}, "data": [{"id": "item-1", "priority": "urgent"}]},
+    )
+    assert releases.work_items.list("acme", "r").data[0].priority == "urgent"
+    assert not responses.calls[0].request.params

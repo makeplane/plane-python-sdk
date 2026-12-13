@@ -3,21 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-
-class LinkedPage(BaseModel):
-    """The bounded page projection returned by expand=page."""
-
-    id: str
-    name: str | None = None
-    created_at: datetime | None = None
-    updated_at: datetime | None = None
-    created_by_id: str | None = None
-    is_global: bool | None = None
-    logo_props: Any = None
+from .pages import Page
 
 
 class WorkItemPage(BaseModel):
@@ -34,7 +23,7 @@ class WorkItemPage(BaseModel):
     updated_at: datetime | None = None
     created_by_id: str | None = None
     updated_by_id: str | None = None
-    page: LinkedPage | None = None
+    page: Page | None = None
 
 
 class CreateWorkItemPage(BaseModel):
