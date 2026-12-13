@@ -12,27 +12,25 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
-## Work-item relationship changes in 0.3.4
+## Work-item relationships in 0.3.4
 
-The API v2 relation and dependency resources now address each link by its own
-ID. Replace imports of `WorkItemRelationList` and `WorkItemDependencyList`
-with `WorkItemRelation` and `WorkItemDependency`.
+The released `relations` and `dependencies` resources keep their grouped
+responses (`WorkItemRelationList` and `WorkItemDependencyList`) and delete
+by related work-item ID.
 
-- `list` returns a v2 page. Read links from `page.data` and continue with the
-  page's native offset or cursor. Each row carries the link `id` and the
-  target's `related_work_item_id`.
-- `create` returns a list of confirmed links. For custom relations, send
-  `direction="outward"` or `direction="inward"` with `relation_definition_id`.
-- Pass the link's `id` to `retrieve` and `delete`. To find a link from a
-  target ID, list with `related_work_item_id` and, for custom relations, use
-  the definition ID and direction to select the intended link.
+Use `relation_entries` for custom relation links identified by their own ID.
+Its `list` method returns a standard v2 page of `WorkItemRelationEntry` rows.
+Filter by `related_work_item_id`, `relation_definition_id`, and `direction`
+to find a link, then pass its `id` to `retrieve` or `delete`. Create with
+`direction="outward"` or `direction="inward"` and the definition ID to get
+the confirmed entry rows.
 
 ## Other API v2 changes in 0.3.4
 
 - The minimum supported Pydantic version is 2.5.
 - `UpdateWorkspaceMember` requires `role_id`. It no longer accepts `role`.
 - `WorkItemTemplateData` rejects unknown fields.
-- `WorkItemAttachmentUploadResult.upload_data` is a `WorkItemAttachmentPresignedPost`. Read `upload_data.url` and `upload_data.fields` as attributes.
+- `WorkItemAttachmentUploadResult.upload_data` is a `WorkItemAttachmentPresignedPost`. Read `upload_data["url"]` and `upload_data["fields"]` by key.
 - `CustomerProperty.options` contains `CustomerPropertyOption` models.
 - `CustomerWorkItemManageResponse` requires both `added` and `removed` in the response.
 - V2 members expose the role slug and role ID. The numeric `role_value` field is removed.

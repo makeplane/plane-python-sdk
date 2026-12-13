@@ -70,6 +70,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
     operations = {
         "list": "workspace_work_items_list",
         "count": "workspace_work_items_count",
+        "search": "workspace_work_items_search",
         "retrieve_by_identifier": "work_items_retrieve_by_identifier",
     }
 
@@ -156,7 +157,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         pql: str | None = None,
         project_id: str | None = None,
         limit: int = 10,
-        fields: Sequence[WorkspaceWorkItemsListField] | None = None,
+        fields: Sequence[str] | None = None,
         expand: Sequence[str] | None = None,
     ) -> WorkItemSearchResponse:
         """Search visible work items, optionally narrowed by rich filters, PQL or project.
@@ -178,7 +179,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         payload = self.transport.request(
             "POST",
             self.url_for("search", slug=slug),
-            params=self._query({"fields": fields, "expand": expand}, action="list"),
+            params=self._query({"fields": fields, "expand": expand}, action="search"),
             json=body,
         )
         return WorkItemSearchResponse.model_validate(payload)

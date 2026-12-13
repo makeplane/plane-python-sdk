@@ -274,7 +274,9 @@ def test_count_forwards_pql_without_response_marker(workspace_work_items):
 
 @responses.activate
 def test_search_posts_json_and_returns_rows(workspace_work_items: WorkspaceWorkItems) -> None:
-    rows = [{"id": "one", "name": "Item", "project": {"id": "proj", "name": "Engineering"}}]
+    rows = [
+        {"id": "one", "name": "Item", "point": 2, "project": {"id": "proj", "name": "Engineering"}}
+    ]
     responses.post(f"{BASE}/search/", json={"results": rows, "has_more": True})
     filters = {"priority": "high"}
     pql = 'priority = "high"'
@@ -285,14 +287,14 @@ def test_search_posts_json_and_returns_rows(workspace_work_items: WorkspaceWorkI
         pql=pql,
         project_id="proj",
         limit=1,
-        fields=["id", "name"],
+        fields=["id", "name", "point"],
         expand=["project"],
     )
     assert result.model_dump(mode="json", exclude_unset=True) == {"results": rows, "has_more": True}
     (call,) = responses.calls
     assert call.request.method == "POST"
     assert parse_qs(urlsplit(call.request.url).query) == {
-        "fields": ["id,name"],
+        "fields": ["id,name,point"],
         "expand": ["project"],
     }
     assert json.loads(call.request.body) == {
