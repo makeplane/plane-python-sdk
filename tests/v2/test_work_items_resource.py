@@ -951,7 +951,11 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
 def test_relation_entry_create_requires_direction() -> None:
     with pytest.raises(ValidationError) as error:
         WorkItemRelationEntryCreate.model_validate(
-            {"relation_definition_id": "rd1", "work_item_ids": ["w2"], "direction_label": "implemented by"}
+            {
+                "relation_definition_id": "rd1",
+                "work_item_ids": ["w2"],
+                "direction_label": "implemented by",
+            }
         )
 
     assert error.value.errors()[0]["loc"] == ("direction",)
@@ -960,7 +964,9 @@ def test_relation_entry_create_requires_direction() -> None:
 
 @pytest.mark.parametrize("cursor_mode", [False, True])
 @responses.activate
-def test_relation_entries_use_standard_pages_and_ids(config: Configuration, cursor_mode: bool) -> None:
+def test_relation_entries_use_standard_pages_and_ids(
+    config: Configuration, cursor_mode: bool
+) -> None:
     relations = WorkItemRelationEntries(V2Transport(config))
     url = f"{BASE}/w1/relation-entries/"
     row = {
