@@ -104,7 +104,7 @@ class WorkItemProperties(
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        return self._load_page(page, slug, project, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -133,7 +133,7 @@ class WorkItemProperties(
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (self._load(row, slug, project, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -147,7 +147,7 @@ class WorkItemProperties(
         row = self._retrieve(
             pk=property, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedWorkItemProperty:
         """The one property definition whose machine key matches `name`; raises if
@@ -177,7 +177,7 @@ class WorkItemProperties(
         row = self._create(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def update(
         self,
@@ -196,7 +196,7 @@ class WorkItemProperties(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def delete(self, slug: str, project: str, property: str, *, force: bool | None = None) -> None:
         """Delete a definition. Pass force=True to also delete its stored values."""
@@ -261,7 +261,7 @@ class WorkspaceWorkItemProperties(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -288,7 +288,7 @@ class WorkspaceWorkItemProperties(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -299,7 +299,7 @@ class WorkspaceWorkItemProperties(
         expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
         row = self._retrieve(pk=property, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedWorkspaceWorkItemProperty:
         """The one property definition whose machine key matches `name`; raises if
@@ -324,7 +324,7 @@ class WorkspaceWorkItemProperties(
         expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -338,7 +338,7 @@ class WorkspaceWorkItemProperties(
         row = self._update(
             data, pk=property, params={"fields": fields, "expand": expand}, slug=slug
         )
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, property: str, *, force: bool | None = None) -> None:
         """Delete a definition. Pass force=True to also delete its stored values."""

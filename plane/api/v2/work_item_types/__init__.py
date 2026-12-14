@@ -116,7 +116,7 @@ class WorkItemTypes(
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        return self._load_page(page, slug, project, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -145,7 +145,7 @@ class WorkItemTypes(
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (self._load(row, slug, project, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -159,7 +159,7 @@ class WorkItemTypes(
         row = self._retrieve(
             pk=type, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedWorkItemType:
         """The one work item type with this name; raises if none or several match."""
@@ -178,7 +178,7 @@ class WorkItemTypes(
         row = self._create(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def update(
         self,
@@ -197,7 +197,7 @@ class WorkItemTypes(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def delete(self, slug: str, project: str, type: str) -> None:
         return self._delete(pk=type, slug=slug, project_id=project)
@@ -221,7 +221,7 @@ class WorkItemTypes(
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def import_types(
         self,
@@ -243,7 +243,7 @@ class WorkItemTypes(
         if not isinstance(payload, list):
             raise ValueError("The Plane API did not return an imported type list.")
         return [
-            self._load(self.model.model_validate(row), slug, project, fields=fields)
+            self._load(self.model.model_validate(row), slug, project, fields=fields, expand=expand)
             for row in payload
         ]
 
@@ -341,7 +341,7 @@ class WorkspaceWorkItemTypes(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -368,7 +368,7 @@ class WorkspaceWorkItemTypes(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -379,7 +379,7 @@ class WorkspaceWorkItemTypes(
         expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemType:
         row = self._retrieve(pk=type, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedWorkspaceWorkItemType:
         """The one workspace-level type with this name; raises if none or several match."""
@@ -395,7 +395,7 @@ class WorkspaceWorkItemTypes(
         expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemType:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -407,7 +407,7 @@ class WorkspaceWorkItemTypes(
         expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemType:
         row = self._update(data, pk=type, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, type: str) -> None:
         return self._delete(pk=type, slug=slug)
