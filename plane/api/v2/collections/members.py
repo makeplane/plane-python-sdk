@@ -14,7 +14,7 @@ from ....models.v2.collections import (
     CollectionMembersManageResult,
     UpdateCollectionMember,
 )
-from .._generated.constants import CollectionsMembersListField
+from .._generated.constants import CollectionsMembersListField, CollectionsMemberUpdateField
 from .._kernel.resource import V2Resource
 
 __all__ = ["CollectionMembers"]
@@ -28,6 +28,8 @@ class CollectionMembers(
     extra_paths = {"update": membership_path, "remove_membership": membership_path}
     model = CollectionMember
     operations = {
+        "update": "collections_member_update",
+        "remove_membership": "collections_member_remove",
         "list": "collections_members_list",
         "bridge": "collections_members",
     }
@@ -63,7 +65,14 @@ class CollectionMembers(
         return result.memberships[0]
 
     def update(
-        self, slug: str, collection: str, membership: str, data: UpdateCollectionMember
+        self,
+        slug: str,
+        collection: str,
+        membership: str,
+        data: UpdateCollectionMember,
+        *,
+        fields: Sequence[CollectionsMemberUpdateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> CollectionMember:
         """Update access for the specified membership row."""
         return self._custom_action(
@@ -71,6 +80,7 @@ class CollectionMembers(
             model=CollectionMember,
             method="PATCH",
             data=data,
+            params={"fields": fields, "expand": expand},
             slug=slug,
             collection_id=collection,
             membership_id=membership,

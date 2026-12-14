@@ -33,6 +33,7 @@ class WorkItemAttachments(
     path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/attachments/"
     model = WorkItemAttachment
     operations = {
+        "get_download_url": "attachments_download",
         "list": "attachments_list",
         "retrieve": "attachments_retrieve",
         "create": "attachments_create",

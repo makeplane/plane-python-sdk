@@ -15,11 +15,23 @@ from ....models.v2.collections import (
     UpdateCollectionPage,
 )
 from ....models.v2.common import OffsetPage
-from .._generated.constants import CollectionsPagesSearchField
+from .._generated.constants import (
+    CollectionsPagesListField,
+    CollectionsPagesSearchField,
+    CollectionsPagesUpdateField,
+)
 from .._kernel.pagination import PaginateStyle
 from .._kernel.resource import V2Resource
 
 __all__ = ["CollectionPages"]
+
+_PAGE_SUMMARY_FIELDS: tuple[CollectionsPagesListField, ...] = (
+    "collection_id",
+    "page_collection_id",
+    "collection_sort_order",
+    "parent_id",
+    "page_summary",
+)
 
 
 class CollectionPages(
@@ -36,6 +48,8 @@ class CollectionPages(
     }
     model = CollectionPageSearch
     operations = {
+        "list": "collections_pages_list",
+        "update": "collections_pages_update",
         "search": "collections_pages_search",
         "bridge": "collections_pages",
     }
@@ -45,6 +59,8 @@ class CollectionPages(
         slug: str,
         collection: str,
         *,
+        fields: Sequence[CollectionsPagesListField] | None = None,
+        expand: Sequence[str] | None = None,
         search: str | None = None,
         branch: bool | None = None,
         parent_id: str | None = None,
@@ -60,8 +76,16 @@ class CollectionPages(
         Set include_page_summary to request the compact page metadata and the
         membership ID, parent, collection ID, and collection sort order.
         """
+        if include_page_summary:
+            fields = (
+                tuple(dict.fromkeys((*fields, *_PAGE_SUMMARY_FIELDS)))
+                if fields
+                else _PAGE_SUMMARY_FIELDS
+            )
         params = self._query(
             {
+                "fields": fields,
+                "expand": expand,
                 "search": search,
                 "branch": "true" if branch else None,
                 "parent_id": parent_id,
@@ -73,10 +97,6 @@ class CollectionPages(
             },
             action="list",
         )
-        if include_page_summary:
-            params["fields"] = (
-                "collection_id,page_collection_id,collection_sort_order,parent_id,page_summary"
-            )
         payload = self.transport.request(
             "GET", self.url_for("list", slug=slug, collection_id=collection), params=params
         )
@@ -97,7 +117,13 @@ class CollectionPages(
         )
 
     def update(
-        self, slug: str, collection: str, page: str, data: UpdateCollectionPage
+        self,
+        slug: str,
+        collection: str,
+        page: str,
+        data: UpdateCollectionPage,
+        *,
+        fields: Sequence[CollectionsPagesUpdateField] | None = None,
     ) -> CollectionPageMembership:
         """Move a page to another collection or reorder its existing link."""
         return self._custom_action(
@@ -105,6 +131,7 @@ class CollectionPages(
             model=CollectionPageMembership,
             method="PATCH",
             data=data,
+            params={"fields": fields},
             slug=slug,
             collection_id=collection,
             page_id=page,

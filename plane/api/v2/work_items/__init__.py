@@ -79,6 +79,7 @@ class WorkItems(
     loaded_model = LoadedWorkItem
     loaded_names = ("slug", "project", "work_item")
     operations = {
+        "download_description_asset": "work_items_download_description_asset",
         "list": "work_items_list",
         "retrieve": "work_items_retrieve",
         "create": "work_items_create",

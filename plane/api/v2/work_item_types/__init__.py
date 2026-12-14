@@ -70,6 +70,7 @@ class WorkItemTypes(
         "remove_imported_types": "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
     }
     operations = {
+        "remove_imported_types": "work_item_types_remove_imported",
         "list": "work_item_types_list",
         "retrieve": "work_item_types_retrieve",
         "create": "work_item_types_create",
