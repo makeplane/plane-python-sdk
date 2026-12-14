@@ -46,6 +46,7 @@ class WorkItemTypeProperties(
         type: str,
         *,
         fields: Sequence[WorkItemTypePropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemTypePropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -58,6 +59,7 @@ class WorkItemTypeProperties(
         return self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -77,6 +79,7 @@ class WorkItemTypeProperties(
         type: str,
         *,
         fields: Sequence[WorkItemTypePropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemTypePropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -87,6 +90,7 @@ class WorkItemTypeProperties(
         return self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -105,9 +109,14 @@ class WorkItemTypeProperties(
         property: str,
         *,
         fields: Sequence[WorkItemTypePropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> WorkItemProperty:
         return self._retrieve(
-            pk=property, params={"fields": fields}, slug=slug, project_id=project, type_id=type
+            pk=property,
+            params={"fields": fields, "expand": expand},
+            slug=slug,
+            project_id=project,
+            type_id=type,
         )
 
     def link(
@@ -156,6 +165,7 @@ class WorkspaceWorkItemTypeProperties(
         type: str,
         *,
         fields: Sequence[WorkspaceWorkItemTypePropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemTypePropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -167,6 +177,7 @@ class WorkspaceWorkItemTypeProperties(
         return self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -184,6 +195,7 @@ class WorkspaceWorkItemTypeProperties(
         type: str,
         *,
         fields: Sequence[WorkspaceWorkItemTypePropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemTypePropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -194,6 +206,7 @@ class WorkspaceWorkItemTypeProperties(
         return self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -210,8 +223,11 @@ class WorkspaceWorkItemTypeProperties(
         property: str,
         *,
         fields: Sequence[WorkspaceWorkItemTypePropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> WorkItemProperty:
-        return self._retrieve(pk=property, params={"fields": fields}, slug=slug, type_id=type)
+        return self._retrieve(
+            pk=property, params={"fields": fields, "expand": expand}, slug=slug, type_id=type
+        )
 
     def link(
         self,

@@ -29,14 +29,13 @@ def workspace_work_items(config: Configuration) -> WorkspaceWorkItems:
         "completed_at",
         "name",
         "start_date",
-        "state__group",
-        "state__name",
+        "state_group",
         "target_date",
     ],
 )
 @pytest.mark.parametrize("descending", [False, True])
 @responses.activate
-def test_list_sends_legacy_order_by(workspace_work_items, field, descending) -> None:
+def test_list_sends_documented_v2_order_by(workspace_work_items, field, descending) -> None:
     responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
     order_by = f"-{field}" if descending else field
 

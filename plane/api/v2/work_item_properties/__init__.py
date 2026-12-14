@@ -79,6 +79,7 @@ class WorkItemProperties(
         project: str,
         *,
         fields: Sequence[WorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -91,6 +92,7 @@ class WorkItemProperties(
         page = self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -110,6 +112,7 @@ class WorkItemProperties(
         project: str,
         *,
         fields: Sequence[WorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -120,6 +123,7 @@ class WorkItemProperties(
         rows = self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -138,8 +142,11 @@ class WorkItemProperties(
         property: str,
         *,
         fields: Sequence[WorkItemPropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
-        row = self._retrieve(pk=property, params={"fields": fields}, slug=slug, project_id=project)
+        row = self._retrieve(
+            pk=property, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
+        )
         return self._load(row, slug, project, fields=fields)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedWorkItemProperty:
@@ -165,8 +172,11 @@ class WorkItemProperties(
         data: CreateWorkItemProperty,
         *,
         fields: Sequence[WorkItemPropertiesCreateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
-        row = self._create(data, params={"fields": fields}, slug=slug, project_id=project)
+        row = self._create(
+            data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
+        )
         return self._load(row, slug, project, fields=fields)
 
     def update(
@@ -177,9 +187,14 @@ class WorkItemProperties(
         data: UpdateWorkItemProperty,
         *,
         fields: Sequence[WorkItemPropertiesPartialUpdateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
         row = self._update(
-            data, pk=property, params={"fields": fields}, slug=slug, project_id=project
+            data,
+            pk=property,
+            params={"fields": fields, "expand": expand},
+            slug=slug,
+            project_id=project,
         )
         return self._load(row, slug, project, fields=fields)
 
@@ -222,6 +237,7 @@ class WorkspaceWorkItemProperties(
         slug: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -234,6 +250,7 @@ class WorkspaceWorkItemProperties(
         page = self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -251,6 +268,7 @@ class WorkspaceWorkItemProperties(
         slug: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -261,6 +279,7 @@ class WorkspaceWorkItemProperties(
         rows = self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -277,8 +296,9 @@ class WorkspaceWorkItemProperties(
         property: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._retrieve(pk=property, params={"fields": fields}, slug=slug)
+        row = self._retrieve(pk=property, params={"fields": fields, "expand": expand}, slug=slug)
         return self._load(row, slug, fields=fields)
 
     def find_by_name(self, slug: str, name: str) -> LoadedWorkspaceWorkItemProperty:
@@ -301,8 +321,9 @@ class WorkspaceWorkItemProperties(
         data: CreateWorkItemProperty,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesCreateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._create(data, params={"fields": fields}, slug=slug)
+        row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
         return self._load(row, slug, fields=fields)
 
     def update(
@@ -312,8 +333,11 @@ class WorkspaceWorkItemProperties(
         data: UpdateWorkItemProperty,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesPartialUpdateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._update(data, pk=property, params={"fields": fields}, slug=slug)
+        row = self._update(
+            data, pk=property, params={"fields": fields, "expand": expand}, slug=slug
+        )
         return self._load(row, slug, fields=fields)
 
     def delete(self, slug: str, property: str, *, force: bool | None = None) -> None:

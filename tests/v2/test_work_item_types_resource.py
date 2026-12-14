@@ -8,6 +8,7 @@ plus their own `type` pk)."""
 from __future__ import annotations
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -394,8 +395,19 @@ def test_remove_imported_types_uses_delete_body_and_preserves_governance_error(
 
 @responses.activate
 def test_confirmed_import_returns_rows_from_one_request(work_item_types):
-    responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "1"}, {"id": "2"}])
-    assert [row.id for row in work_item_types.import_types("acme", "ENG", ["1", "2"])] == ["1", "2"]
+    properties = [{"id": "prop-1"}]
+    responses.post(
+        f"{PROJECT_BASE}/import/", json=[{"id": "1", "properties": properties}, {"id": "2"}]
+    )
+    rows = work_item_types.import_types(
+        "acme", "ENG", ["1", "2"], fields=["id"], expand=["properties"]
+    )
+    assert [row.id for row in rows] == ["1", "2"]
+    assert rows[0].model_dump()["properties"] == properties
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": ["id"],
+        "expand": ["properties"],
+    }
     assert len(responses.calls) == 1
     assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}
 

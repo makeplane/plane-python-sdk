@@ -62,14 +62,13 @@ def work_items(config: Configuration) -> WorkItems:
         "completed_at",
         "name",
         "start_date",
-        "state__group",
-        "state__name",
+        "state_group",
         "target_date",
     ],
 )
 @pytest.mark.parametrize("descending", [False, True])
 @responses.activate
-def test_list_sends_legacy_order_by(work_items, field, descending) -> None:
+def test_list_sends_documented_v2_order_by(work_items, field, descending) -> None:
     responses.get(f"{BASE}/", json={"data": [], "pagination": {"style": "offset"}})
     order_by = f"-{field}" if descending else field
 
@@ -1003,7 +1002,9 @@ def test_relation_entries_use_standard_pages_and_ids(
     assert relations.create("acme", "ENG", "w1", data)[0].id == "r1"
     selector = {"direction_label": "implemented by"} if by_label else {"direction": "inward"}
     assert json.loads(responses.calls[2].request.body) == {
-        "relation_definition_id": "rd1", "work_item_ids": ["w2"], **selector
+        "relation_definition_id": "rd1",
+        "work_item_ids": ["w2"],
+        **selector,
     }
     assert relations.delete("acme", "ENG", "w1", "r1") is None
     assert [call.request.url.split("?")[0] for call in responses.calls] == [
