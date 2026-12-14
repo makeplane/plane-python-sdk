@@ -5,9 +5,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel
 
-from ._kernel.resource import V2Resource
 from ._generated.operation_types import (
     SchemaAccessibleResources,
     SchemaAudience,
@@ -117,16 +116,6 @@ from ._generated.operation_types import (
     SchemaTemplateCategoryOffsetPage,
     SchemaTypeGovernance,
     SchemaUserRelation,
-    SchemaWorkItemAudiences,
-    SchemaWorkItemOffsetPage,
-    SchemaWorkItemReorderRequest,
-    SchemaWorkItemReorderResponse,
-    SchemaWorkItemTypeAudiences,
-    SchemaWorkItemVote,
-    SchemaWorkItemVoteOffsetPage,
-    SchemaWorkItemVoteWriteRequest,
-    SchemaWorkItemWorklogCursorPage,
-    SchemaWorkItemWorklogOffsetPage,
     SchemaWorkflow,
     SchemaWorkflowActivity,
     SchemaWorkflowActivityCursorPage,
@@ -142,6 +131,16 @@ from ._generated.operation_types import (
     SchemaWorkflowTransitionHookCursorPage,
     SchemaWorkflowTransitionHookOffsetPage,
     SchemaWorkflowUsageAPI,
+    SchemaWorkItemAudiences,
+    SchemaWorkItemOffsetPage,
+    SchemaWorkItemReorderRequest,
+    SchemaWorkItemReorderResponse,
+    SchemaWorkItemTypeAudiences,
+    SchemaWorkItemVote,
+    SchemaWorkItemVoteOffsetPage,
+    SchemaWorkItemVoteWriteRequest,
+    SchemaWorkItemWorklogCursorPage,
+    SchemaWorkItemWorklogOffsetPage,
     SchemaWorkspaceLabelBulkCreateRequest,
     SchemaWorkspaceLabelBulkUpdateRequest,
     SchemaWorkspaceMemberOffsetPage,
@@ -161,6 +160,7 @@ from ._generated.operation_types import (
     SchemaWorkspaceWorkflowTransitionWriteRequest,
     SchemaWorkspaceWorkflowWriteRequest,
 )
+from ._kernel.resource import V2Resource
 
 
 class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
@@ -171,179 +171,11 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def url_for(self, method: str, **path_params: str) -> str:
         return self._format_path(self.extra_paths[method], method, **path_params)
 
-    operations = {
-        "audiences_activities_list": "audiences_activities_list",
-        "audiences_activities_retrieve": "audiences_activities_retrieve",
-        "audiences_create": "audiences_create",
-        "audiences_destroy": "audiences_destroy",
-        "audiences_effective_users_list": "audiences_effective_users_list",
-        "audiences_list": "audiences_list",
-        "audiences_partial_update": "audiences_partial_update",
-        "audiences_retrieve": "audiences_retrieve",
-        "audiences_work_item_types_list": "audiences_work_item_types_list",
-        "audiences_work_items_list": "audiences_work_items_list",
-        "customer_property_options_create": "customer_property_options_create",
-        "customer_property_options_destroy": "customer_property_options_destroy",
-        "customer_property_options_list": "customer_property_options_list",
-        "customer_property_options_partial_update": "customer_property_options_partial_update",
-        "customer_property_options_retrieve": "customer_property_options_retrieve",
-        "dependencies_retrieve": "dependencies_retrieve",
-        "git_meta_actors_upsert": "git_meta_actors_upsert",
-        "git_meta_sync": "git_meta_sync",
-        "initiatives_labels_list": "initiatives_labels_list",
-        "notifications_list": "notifications_list",
-        "notifications_mark_all_read": "notifications_mark_all_read",
-        "notifications_mark_read": "notifications_mark_read",
-        "notifications_mark_unread": "notifications_mark_unread",
-        "notifications_retrieve": "notifications_retrieve",
-        "overview_layout_retrieve": "overview_layout_retrieve",
-        "overview_layout_update": "overview_layout_update",
-        "permission_grants_create": "permission_grants_create",
-        "permission_grants_destroy": "permission_grants_destroy",
-        "permission_grants_list": "permission_grants_list",
-        "permission_grants_partial_update": "permission_grants_partial_update",
-        "permission_schemes_create": "permission_schemes_create",
-        "permission_schemes_partial_update": "permission_schemes_partial_update",
-        "permissions_accessible": "permissions_accessible",
-        "permissions_check": "permissions_check",
-        "permissions_relation": "permissions_relation",
-        "permissions_resource": "permissions_resource",
-        "permissions_retrieve": "permissions_retrieve",
-        "project_labels_create": "project_labels_create",
-        "project_labels_destroy": "project_labels_destroy",
-        "project_labels_list": "project_labels_list",
-        "project_labels_partial_update": "project_labels_partial_update",
-        "project_labels_retrieve": "project_labels_retrieve",
-        "project_page_attachments_create": "project_page_attachments_create",
-        "project_page_attachments_destroy": "project_page_attachments_destroy",
-        "project_page_attachments_download": "project_page_attachments_download",
-        "project_page_attachments_list": "project_page_attachments_list",
-        "project_page_attachments_partial_update": "project_page_attachments_partial_update",
-        "project_page_attachments_retrieve": "project_page_attachments_retrieve",
-        "project_page_comments_create": "project_page_comments_create",
-        "project_page_comments_destroy": "project_page_comments_destroy",
-        "project_page_comments_list": "project_page_comments_list",
-        "project_page_comments_partial_update": "project_page_comments_partial_update",
-        "project_page_comments_retrieve": "project_page_comments_retrieve",
-        "project_release_comments_create": "project_release_comments_create",
-        "project_release_comments_destroy": "project_release_comments_destroy",
-        "project_release_comments_list": "project_release_comments_list",
-        "project_release_comments_partial_update": "project_release_comments_partial_update",
-        "project_release_comments_retrieve": "project_release_comments_retrieve",
-        "project_release_links_create": "project_release_links_create",
-        "project_release_links_destroy": "project_release_links_destroy",
-        "project_release_links_list": "project_release_links_list",
-        "project_release_links_partial_update": "project_release_links_partial_update",
-        "project_release_links_retrieve": "project_release_links_retrieve",
-        "project_releases_create": "project_releases_create",
-        "project_releases_destroy": "project_releases_destroy",
-        "project_releases_list": "project_releases_list",
-        "project_releases_partial_update": "project_releases_partial_update",
-        "project_releases_retrieve": "project_releases_retrieve",
-        "project_states_create": "project_states_create",
-        "project_states_destroy": "project_states_destroy",
-        "project_states_list": "project_states_list",
-        "project_states_mark_default": "project_states_mark_default",
-        "project_states_partial_update": "project_states_partial_update",
-        "project_states_retrieve": "project_states_retrieve",
-        "project_type_workflow_partial_update": "project_type_workflow_partial_update",
-        "project_type_workflow_retrieve": "project_type_workflow_retrieve",
-        "project_type_workflows_list": "project_type_workflows_list",
-        "project_workflow_fallback_preview": "project_workflow_fallback_preview",
-        "project_worklogs_list": "project_worklogs_list",
-        "published_pages_retrieve": "published_pages_retrieve",
-        "recurring_work_items_create": "recurring_work_items_create",
-        "recurring_work_items_destroy": "recurring_work_items_destroy",
-        "recurring_work_items_list": "recurring_work_items_list",
-        "recurring_work_items_partial_update": "recurring_work_items_partial_update",
-        "recurring_work_items_retrieve": "recurring_work_items_retrieve",
-        "roles_create": "roles_create",
-        "roles_partial_update": "roles_partial_update",
-        "template_categories_list": "template_categories_list",
-        "template_categories_retrieve": "template_categories_retrieve",
-        "updates_create": "updates_create",
-        "updates_destroy": "updates_destroy",
-        "updates_list": "updates_list",
-        "updates_retrieve": "updates_retrieve",
-        "updates_update": "updates_update",
-        "work_item_type_governance_partial_update": "work_item_type_governance_partial_update",
-        "work_item_type_governance_preview": "work_item_type_governance_preview",
-        "work_item_type_governance_retrieve": "work_item_type_governance_retrieve",
-        "work_item_type_workflow_pins_create": "work_item_type_workflow_pins_create",
-        "work_item_type_workflow_pins_destroy": "work_item_type_workflow_pins_destroy",
-        "work_item_type_workflow_pins_list": "work_item_type_workflow_pins_list",
-        "work_item_type_workflow_pins_retrieve": "work_item_type_workflow_pins_retrieve",
-        "work_item_types_audiences_partial_update": "work_item_types_audiences_partial_update",
-        "work_item_types_audiences_retrieve": "work_item_types_audiences_retrieve",
-        "work_items_audiences_partial_update": "work_items_audiences_partial_update",
-        "work_items_audiences_retrieve": "work_items_audiences_retrieve",
-        "work_items_reorder": "work_items_reorder",
-        "work_items_votes_cast": "work_items_votes_cast",
-        "work_items_votes_list": "work_items_votes_list",
-        "work_items_votes_retract": "work_items_votes_retract",
-        "workflow_activities_list": "workflow_activities_list",
-        "workflow_activities_retrieve": "workflow_activities_retrieve",
-        "workflow_hooks_create": "workflow_hooks_create",
-        "workflow_hooks_destroy": "workflow_hooks_destroy",
-        "workflow_hooks_executions": "workflow_hooks_executions",
-        "workflow_hooks_list": "workflow_hooks_list",
-        "workflow_hooks_partial_update": "workflow_hooks_partial_update",
-        "workflow_hooks_regenerate_webhook_secret": "workflow_hooks_regenerate_webhook_secret",
-        "workflow_hooks_retrieve": "workflow_hooks_retrieve",
-        "workflows_ensure_default": "workflows_ensure_default",
-        "workspace_labels_bulk_create": "workspace_labels_bulk_create",
-        "workspace_labels_bulk_delete": "workspace_labels_bulk_delete",
-        "workspace_labels_bulk_update": "workspace_labels_bulk_update",
-        "workspace_labels_create": "workspace_labels_create",
-        "workspace_labels_destroy": "workspace_labels_destroy",
-        "workspace_labels_list": "workspace_labels_list",
-        "workspace_labels_partial_update": "workspace_labels_partial_update",
-        "workspace_labels_retrieve": "workspace_labels_retrieve",
-        "workspace_labels_upsert": "workspace_labels_upsert",
-        "workspace_page_attachments_create": "workspace_page_attachments_create",
-        "workspace_page_attachments_destroy": "workspace_page_attachments_destroy",
-        "workspace_page_attachments_download": "workspace_page_attachments_download",
-        "workspace_page_attachments_list": "workspace_page_attachments_list",
-        "workspace_page_attachments_partial_update": "workspace_page_attachments_partial_update",
-        "workspace_page_attachments_retrieve": "workspace_page_attachments_retrieve",
-        "workspace_page_comments_create": "workspace_page_comments_create",
-        "workspace_page_comments_destroy": "workspace_page_comments_destroy",
-        "workspace_page_comments_list": "workspace_page_comments_list",
-        "workspace_page_comments_partial_update": "workspace_page_comments_partial_update",
-        "workspace_page_comments_retrieve": "workspace_page_comments_retrieve",
-        "workspace_work_item_types_audiences_partial_update": "workspace_work_item_types_audiences_partial_update",
-        "workspace_work_item_types_audiences_retrieve": "workspace_work_item_types_audiences_retrieve",
-        "workspace_workflow_activities_list": "workspace_workflow_activities_list",
-        "workspace_workflow_activities_retrieve": "workspace_workflow_activities_retrieve",
-        "workspace_workflow_hooks_create": "workspace_workflow_hooks_create",
-        "workspace_workflow_hooks_destroy": "workspace_workflow_hooks_destroy",
-        "workspace_workflow_hooks_executions": "workspace_workflow_hooks_executions",
-        "workspace_workflow_hooks_list": "workspace_workflow_hooks_list",
-        "workspace_workflow_hooks_partial_update": "workspace_workflow_hooks_partial_update",
-        "workspace_workflow_hooks_regenerate_webhook_secret": "workspace_workflow_hooks_regenerate_webhook_secret",
-        "workspace_workflow_hooks_retrieve": "workspace_workflow_hooks_retrieve",
-        "workspace_workflow_states_create": "workspace_workflow_states_create",
-        "workspace_workflow_states_destroy": "workspace_workflow_states_destroy",
-        "workspace_workflow_states_list": "workspace_workflow_states_list",
-        "workspace_workflow_states_mark_default": "workspace_workflow_states_mark_default",
-        "workspace_workflow_states_partial_update": "workspace_workflow_states_partial_update",
-        "workspace_workflow_states_retrieve": "workspace_workflow_states_retrieve",
-        "workspace_workflow_transitions_create": "workspace_workflow_transitions_create",
-        "workspace_workflow_transitions_destroy": "workspace_workflow_transitions_destroy",
-        "workspace_workflow_transitions_list": "workspace_workflow_transitions_list",
-        "workspace_workflow_transitions_partial_update": "workspace_workflow_transitions_partial_update",
-        "workspace_workflow_transitions_retrieve": "workspace_workflow_transitions_retrieve",
-        "workspace_workflows_create": "workspace_workflows_create",
-        "workspace_workflows_destroy": "workspace_workflows_destroy",
-        "workspace_workflows_list": "workspace_workflows_list",
-        "workspace_workflows_partial_update": "workspace_workflows_partial_update",
-        "workspace_workflows_retrieve": "workspace_workflows_retrieve",
-        "workspace_workflows_usage": "workspace_workflows_usage",
-        "workspace_worklogs_list": "workspace_worklogs_list",
-    }
     extra_paths = {
         "audiences_activities_list": "/workspaces/{slug}/audiences/{audience_id}/activities/",
-        "audiences_activities_retrieve": "/workspaces/{slug}/audiences/{audience_id}/activities/{pk}/",
+        "audiences_activities_retrieve": (
+            "/workspaces/{slug}/audiences/{" "audience_id}/activities/{pk}/"
+        ),
         "audiences_create": "/workspaces/{slug}/audiences/",
         "audiences_destroy": "/workspaces/{slug}/audiences/{pk}/",
         "audiences_effective_users_list": "/workspaces/{slug}/audiences/{pk}/effective-users/",
@@ -352,11 +184,21 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "audiences_retrieve": "/workspaces/{slug}/audiences/{pk}/",
         "audiences_work_item_types_list": "/workspaces/{slug}/audiences/{pk}/work-item-types/",
         "audiences_work_items_list": "/workspaces/{slug}/audiences/{pk}/work-items/",
-        "customer_property_options_create": "/workspaces/{slug}/customer-properties/{property_id}/options/",
-        "customer_property_options_destroy": "/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/",
-        "customer_property_options_list": "/workspaces/{slug}/customer-properties/{property_id}/options/",
-        "customer_property_options_partial_update": "/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/",
-        "customer_property_options_retrieve": "/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/",
+        "customer_property_options_create": (
+            "/workspaces/{slug}/customer-pro" "perties/{property_id}/options/"
+        ),
+        "customer_property_options_destroy": (
+            "/workspaces/{slug}/customer-prope" "rties/{property_id}/options/{pk}/"
+        ),
+        "customer_property_options_list": (
+            "/workspaces/{slug}/customer-pro" "perties/{property_id}/options/"
+        ),
+        "customer_property_options_partial_update": (
+            "/workspaces/{slug}/customer-prope" "rties/{property_id}/options/{pk}/"
+        ),
+        "customer_property_options_retrieve": (
+            "/workspaces/{slug}/customer-prope" "rties/{property_id}/options/{pk}/"
+        ),
         "dependencies_retrieve": "/workspaces/{slug}/projects/{project_id}/dependencies/",
         "git_meta_actors_upsert": "/workspaces/{slug}/git-meta/actors/",
         "git_meta_sync": "/workspaces/{slug}/git-meta/",
@@ -384,31 +226,75 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "project_labels_list": "/workspaces/{slug}/project-labels/",
         "project_labels_partial_update": "/workspaces/{slug}/project-labels/{pk}/",
         "project_labels_retrieve": "/workspaces/{slug}/project-labels/{pk}/",
-        "project_page_attachments_create": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/",
-        "project_page_attachments_destroy": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/",
-        "project_page_attachments_download": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/download/",
-        "project_page_attachments_list": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/",
-        "project_page_attachments_partial_update": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/",
-        "project_page_attachments_retrieve": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/",
-        "project_page_comments_create": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/",
-        "project_page_comments_destroy": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/",
-        "project_page_comments_list": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/",
-        "project_page_comments_partial_update": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/",
-        "project_page_comments_retrieve": "/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/",
-        "project_release_comments_create": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/",
-        "project_release_comments_destroy": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/",
-        "project_release_comments_list": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/",
-        "project_release_comments_partial_update": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/",
-        "project_release_comments_retrieve": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/",
-        "project_release_links_create": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/",
-        "project_release_links_destroy": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/",
-        "project_release_links_list": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/",
-        "project_release_links_partial_update": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/",
-        "project_release_links_retrieve": "/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/",
+        "project_page_attachments_create": (
+            "/workspaces/{slug}/projects/{projec" "t_id}/pages/{page_id}/attachments/"
+        ),
+        "project_page_attachments_destroy": (
+            "/workspaces/{slug}/projects/{project_" "id}/pages/{page_id}/attachments/{pk}/"
+        ),
+        "project_page_attachments_download": (
+            "/workspaces/{slug}/projects/{project_id}/p" "ages/{page_id}/attachments/{pk}/download/"
+        ),
+        "project_page_attachments_list": (
+            "/workspaces/{slug}/projects/{projec" "t_id}/pages/{page_id}/attachments/"
+        ),
+        "project_page_attachments_partial_update": (
+            "/workspaces/{slug}/projects/{project_" "id}/pages/{page_id}/attachments/{pk}/"
+        ),
+        "project_page_attachments_retrieve": (
+            "/workspaces/{slug}/projects/{project_" "id}/pages/{page_id}/attachments/{pk}/"
+        ),
+        "project_page_comments_create": (
+            "/workspaces/{slug}/projects/{proj" "ect_id}/pages/{page_id}/comments/"
+        ),
+        "project_page_comments_destroy": (
+            "/workspaces/{slug}/projects/{project" "_id}/pages/{page_id}/comments/{pk}/"
+        ),
+        "project_page_comments_list": (
+            "/workspaces/{slug}/projects/{proj" "ect_id}/pages/{page_id}/comments/"
+        ),
+        "project_page_comments_partial_update": (
+            "/workspaces/{slug}/projects/{project" "_id}/pages/{page_id}/comments/{pk}/"
+        ),
+        "project_page_comments_retrieve": (
+            "/workspaces/{slug}/projects/{project" "_id}/pages/{page_id}/comments/{pk}/"
+        ),
+        "project_release_comments_create": (
+            "/workspaces/{slug}/projects/{project" "_id}/releases/{release_id}/comments/"
+        ),
+        "project_release_comments_destroy": (
+            "/workspaces/{slug}/projects/{project_id" "}/releases/{release_id}/comments/{pk}/"
+        ),
+        "project_release_comments_list": (
+            "/workspaces/{slug}/projects/{project" "_id}/releases/{release_id}/comments/"
+        ),
+        "project_release_comments_partial_update": (
+            "/workspaces/{slug}/projects/{project_id" "}/releases/{release_id}/comments/{pk}/"
+        ),
+        "project_release_comments_retrieve": (
+            "/workspaces/{slug}/projects/{project_id" "}/releases/{release_id}/comments/{pk}/"
+        ),
+        "project_release_links_create": (
+            "/workspaces/{slug}/projects/{projec" "t_id}/releases/{release_id}/links/"
+        ),
+        "project_release_links_destroy": (
+            "/workspaces/{slug}/projects/{project_" "id}/releases/{release_id}/links/{pk}/"
+        ),
+        "project_release_links_list": (
+            "/workspaces/{slug}/projects/{projec" "t_id}/releases/{release_id}/links/"
+        ),
+        "project_release_links_partial_update": (
+            "/workspaces/{slug}/projects/{project_" "id}/releases/{release_id}/links/{pk}/"
+        ),
+        "project_release_links_retrieve": (
+            "/workspaces/{slug}/projects/{project_" "id}/releases/{release_id}/links/{pk}/"
+        ),
         "project_releases_create": "/workspaces/{slug}/projects/{project_id}/releases/",
         "project_releases_destroy": "/workspaces/{slug}/projects/{project_id}/releases/{pk}/",
         "project_releases_list": "/workspaces/{slug}/projects/{project_id}/releases/",
-        "project_releases_partial_update": "/workspaces/{slug}/projects/{project_id}/releases/{pk}/",
+        "project_releases_partial_update": (
+            "/workspaces/{slug}/projects/" "{project_id}/releases/{pk}/"
+        ),
         "project_releases_retrieve": "/workspaces/{slug}/projects/{project_id}/releases/{pk}/",
         "project_states_create": "/workspaces/{slug}/project-states/",
         "project_states_destroy": "/workspaces/{slug}/project-states/{pk}/",
@@ -416,17 +302,35 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "project_states_mark_default": "/workspaces/{slug}/project-states/{pk}/mark-default/",
         "project_states_partial_update": "/workspaces/{slug}/project-states/{pk}/",
         "project_states_retrieve": "/workspaces/{slug}/project-states/{pk}/",
-        "project_type_workflow_partial_update": "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/workflow/",
-        "project_type_workflow_retrieve": "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/workflow/",
-        "project_type_workflows_list": "/workspaces/{slug}/projects/{project_id}/work-item-types/workflows/",
-        "project_workflow_fallback_preview": "/workspaces/{slug}/projects/{project_id}/workflow-fallback-preview/",
+        "project_type_workflow_partial_update": (
+            "/workspaces/{slug}/projects/{project_i" "d}/work-item-types/{type_id}/workflow/"
+        ),
+        "project_type_workflow_retrieve": (
+            "/workspaces/{slug}/projects/{project_i" "d}/work-item-types/{type_id}/workflow/"
+        ),
+        "project_type_workflows_list": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/work-item-types/workflows/"
+        ),
+        "project_workflow_fallback_preview": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/workflow-fallback-preview/"
+        ),
         "project_worklogs_list": "/workspaces/{slug}/projects/{project_id}/worklogs/",
         "published_pages_retrieve": "/workspaces/{slug}/published-pages/{anchor}/",
-        "recurring_work_items_create": "/workspaces/{slug}/projects/{project_id}/recurring-work-items/",
-        "recurring_work_items_destroy": "/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/",
-        "recurring_work_items_list": "/workspaces/{slug}/projects/{project_id}/recurring-work-items/",
-        "recurring_work_items_partial_update": "/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/",
-        "recurring_work_items_retrieve": "/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/",
+        "recurring_work_items_create": (
+            "/workspaces/{slug}/projects/{pr" "oject_id}/recurring-work-items/"
+        ),
+        "recurring_work_items_destroy": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/recurring-work-items/{pk}/"
+        ),
+        "recurring_work_items_list": (
+            "/workspaces/{slug}/projects/{pr" "oject_id}/recurring-work-items/"
+        ),
+        "recurring_work_items_partial_update": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/recurring-work-items/{pk}/"
+        ),
+        "recurring_work_items_retrieve": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/recurring-work-items/{pk}/"
+        ),
         "roles_create": "/workspaces/{slug}/roles/",
         "roles_partial_update": "/workspaces/{slug}/roles/{pk}/",
         "template_categories_list": "/template-categories/",
@@ -436,31 +340,83 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "updates_list": "/workspaces/{slug}/projects/{project_id}/updates/",
         "updates_retrieve": "/workspaces/{slug}/projects/{project_id}/updates/{pk}/",
         "updates_update": "/workspaces/{slug}/projects/{project_id}/updates/{pk}/",
-        "work_item_type_governance_partial_update": "/workspaces/{slug}/work-item-types/{type_id}/governance/",
-        "work_item_type_governance_preview": "/workspaces/{slug}/work-item-types/{type_id}/governance/preview/",
-        "work_item_type_governance_retrieve": "/workspaces/{slug}/work-item-types/{type_id}/governance/",
-        "work_item_type_workflow_pins_create": "/workspaces/{slug}/work-item-types/{type_id}/governance/pins/",
-        "work_item_type_workflow_pins_destroy": "/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/",
-        "work_item_type_workflow_pins_list": "/workspaces/{slug}/work-item-types/{type_id}/governance/pins/",
-        "work_item_type_workflow_pins_retrieve": "/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/",
-        "work_item_types_audiences_partial_update": "/workspaces/{slug}/projects/{project_id}/work-item-types/{pk}/audiences/",
-        "work_item_types_audiences_retrieve": "/workspaces/{slug}/projects/{project_id}/work-item-types/{pk}/audiences/",
-        "work_items_audiences_partial_update": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/audiences/",
-        "work_items_audiences_retrieve": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/audiences/",
+        "work_item_type_governance_partial_update": (
+            "/workspaces/{slug}/work-item" "-types/{type_id}/governance/"
+        ),
+        "work_item_type_governance_preview": (
+            "/workspaces/{slug}/work-item-typ" "es/{type_id}/governance/preview/"
+        ),
+        "work_item_type_governance_retrieve": (
+            "/workspaces/{slug}/work-item" "-types/{type_id}/governance/"
+        ),
+        "work_item_type_workflow_pins_create": (
+            "/workspaces/{slug}/work-item-ty" "pes/{type_id}/governance/pins/"
+        ),
+        "work_item_type_workflow_pins_destroy": (
+            "/workspaces/{slug}/work-item-type" "s/{type_id}/governance/pins/{pk}/"
+        ),
+        "work_item_type_workflow_pins_list": (
+            "/workspaces/{slug}/work-item-ty" "pes/{type_id}/governance/pins/"
+        ),
+        "work_item_type_workflow_pins_retrieve": (
+            "/workspaces/{slug}/work-item-type" "s/{type_id}/governance/pins/{pk}/"
+        ),
+        "work_item_types_audiences_partial_update": (
+            "/workspaces/{slug}/projects/{project" "_id}/work-item-types/{pk}/audiences/"
+        ),
+        "work_item_types_audiences_retrieve": (
+            "/workspaces/{slug}/projects/{project" "_id}/work-item-types/{pk}/audiences/"
+        ),
+        "work_items_audiences_partial_update": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/work-items/{pk}/audiences/"
+        ),
+        "work_items_audiences_retrieve": (
+            "/workspaces/{slug}/projects/{proje" "ct_id}/work-items/{pk}/audiences/"
+        ),
         "work_items_reorder": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/reorder/",
         "work_items_votes_cast": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/",
         "work_items_votes_list": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/",
-        "work_items_votes_retract": "/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/",
-        "workflow_activities_list": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/activities/",
-        "workflow_activities_retrieve": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/activities/{pk}/",
-        "workflow_hooks_create": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/",
-        "workflow_hooks_destroy": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
-        "workflow_hooks_executions": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/executions/",
-        "workflow_hooks_list": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/",
-        "workflow_hooks_partial_update": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
-        "workflow_hooks_regenerate_webhook_secret": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/",
-        "workflow_hooks_retrieve": "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
-        "workflows_ensure_default": "/workspaces/{slug}/projects/{project_id}/workflows/ensure-default/",
+        "work_items_votes_retract": (
+            "/workspaces/{slug}/projects/{pro" "ject_id}/work-items/{pk}/votes/"
+        ),
+        "workflow_activities_list": (
+            "/workspaces/{slug}/projects/{project_i" "d}/workflows/{workflow_id}/activities/"
+        ),
+        "workflow_activities_retrieve": (
+            "/workspaces/{slug}/projects/{project_id}/" "workflows/{workflow_id}/activities/{pk}/"
+        ),
+        "workflow_hooks_create": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{w"
+            "orkflow_id}/state-transitions/{transition_id}/hooks/"
+        ),
+        "workflow_hooks_destroy": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{wor"
+            "kflow_id}/state-transitions/{transition_id}/hooks/{pk}/"
+        ),
+        "workflow_hooks_executions": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_"
+            "id}/state-transitions/{transition_id}/hooks/{pk}/executions/"
+        ),
+        "workflow_hooks_list": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{w"
+            "orkflow_id}/state-transitions/{transition_id}/hooks/"
+        ),
+        "workflow_hooks_partial_update": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{wor"
+            "kflow_id}/state-transitions/{transition_id}/hooks/{pk}/"
+        ),
+        "workflow_hooks_regenerate_webhook_secret": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}"
+            "/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook"
+            "-secret/"
+        ),
+        "workflow_hooks_retrieve": (
+            "/workspaces/{slug}/projects/{project_id}/workflows/{wor"
+            "kflow_id}/state-transitions/{transition_id}/hooks/{pk}/"
+        ),
+        "workflows_ensure_default": (
+            "/workspaces/{slug}/projects/{proj" "ect_id}/workflows/ensure-default/"
+        ),
         "workspace_labels_bulk_create": "/workspaces/{slug}/labels/bulk-create/",
         "workspace_labels_bulk_delete": "/workspaces/{slug}/labels/bulk-delete/",
         "workspace_labels_bulk_update": "/workspaces/{slug}/labels/bulk-update/",
@@ -471,38 +427,93 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "workspace_labels_retrieve": "/workspaces/{slug}/labels/{pk}/",
         "workspace_labels_upsert": "/workspaces/{slug}/labels/upsert/",
         "workspace_page_attachments_create": "/workspaces/{slug}/pages/{page_id}/attachments/",
-        "workspace_page_attachments_destroy": "/workspaces/{slug}/pages/{page_id}/attachments/{pk}/",
-        "workspace_page_attachments_download": "/workspaces/{slug}/pages/{page_id}/attachments/{pk}/download/",
+        "workspace_page_attachments_destroy": (
+            "/workspaces/{slug}/pages/{" "page_id}/attachments/{pk}/"
+        ),
+        "workspace_page_attachments_download": (
+            "/workspaces/{slug}/pages/{page_" "id}/attachments/{pk}/download/"
+        ),
         "workspace_page_attachments_list": "/workspaces/{slug}/pages/{page_id}/attachments/",
-        "workspace_page_attachments_partial_update": "/workspaces/{slug}/pages/{page_id}/attachments/{pk}/",
-        "workspace_page_attachments_retrieve": "/workspaces/{slug}/pages/{page_id}/attachments/{pk}/",
+        "workspace_page_attachments_partial_update": (
+            "/workspaces/{slug}/pages/{" "page_id}/attachments/{pk}/"
+        ),
+        "workspace_page_attachments_retrieve": (
+            "/workspaces/{slug}/pages/{" "page_id}/attachments/{pk}/"
+        ),
         "workspace_page_comments_create": "/workspaces/{slug}/pages/{page_id}/comments/",
         "workspace_page_comments_destroy": "/workspaces/{slug}/pages/{page_id}/comments/{pk}/",
         "workspace_page_comments_list": "/workspaces/{slug}/pages/{page_id}/comments/",
-        "workspace_page_comments_partial_update": "/workspaces/{slug}/pages/{page_id}/comments/{pk}/",
+        "workspace_page_comments_partial_update": (
+            "/workspaces/{slug}/pages/" "{page_id}/comments/{pk}/"
+        ),
         "workspace_page_comments_retrieve": "/workspaces/{slug}/pages/{page_id}/comments/{pk}/",
-        "workspace_work_item_types_audiences_partial_update": "/workspaces/{slug}/work-item-types/{pk}/audiences/",
-        "workspace_work_item_types_audiences_retrieve": "/workspaces/{slug}/work-item-types/{pk}/audiences/",
-        "workspace_workflow_activities_list": "/workspaces/{slug}/workflows/{workflow_id}/activities/",
-        "workspace_workflow_activities_retrieve": "/workspaces/{slug}/workflows/{workflow_id}/activities/{pk}/",
-        "workspace_workflow_hooks_create": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/",
-        "workspace_workflow_hooks_destroy": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
-        "workspace_workflow_hooks_executions": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/executions/",
-        "workspace_workflow_hooks_list": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/",
-        "workspace_workflow_hooks_partial_update": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
-        "workspace_workflow_hooks_regenerate_webhook_secret": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/",
-        "workspace_workflow_hooks_retrieve": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/",
+        "workspace_work_item_types_audiences_partial_update": (
+            "/workspaces/{slug}/work-i" "tem-types/{pk}/audiences/"
+        ),
+        "workspace_work_item_types_audiences_retrieve": (
+            "/workspaces/{slug}/work-i" "tem-types/{pk}/audiences/"
+        ),
+        "workspace_workflow_activities_list": (
+            "/workspaces/{slug}/workflow" "s/{workflow_id}/activities/"
+        ),
+        "workspace_workflow_activities_retrieve": (
+            "/workspaces/{slug}/workflows/{" "workflow_id}/activities/{pk}/"
+        ),
+        "workspace_workflow_hooks_create": (
+            "/workspaces/{slug}/workflows/{workflow_id}" "/state-transitions/{transition_id}/hooks/"
+        ),
+        "workspace_workflow_hooks_destroy": (
+            "/workspaces/{slug}/workflows/{workflow_id}/s"
+            "tate-transitions/{transition_id}/hooks/{pk}/"
+        ),
+        "workspace_workflow_hooks_executions": (
+            "/workspaces/{slug}/workflows/{workflow_id}/state-t"
+            "ransitions/{transition_id}/hooks/{pk}/executions/"
+        ),
+        "workspace_workflow_hooks_list": (
+            "/workspaces/{slug}/workflows/{workflow_id}" "/state-transitions/{transition_id}/hooks/"
+        ),
+        "workspace_workflow_hooks_partial_update": (
+            "/workspaces/{slug}/workflows/{workflow_id}/s"
+            "tate-transitions/{transition_id}/hooks/{pk}/"
+        ),
+        "workspace_workflow_hooks_regenerate_webhook_secret": (
+            "/workspaces/{slug}/workflows/{workflow_id}/state-transiti"
+            "ons/{transition_id}/hooks/{pk}/regenerate-webhook-secret/"
+        ),
+        "workspace_workflow_hooks_retrieve": (
+            "/workspaces/{slug}/workflows/{workflow_id}/s"
+            "tate-transitions/{transition_id}/hooks/{pk}/"
+        ),
         "workspace_workflow_states_create": "/workspaces/{slug}/workflows/{workflow_id}/states/",
-        "workspace_workflow_states_destroy": "/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/",
+        "workspace_workflow_states_destroy": (
+            "/workspaces/{slug}/workflows/{w" "orkflow_id}/states/{state_id}/"
+        ),
         "workspace_workflow_states_list": "/workspaces/{slug}/workflows/{workflow_id}/states/",
-        "workspace_workflow_states_mark_default": "/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/mark-default/",
-        "workspace_workflow_states_partial_update": "/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/",
-        "workspace_workflow_states_retrieve": "/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/",
-        "workspace_workflow_transitions_create": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/",
-        "workspace_workflow_transitions_destroy": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/",
-        "workspace_workflow_transitions_list": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/",
-        "workspace_workflow_transitions_partial_update": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/",
-        "workspace_workflow_transitions_retrieve": "/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/",
+        "workspace_workflow_states_mark_default": (
+            "/workspaces/{slug}/workflows/{workflo" "w_id}/states/{state_id}/mark-default/"
+        ),
+        "workspace_workflow_states_partial_update": (
+            "/workspaces/{slug}/workflows/{w" "orkflow_id}/states/{state_id}/"
+        ),
+        "workspace_workflow_states_retrieve": (
+            "/workspaces/{slug}/workflows/{w" "orkflow_id}/states/{state_id}/"
+        ),
+        "workspace_workflow_transitions_create": (
+            "/workspaces/{slug}/workflows/{w" "orkflow_id}/state-transitions/"
+        ),
+        "workspace_workflow_transitions_destroy": (
+            "/workspaces/{slug}/workflows/{wor" "kflow_id}/state-transitions/{pk}/"
+        ),
+        "workspace_workflow_transitions_list": (
+            "/workspaces/{slug}/workflows/{w" "orkflow_id}/state-transitions/"
+        ),
+        "workspace_workflow_transitions_partial_update": (
+            "/workspaces/{slug}/workflows/{wor" "kflow_id}/state-transitions/{pk}/"
+        ),
+        "workspace_workflow_transitions_retrieve": (
+            "/workspaces/{slug}/workflows/{wor" "kflow_id}/state-transitions/{pk}/"
+        ),
         "workspace_workflows_create": "/workspaces/{slug}/workflows/",
         "workspace_workflows_destroy": "/workspaces/{slug}/workflows/{pk}/",
         "workspace_workflows_list": "/workspaces/{slug}/workflows/",
@@ -511,6 +522,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         "workspace_workflows_usage": "/workspaces/{slug}/workflows/{pk}/usage/",
         "workspace_worklogs_list": "/workspaces/{slug}/worklogs/",
     }
+    operations = {name: name for name in extra_paths}
 
     def audiences_activities_list(
         self,
@@ -576,7 +588,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaAudienceActivityOffsetPage | SchemaAudienceActivityCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{audience_id}/activities/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_activities_list", slug=slug, audience_id=audience),
@@ -626,7 +638,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaAudienceActivity:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{audience_id}/activities/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_activities_retrieve", slug=slug, audience_id=audience, pk=pk),
@@ -663,7 +675,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaAudience:
-        """Send POST /api/v2/workspaces/{slug}/audiences/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("audiences_create", slug=slug),
@@ -699,7 +711,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/audiences/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("audiences_destroy", slug=slug, pk=pk),
@@ -720,7 +732,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         project_id: str | None = None,
     ) -> SchemaWorkspaceMemberOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{pk}/effective-users/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_effective_users_list", slug=slug, pk=pk),
@@ -785,7 +797,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaAudienceOffsetPage | SchemaAudienceCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/audiences/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_list", slug=slug),
@@ -836,7 +848,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaAudience:
-        """Send PATCH /api/v2/workspaces/{slug}/audiences/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("audiences_partial_update", slug=slug, pk=pk),
@@ -874,7 +886,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaAudience:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_retrieve", slug=slug, pk=pk),
@@ -916,7 +928,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         offset: int | None = None,
         per_page: int | None = None,
     ) -> SchemaAudienceWorkItemTypeOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{pk}/work-item-types/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_work_item_types_list", slug=slug, pk=pk),
@@ -995,7 +1007,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         offset: int | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkItemOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/audiences/{pk}/work-items/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("audiences_work_items_list", slug=slug, pk=pk),
@@ -1042,7 +1054,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaCustomerPropertyOption:
-        """Send POST /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("customer_property_options_create", slug=slug, property_id=property),
@@ -1081,7 +1093,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -1133,7 +1145,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaCustomerPropertyOptionOffsetPage | SchemaCustomerPropertyOptionCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("customer_property_options_list", slug=slug, property_id=property),
@@ -1188,7 +1200,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaCustomerPropertyOption:
-        """Send PATCH /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -1231,7 +1243,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaCustomerPropertyOption:
-        """Send GET /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -1241,7 +1253,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def dependencies_retrieve(self, slug: str, project: str) -> SchemaProjectDependencies:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/dependencies/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("dependencies_retrieve", slug=slug, project_id=project)
         )
@@ -1249,13 +1261,13 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def git_meta_actors_upsert(
         self, slug: str, *, data: SchemaGitMetaActorWriteRequest
     ) -> SchemaGitMetaActor:
-        """Send POST /api/v2/workspaces/{slug}/git-meta/actors/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST", self.url_for("git_meta_actors_upsert", slug=slug), json=data
         )
 
     def git_meta_sync(self, slug: str, *, data: SchemaGitMetaGraphWriteRequest) -> None:
-        """Send POST /api/v2/workspaces/{slug}/git-meta/ and return the API response."""
+        """Send the POST request and return the API response."""
         self.transport.request("POST", self.url_for("git_meta_sync", slug=slug), json=data)
 
     def initiatives_labels_list(
@@ -1284,7 +1296,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         offset: int | None = None,
         per_page: int | None = None,
     ) -> SchemaInitiativeLabelOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/initiatives/{pk}/labels/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("initiatives_labels_list", slug=slug, pk=pk),
@@ -1360,7 +1372,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         trigger_type: Literal["assigned", "created", "mention", "subscribed"] | None = None,
         triggered_by_id: str | None = None,
     ) -> SchemaNotificationOffsetPage | SchemaNotificationCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/notifications/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("notifications_list", slug=slug),
@@ -1412,7 +1424,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         trigger_type: Literal["assigned", "created", "mention", "subscribed"] | None = None,
         triggered_by_id: str | None = None,
     ) -> SchemaNotificationMarkAllReadResponse:
-        """Send POST /api/v2/workspaces/{slug}/notifications/read/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("notifications_mark_all_read", slug=slug),
@@ -1469,7 +1481,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaNotification:
-        """Send POST /api/v2/workspaces/{slug}/notifications/{pk}/read/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("notifications_mark_read", slug=slug, pk=pk),
@@ -1509,7 +1521,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaNotification:
-        """Send DELETE /api/v2/workspaces/{slug}/notifications/{pk}/read/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         return self.transport.request(
             "DELETE",
             self.url_for("notifications_mark_unread", slug=slug, pk=pk),
@@ -1549,7 +1561,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaNotification:
-        """Send GET /api/v2/workspaces/{slug}/notifications/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("notifications_retrieve", slug=slug, pk=pk),
@@ -1559,7 +1571,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def overview_layout_retrieve(self, slug: str, project: str) -> SchemaOverviewLayout:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/overview-layout/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("overview_layout_retrieve", slug=slug, project_id=project)
         )
@@ -1567,7 +1579,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def overview_layout_update(
         self, slug: str, project: str, *, data: SchemaOverviewLayoutWriteRequest
     ) -> SchemaOverviewLayout:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/overview-layout/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("overview_layout_update", slug=slug, project_id=project),
@@ -1599,7 +1611,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPermissionGrant:
-        """Send POST /api/v2/workspaces/{slug}/permissions/grants/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("permission_grants_create", slug=slug),
@@ -1632,7 +1644,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/permissions/grants/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("permission_grants_destroy", slug=slug, pk=pk),
@@ -1670,7 +1682,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         resource_id: str,
         resource_type: str,
     ) -> SchemaPermissionGrantOffsetPage | SchemaPermissionGrantCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/permissions/grants/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permission_grants_list", slug=slug),
@@ -1715,7 +1727,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPermissionGrant:
-        """Send PATCH /api/v2/workspaces/{slug}/permissions/grants/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("permission_grants_partial_update", slug=slug, pk=pk),
@@ -1746,7 +1758,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPermissionScheme:
-        """Send POST /api/v2/workspaces/{slug}/permission-schemes/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("permission_schemes_create", slug=slug),
@@ -1778,7 +1790,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPermissionScheme:
-        """Send PATCH /api/v2/workspaces/{slug}/permission-schemes/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("permission_schemes_partial_update", slug=slug, pk=pk),
@@ -1789,7 +1801,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def permissions_accessible(
         self, slug: str, *, action: str | None = None, resource_type: str
     ) -> SchemaAccessibleResources:
-        """Send GET /api/v2/workspaces/{slug}/permissions/accessible/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permissions_accessible", slug=slug),
@@ -1801,7 +1813,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def permissions_check(
         self, slug: str, *, action: str, resource_id: str, resource_type: str
     ) -> SchemaPermissionCheck:
-        """Send GET /api/v2/workspaces/{slug}/permissions/check/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permissions_check", slug=slug),
@@ -1814,7 +1826,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def permissions_relation(
         self, slug: str, *, resource_id: str, resource_type: str
     ) -> SchemaUserRelation:
-        """Send GET /api/v2/workspaces/{slug}/permissions/relation/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permissions_relation", slug=slug),
@@ -1827,7 +1839,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def permissions_resource(
         self, slug: str, *, resource_id: str, resource_type: str
     ) -> SchemaResourcePermissions:
-        """Send GET /api/v2/workspaces/{slug}/permissions/resource/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permissions_resource", slug=slug),
@@ -1862,7 +1874,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPermissionGrant:
-        """Send GET /api/v2/workspaces/{slug}/permissions/grants/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("permissions_retrieve", slug=slug, pk=pk),
@@ -1892,7 +1904,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectLabel:
-        """Send POST /api/v2/workspaces/{slug}/project-labels/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("project_labels_create", slug=slug),
@@ -1923,7 +1935,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/project-labels/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("project_labels_destroy", slug=slug, pk=pk),
@@ -1972,7 +1984,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaProjectLabelOffsetPage | SchemaProjectLabelCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/project-labels/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_labels_list", slug=slug),
@@ -2016,7 +2028,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectLabel:
-        """Send PATCH /api/v2/workspaces/{slug}/project-labels/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("project_labels_partial_update", slug=slug, pk=pk),
@@ -2047,7 +2059,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectLabel:
-        """Send GET /api/v2/workspaces/{slug}/project-labels/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_labels_retrieve", slug=slug, pk=pk),
@@ -2082,7 +2094,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -2120,7 +2132,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -2178,7 +2190,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaPageAttachmentOffsetPage | SchemaPageAttachmentCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2227,7 +2239,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -2271,7 +2283,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2313,7 +2325,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -2354,7 +2366,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -2403,7 +2415,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaPageCommentOffsetPage | SchemaPageCommentCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_page_comments_list", slug=slug, project_id=project, page_id=page),
@@ -2456,7 +2468,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -2501,7 +2513,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2540,7 +2552,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseComment:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -2578,7 +2590,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -2626,7 +2638,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaReleaseCommentOffsetPage | SchemaReleaseCommentCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2677,7 +2689,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseComment:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -2721,7 +2733,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseComment:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/comments/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2759,7 +2771,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseLink:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -2794,7 +2806,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -2837,7 +2849,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaReleaseLinkOffsetPage | SchemaReleaseLinkCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2883,7 +2895,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseLink:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -2922,7 +2934,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaReleaseLink:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{release_id}/links/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -2972,7 +2984,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRelease:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/releases/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("project_releases_create", slug=slug, project_id=project),
@@ -3019,7 +3031,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("project_releases_destroy", slug=slug, project_id=project, pk=pk),
@@ -3093,7 +3105,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         tag_id: str | None = None,
         target_date: str | None = None,
     ) -> SchemaReleaseOffsetPage | SchemaReleaseCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_releases_list", slug=slug, project_id=project),
@@ -3161,7 +3173,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRelease:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("project_releases_partial_update", slug=slug, project_id=project, pk=pk),
@@ -3208,7 +3220,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRelease:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_releases_retrieve", slug=slug, project_id=project, pk=pk),
@@ -3244,7 +3256,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectState:
-        """Send POST /api/v2/workspaces/{slug}/project-states/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("project_states_create", slug=slug),
@@ -3279,7 +3291,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/project-states/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("project_states_destroy", slug=slug, pk=pk),
@@ -3336,7 +3348,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaProjectStateOffsetPage | SchemaProjectStateCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/project-states/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_states_list", slug=slug),
@@ -3387,7 +3399,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectState:
-        """Send POST /api/v2/workspaces/{slug}/project-states/{pk}/mark-default/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("project_states_mark_default", slug=slug, pk=pk),
@@ -3422,7 +3434,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectState:
-        """Send PATCH /api/v2/workspaces/{slug}/project-states/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("project_states_partial_update", slug=slug, pk=pk),
@@ -3457,7 +3469,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectState:
-        """Send GET /api/v2/workspaces/{slug}/project-states/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_states_retrieve", slug=slug, pk=pk),
@@ -3472,7 +3484,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         *,
         data: SchemaPatchedProjectTypeWorkflowPickRequest | None = None,
     ) -> SchemaProjectTypeWorkflow:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/workflow/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -3484,7 +3496,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_type_workflow_retrieve(
         self, slug: str, project: str, type: str
     ) -> SchemaProjectTypeWorkflow:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/workflow/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -3495,7 +3507,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_type_workflows_list(
         self, slug: str, project: str
     ) -> list[SchemaProjectTypeWorkflow]:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/workflows/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("project_type_workflows_list", slug=slug, project_id=project)
         )
@@ -3507,7 +3519,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         *,
         data: SchemaProjectFallbackPreviewRequestRequest | None = None,
     ) -> SchemaGovernancePreview:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflow-fallback-preview/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("project_workflow_fallback_preview", slug=slug, project_id=project),
@@ -3557,7 +3569,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         work_item_id: str | None = None,
         work_item_id__in: Sequence[str] | None = None,
     ) -> SchemaWorkItemWorklogOffsetPage | SchemaWorkItemWorklogCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/worklogs/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("project_worklogs_list", slug=slug, project_id=project),
@@ -3625,7 +3637,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPage:
-        """Send GET /api/v2/workspaces/{slug}/published-pages/{anchor}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("published_pages_retrieve", slug=slug, anchor=anchor),
@@ -3671,7 +3683,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRecurringWorkItem:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("recurring_work_items_create", slug=slug, project_id=project),
@@ -3716,7 +3728,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("recurring_work_items_destroy", slug=slug, project_id=project, pk=pk),
@@ -3786,7 +3798,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         start_at__gte: str | None = None,
         start_at__lte: str | None = None,
     ) -> SchemaRecurringWorkItemOffsetPage | SchemaRecurringWorkItemCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("recurring_work_items_list", slug=slug, project_id=project),
@@ -3851,7 +3863,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRecurringWorkItem:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -3898,7 +3910,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRecurringWorkItem:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("recurring_work_items_retrieve", slug=slug, project_id=project, pk=pk),
@@ -3934,7 +3946,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRole:
-        """Send POST /api/v2/workspaces/{slug}/roles/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("roles_create", slug=slug),
@@ -3972,7 +3984,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaRole:
-        """Send PATCH /api/v2/workspaces/{slug}/roles/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("roles_partial_update", slug=slug, pk=pk),
@@ -4023,7 +4035,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         search: str | None = None,
         slug: str | None = None,
     ) -> SchemaTemplateCategoryOffsetPage | SchemaTemplateCategoryCursorPage:
-        """Send GET /api/v2/template-categories/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("template_categories_list"),
@@ -4067,7 +4079,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaTemplateCategory:
-        """Send GET /api/v2/template-categories/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("template_categories_retrieve", pk=pk),
@@ -4103,7 +4115,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectUpdate:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/updates/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("updates_create", slug=slug, project_id=project),
@@ -4140,7 +4152,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("updates_destroy", slug=slug, project_id=project, pk=pk),
@@ -4186,7 +4198,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         status: Literal["AT-RISK", "OFF-TRACK", "ON-TRACK"] | None = None,
         status__in: Sequence[Literal["AT-RISK", "OFF-TRACK", "ON-TRACK"]] | None = None,
     ) -> SchemaProjectUpdateOffsetPage | SchemaProjectUpdateCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/updates/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("updates_list", slug=slug, project_id=project),
@@ -4238,7 +4250,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectUpdate:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("updates_retrieve", slug=slug, project_id=project, pk=pk),
@@ -4275,7 +4287,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaProjectUpdate:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("updates_update", slug=slug, project_id=project, pk=pk),
@@ -4286,7 +4298,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_item_type_governance_partial_update(
         self, slug: str, type: str, *, data: SchemaPatchedTypeGovernanceWriteRequest | None = None
     ) -> SchemaTypeGovernance:
-        """Send PATCH /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("work_item_type_governance_partial_update", slug=slug, type_id=type),
@@ -4296,7 +4308,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_item_type_governance_preview(
         self, slug: str, type: str, *, data: SchemaGovernancePreviewRequestRequest
     ) -> SchemaGovernancePreview:
-        """Send POST /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/preview/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("work_item_type_governance_preview", slug=slug, type_id=type),
@@ -4304,7 +4316,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def work_item_type_governance_retrieve(self, slug: str, type: str) -> SchemaTypeGovernance:
-        """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("work_item_type_governance_retrieve", slug=slug, type_id=type)
         )
@@ -4335,7 +4347,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkflowPinOffsetPage:
-        """Send POST /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("work_item_type_workflow_pins_create", slug=slug, type_id=type),
@@ -4374,7 +4386,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("work_item_type_workflow_pins_destroy", slug=slug, type_id=type, pk=pk),
@@ -4406,7 +4418,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkflowPinOffsetPage | SchemaWorkflowPinCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("work_item_type_workflow_pins_list", slug=slug, type_id=type),
@@ -4444,7 +4456,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowPin:
-        """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("work_item_type_workflow_pins_retrieve", slug=slug, type_id=type, pk=pk),
@@ -4459,7 +4471,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         *,
         data: SchemaPatchedAudienceAttachmentChangeRequest | None = None,
     ) -> SchemaWorkItemTypeAudiences:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{pk}/audiences/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -4471,7 +4483,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_item_types_audiences_retrieve(
         self, slug: str, project: str, pk: str
     ) -> SchemaWorkItemTypeAudiences:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{pk}/audiences/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -4487,7 +4499,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         *,
         data: SchemaPatchedAudienceAttachmentChangeRequest | None = None,
     ) -> SchemaWorkItemAudiences:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/audiences/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -4499,7 +4511,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_items_audiences_retrieve(
         self, slug: str, project: str, pk: str
     ) -> SchemaWorkItemAudiences:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/audiences/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("work_items_audiences_retrieve", slug=slug, project_id=project, pk=pk),
@@ -4508,7 +4520,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_items_reorder(
         self, slug: str, project: str, pk: str, *, data: SchemaWorkItemReorderRequest | None = None
     ) -> SchemaWorkItemReorderResponse:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/reorder/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("work_items_reorder", slug=slug, project_id=project, pk=pk),
@@ -4539,7 +4551,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkItemVote:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("work_items_votes_cast", slug=slug, project_id=project, pk=pk),
@@ -4575,7 +4587,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         offset: int | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkItemVoteOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("work_items_votes_list", slug=slug, project_id=project, pk=pk),
@@ -4592,7 +4604,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def work_items_votes_retract(self, slug: str, project: str, pk: str) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE", self.url_for("work_items_votes_retract", slug=slug, project_id=project, pk=pk)
         )
@@ -4633,7 +4645,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         verb: str | None = None,
     ) -> SchemaWorkflowActivityOffsetPage | SchemaWorkflowActivityCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/activities/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -4684,7 +4696,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowActivity:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/activities/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -4724,7 +4736,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -4765,7 +4777,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -4815,7 +4827,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         phase: Literal["post", "pre"] | None = None,
     ) -> SchemaWorkflowHookExecutionOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/executions/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -4879,7 +4891,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         phase: Literal["post", "pre"] | None = None,
     ) -> SchemaWorkflowTransitionHookOffsetPage | SchemaWorkflowTransitionHookCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -4933,7 +4945,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -4951,7 +4963,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_regenerate_webhook_secret(
         self, slug: str, project: str, workflow: str, transition: str, pk: str
     ) -> SchemaWorkflowHookSecret:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -4991,7 +5003,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -5029,7 +5041,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflow:
-        """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflows/ensure-default/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workflows_ensure_default", slug=slug, project_id=project),
@@ -5039,7 +5051,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_labels_bulk_create(
         self, slug: str, *, data: SchemaWorkspaceLabelBulkCreateRequest
     ) -> SchemaBulkWriteResponse:
-        """Send POST /api/v2/workspaces/{slug}/labels/bulk-create/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST", self.url_for("workspace_labels_bulk_create", slug=slug), json=data
         )
@@ -5047,7 +5059,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_labels_bulk_delete(
         self, slug: str, *, data: SchemaBulkDeleteRequest
     ) -> SchemaBulkWriteResponse:
-        """Send POST /api/v2/workspaces/{slug}/labels/bulk-delete/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST", self.url_for("workspace_labels_bulk_delete", slug=slug), json=data
         )
@@ -5055,7 +5067,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_labels_bulk_update(
         self, slug: str, *, data: SchemaWorkspaceLabelBulkUpdateRequest
     ) -> SchemaBulkWriteResponse:
-        """Send POST /api/v2/workspaces/{slug}/labels/bulk-update/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST", self.url_for("workspace_labels_bulk_update", slug=slug), json=data
         )
@@ -5086,7 +5098,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaLabel:
-        """Send POST /api/v2/workspaces/{slug}/labels/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_labels_create", slug=slug),
@@ -5120,7 +5132,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/labels/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("workspace_labels_destroy", slug=slug, pk=pk),
@@ -5165,7 +5177,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaLabelOffsetPage | SchemaLabelCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/labels/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_labels_list", slug=slug),
@@ -5217,7 +5229,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaLabel:
-        """Send PATCH /api/v2/workspaces/{slug}/labels/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("workspace_labels_partial_update", slug=slug, pk=pk),
@@ -5251,7 +5263,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaLabel:
-        """Send GET /api/v2/workspaces/{slug}/labels/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_labels_retrieve", slug=slug, pk=pk),
@@ -5284,7 +5296,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaLabel:
-        """Send POST /api/v2/workspaces/{slug}/labels/upsert/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_labels_upsert", slug=slug),
@@ -5319,7 +5331,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send POST /api/v2/workspaces/{slug}/pages/{page_id}/attachments/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_page_attachments_create", slug=slug, page_id=page),
@@ -5354,7 +5366,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("workspace_page_attachments_destroy", slug=slug, page_id=page, pk=pk),
@@ -5399,7 +5411,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaPageAttachmentOffsetPage | SchemaPageAttachmentCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/attachments/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_page_attachments_list", slug=slug, page_id=page),
@@ -5445,7 +5457,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send PATCH /api/v2/workspaces/{slug}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -5484,7 +5496,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageAttachment:
-        """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/attachments/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_page_attachments_retrieve", slug=slug, page_id=page, pk=pk),
@@ -5519,7 +5531,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send POST /api/v2/workspaces/{slug}/pages/{page_id}/comments/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_page_comments_create", slug=slug, page_id=page),
@@ -5557,7 +5569,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("workspace_page_comments_destroy", slug=slug, page_id=page, pk=pk),
@@ -5603,7 +5615,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaPageCommentOffsetPage | SchemaPageCommentCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/comments/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_page_comments_list", slug=slug, page_id=page),
@@ -5655,7 +5667,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send PATCH /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("workspace_page_comments_partial_update", slug=slug, page_id=page, pk=pk),
@@ -5694,7 +5706,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaPageComment:
-        """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_page_comments_retrieve", slug=slug, page_id=page, pk=pk),
@@ -5710,7 +5722,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         *,
         data: SchemaPatchedAudienceAttachmentChangeRequest | None = None,
     ) -> SchemaWorkItemTypeAudiences:
-        """Send PATCH /api/v2/workspaces/{slug}/work-item-types/{pk}/audiences/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("workspace_work_item_types_audiences_partial_update", slug=slug, pk=pk),
@@ -5720,7 +5732,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_work_item_types_audiences_retrieve(
         self, slug: str, pk: str
     ) -> SchemaWorkItemTypeAudiences:
-        """Send GET /api/v2/workspaces/{slug}/work-item-types/{pk}/audiences/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("workspace_work_item_types_audiences_retrieve", slug=slug, pk=pk)
         )
@@ -5760,7 +5772,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         verb: str | None = None,
     ) -> SchemaWorkspaceWorkflowActivityOffsetPage | SchemaWorkspaceWorkflowActivityCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/activities/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_workflow_activities_list", slug=slug, workflow_id=workflow),
@@ -5808,7 +5820,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowActivity:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/activities/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -5843,7 +5855,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -5882,7 +5894,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -5930,7 +5942,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         phase: Literal["post", "pre"] | None = None,
     ) -> SchemaWorkflowHookExecutionOffsetPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/executions/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -5992,7 +6004,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         phase: Literal["post", "pre"] | None = None,
     ) -> SchemaWorkflowTransitionHookOffsetPage | SchemaWorkflowTransitionHookCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -6044,7 +6056,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send PATCH /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -6063,7 +6075,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_regenerate_webhook_secret(
         self, slug: str, workflow: str, transition: str, pk: str
     ) -> SchemaWorkflowHookSecret:
-        """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -6101,7 +6113,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkflowTransitionHook:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -6144,7 +6156,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkspaceWorkflowChainStateOffsetPage:
-        """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_workflow_states_create", slug=slug, workflow_id=workflow),
@@ -6185,7 +6197,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -6223,7 +6235,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkspaceWorkflowChainStateOffsetPage | SchemaWorkspaceWorkflowChainStateCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_workflow_states_list", slug=slug, workflow_id=workflow),
@@ -6263,7 +6275,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowChainState:
-        """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/mark-default/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for(
@@ -6299,7 +6311,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowChainState:
-        """Send PATCH /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -6337,7 +6349,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowChainState:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/{state_id}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -6372,7 +6384,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowTransition:
-        """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_workflow_transitions_create", slug=slug, workflow_id=workflow),
@@ -6403,7 +6415,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for(
@@ -6439,7 +6451,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         paginate: Literal["cursor"] | None = None,
         per_page: int | None = None,
     ) -> SchemaWorkspaceWorkflowTransitionOffsetPage | SchemaWorkspaceWorkflowTransitionCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_workflow_transitions_list", slug=slug, workflow_id=workflow),
@@ -6480,7 +6492,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowTransition:
-        """Send PATCH /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for(
@@ -6518,7 +6530,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflowTransition:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
@@ -6560,7 +6572,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflow:
-        """Send POST /api/v2/workspaces/{slug}/workflows/ and return the API response."""
+        """Send the POST request and return the API response."""
         return self.transport.request(
             "POST",
             self.url_for("workspace_workflows_create", slug=slug),
@@ -6601,7 +6613,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> None:
-        """Send DELETE /api/v2/workspaces/{slug}/workflows/{pk}/ and return the API response."""
+        """Send the DELETE request and return the API response."""
         self.transport.request(
             "DELETE",
             self.url_for("workspace_workflows_destroy", slug=slug, pk=pk),
@@ -6657,7 +6669,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         per_page: int | None = None,
         search: str | None = None,
     ) -> SchemaWorkspaceWorkflowOffsetPage | SchemaWorkspaceWorkflowCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/workflows/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_workflows_list", slug=slug),
@@ -6711,7 +6723,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflow:
-        """Send PATCH /api/v2/workspaces/{slug}/workflows/{pk}/ and return the API response."""
+        """Send the PATCH request and return the API response."""
         return self.transport.request(
             "PATCH",
             self.url_for("workspace_workflows_partial_update", slug=slug, pk=pk),
@@ -6752,7 +6764,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             | None
         ) = None,
     ) -> SchemaWorkspaceWorkflow:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{pk}/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_workflows_retrieve", slug=slug, pk=pk),
@@ -6762,7 +6774,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def workspace_workflows_usage(self, slug: str, pk: str) -> SchemaWorkflowUsageAPI:
-        """Send GET /api/v2/workspaces/{slug}/workflows/{pk}/usage/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET", self.url_for("workspace_workflows_usage", slug=slug, pk=pk)
         )
@@ -6811,7 +6823,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         work_item_id: str | None = None,
         work_item_id__in: Sequence[str] | None = None,
     ) -> SchemaWorkItemWorklogOffsetPage | SchemaWorkItemWorklogCursorPage:
-        """Send GET /api/v2/workspaces/{slug}/worklogs/ and return the API response."""
+        """Send the GET request and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for("workspace_worklogs_list", slug=slug),

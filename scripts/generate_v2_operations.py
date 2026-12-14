@@ -32,6 +32,15 @@ PRIMITIVES = {
 HEADER = "# Generated from v2 OpenAPI by scripts/generate_v2_operations.py.\n"
 
 
+def quoted(value: str, *, wrap: bool = False) -> str:
+    if not wrap:
+        return repr(value)
+    # Adjacent literals keep the exact type expression or route on readable lines.
+    width = max(1, min(64, (len(value) + 1) // 2))
+    chunks = (repr(value[start : start + width]) for start in range(0, len(value), width))
+    return "(\n" + "\n".join(chunks) + "\n)"
+
+
 def existing_operations() -> set[str]:
     operation_ids = set()
     for info in pkgutil.walk_packages(v2.__path__, f"{v2.__name__}."):
@@ -61,8 +70,9 @@ class Types:
                 self.definitions[component_name] = None
                 annotation = self.annotation(self.components[component], component_name)
                 if self.definitions[component_name] is None:
-                    self.definitions[component_name] = (
-                        f"{component_name}: TypeAlias = {annotation!r}"
+                    prefix = f"{component_name}: TypeAlias = "
+                    self.definitions[component_name] = prefix + quoted(
+                        annotation, wrap=len(prefix + repr(annotation)) > 100
                     )
             result = component_name
         elif variants := schema.get("oneOf") or schema.get("anyOf"):
@@ -107,10 +117,10 @@ class Types:
     def source(self) -> str:
         content = HEADER + """from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, TypeAlias
 
 from pydantic import JsonValue
-from typing_extensions import Required, TypeAlias, TypedDict
+from typing_extensions import Required, TypedDict
 """
         return _format(
             content
@@ -192,7 +202,7 @@ def make_method(route: str, method: str, op: dict[str, Any], types: Types) -> st
     description = (
         "Return the signed redirect URL without following it."
         if redirect
-        else f"Send {method.upper()} {route} and return the API response."
+        else f"Send the {method.upper()} request and return the API response."
     )
     lines = [
         f"    def {action}({', '.join(args)}) -> {response_type}:",
@@ -225,25 +235,26 @@ def generate(openapi: Path, sdk_root: Path) -> None:
                     if action in routes:
                         raise ValueError(f"Duplicate OpenAPI operation: {action}")
                     routes[action] = (route, method, op)
+    methods = [make_method(*routes[action], types) for action in sorted(routes)]
     source = HEADER + """
 from __future__ import annotations
 
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, JsonValue
-
-from ._kernel.resource import V2Resource
-"""
-    methods = [make_method(*routes[action], types) for action in sorted(routes)]
+from pydantic import BaseModel"""
+    if any(re.search(r"\bJsonValue\b", method) for method in methods):
+        source += ", JsonValue"
+    source += "\n\n"
     if types.definitions:
         names = [
             name
-            for name in sorted(types.definitions)
+            for name in sorted(types.definitions, key=str.casefold)
             if any(re.search(rf"\b{name}\b", method) for method in methods)
         ]
         if names:
             source += "from ._generated.operation_types import (\n" + ",\n".join(names) + ",\n)\n"
+    source += "from ._kernel.resource import V2Resource\n"
     source += '''
 
 class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
@@ -255,14 +266,13 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self._format_path(self.extra_paths[method], method, **path_params)
 
 '''
-    source += "\n    operations = {\n" + "".join(
-        f"        {name!r}: {name!r},\n" for name in sorted(routes)
-    )
-    source += "    }\n    extra_paths = {\n" + "".join(
-        f"        {name!r}: {routes[name][0].removeprefix('/api/v2')!r},\n"
-        for name in sorted(routes)
-    )
-    source += "    }\n\n" + "\n\n".join(methods) + "\n"
+    source += "\n    extra_paths = {\n"
+    for name in sorted(routes):
+        path = routes[name][0].removeprefix("/api/v2")
+        prefix = f"        {name!r}: "
+        source += prefix + quoted(path, wrap=len(prefix + repr(path)) + 1 > 100) + ",\n"
+    source += "    }\n    operations = {name: name for name in extra_paths}\n\n"
+    source += "\n\n".join(methods) + "\n"
     output = sdk_root / "plane/api/v2"
     (output / "_generated").mkdir(parents=True, exist_ok=True)
     (output / "operations.py").write_text(_format(source))

@@ -1,10 +1,10 @@
 # Generated from v2 OpenAPI by scripts/generate_v2_operations.py.
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, TypeAlias
 
 from pydantic import JsonValue
-from typing_extensions import Required, TypeAlias, TypedDict
+from typing_extensions import Required, TypedDict
 
 
 class SchemaAudienceActivityOffsetPage(TypedDict, total=False):
@@ -347,7 +347,8 @@ class SchemaGitMetaActorWriteRequest(TypedDict, total=False):
 
 
 SchemaProviderEnum: TypeAlias = (
-    "Literal['GITHUB', 'GITHUB_ENTERPRISE', 'GITLAB', 'GITLAB_ENTERPRISE', 'BITBUCKET', 'BITBUCKET_DC']"
+    "Literal['GITHUB', 'GITHUB_ENTERPRISE', 'GITLAB', "
+    "'GITLAB_ENTERPRISE', 'BITBUCKET', 'BITBUCKET_DC']"
 )
 
 
@@ -513,7 +514,8 @@ class SchemaOverviewLayout(TypedDict, total=False):
 
 
 SchemaProjectOverviewWidgetKeyEnum: TypeAlias = (
-    "Literal['status', 'update', 'chart', 'week', 'attention', 'deps', 'hygiene', 'cycle', 'milestones', 'releases']"
+    "Literal['status', 'update', 'chart', 'week', 'attention'"
+    ", 'deps', 'hygiene', 'cycle', 'milestones', 'releases']"
 )
 
 
@@ -964,7 +966,7 @@ class SchemaProjectStateWriteRequest(TypedDict, total=False):
 
 
 SchemaProjectStateGroupEnum: TypeAlias = (
-    "Literal['draft', 'planning', 'execution', 'monitoring', 'completed', 'cancelled']"
+    "Literal['draft', 'planning', 'execution'," " 'monitoring', 'completed', 'cancelled']"
 )
 
 
@@ -1542,7 +1544,7 @@ class SchemaWorkflowHookExecution(TypedDict, total=False):
 
 
 SchemaWorkflowHookExecutionStatusEnum: TypeAlias = (
-    "Literal['pending', 'running', 'success', 'failed']"
+    "Literal['pending', 'runni" "ng', 'success', 'failed']"
 )
 
 
@@ -1650,7 +1652,10 @@ SchemaBulkRowFailureResultEnum: TypeAlias = "Literal['failed']"
 
 
 SchemaErrorTypeEnum: TypeAlias = (
-    "Literal['invalid_request', 'unauthorized', 'payment_required', 'forbidden', 'not_found', 'method_not_allowed', 'not_acceptable', 'conflict', 'payload_too_large', 'unsupported_media_type', 'rate_limited', 'server_error', 'service_unavailable']"
+    "Literal['invalid_request', 'unauthorized', 'payment_required', '"
+    "forbidden', 'not_found', 'method_not_allowed', 'not_acceptable',"
+    " 'conflict', 'payload_too_large', 'unsupported_media_type', 'rat"
+    "e_limited', 'server_error', 'service_unavailable']"
 )
 
 
