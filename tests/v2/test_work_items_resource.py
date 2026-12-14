@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
+from pydantic import ValidationError
 
 from plane import PlaneClient
 from plane.api.v2 import PlaneAPIError, V2Namespace
@@ -947,12 +948,19 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
     assert responses.calls[3].request.url == f"{BASE}/w1/links/l1/"
 
 
+def test_relation_entry_create_requires_direction() -> None:
+    with pytest.raises(ValidationError) as error:
+        WorkItemRelationEntryCreate.model_validate(
+            {"relation_definition_id": "rd1", "work_item_ids": ["w2"], "direction_label": "implemented by"}
+        )
+
+    assert error.value.errors()[0]["loc"] == ("direction",)
+    assert error.value.errors()[0]["type"] == "missing"
+
+
 @pytest.mark.parametrize("cursor_mode", [False, True])
-@pytest.mark.parametrize("by_label", [False, True])
 @responses.activate
-def test_relation_entries_use_standard_pages_and_ids(
-    config: Configuration, cursor_mode: bool, by_label: bool
-) -> None:
+def test_relation_entries_use_standard_pages_and_ids(config: Configuration, cursor_mode: bool) -> None:
     relations = WorkItemRelationEntries(V2Transport(config))
     url = f"{BASE}/w1/relation-entries/"
     row = {
@@ -985,6 +993,7 @@ def test_relation_entries_use_standard_pages_and_ids(
         **query,
     )
     assert page.data[0].id == "r1"
+    assert page.data[0].direction_label == "implemented by"
     assert page.pagination.style == ("cursor" if cursor_mode else "offset")
     assert responses.calls[0].request.params == {
         "related_work_item_id": "w2",
@@ -994,17 +1003,15 @@ def test_relation_entries_use_standard_pages_and_ids(
     }
     assert relations.retrieve("acme", "ENG", "w1", "r1").related_work_item_id == "w2"
     data = WorkItemRelationEntryCreate(
-        direction=None if by_label else "inward",
-        direction_label="implemented by" if by_label else None,
+        direction="inward",
         relation_definition_id="rd1",
         work_item_ids=["w2"],
     )
     assert relations.create("acme", "ENG", "w1", data)[0].id == "r1"
-    selector = {"direction_label": "implemented by"} if by_label else {"direction": "inward"}
     assert json.loads(responses.calls[2].request.body) == {
         "relation_definition_id": "rd1",
         "work_item_ids": ["w2"],
-        **selector,
+        "direction": "inward",
     }
     assert relations.delete("acme", "ENG", "w1", "r1") is None
     assert [call.request.url.split("?")[0] for call in responses.calls] == [

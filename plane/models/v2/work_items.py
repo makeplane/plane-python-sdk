@@ -442,12 +442,11 @@ class WorkItemRelationEntry(BaseModel):
 
 
 class WorkItemRelationEntryCreate(BaseModel):
-    """Create custom links using either a direction or a label on the selected definition."""
+    """Create custom links in the given direction on the selected definition."""
 
     model_config = ConfigDict(extra="ignore")
 
-    direction: RelationDirection | None = None
-    direction_label: str | None = Field(default=None, min_length=1, max_length=255)
+    direction: RelationDirection
     relation_definition_id: str
     work_item_ids: list[str]
 
