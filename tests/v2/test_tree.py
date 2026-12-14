@@ -99,10 +99,9 @@ def test_locators_are_gone(config: Configuration) -> None:
 
 
 def test_namespace_exposes_exactly_the_expected_attributes(config: Configuration) -> None:
-    """No flat resource attributes survive on `V2Namespace` -- everything but
-    `users`/`user_assets` is reached through `workspaces`."""
+    """The client exposes the resource tree and its supplemental operations namespace."""
     v2 = V2Namespace(config)
-    assert set(vars(v2).keys()) == {"transport", "users", "user_assets", "workspaces"}
+    assert set(vars(v2).keys()) == {"transport", "users", "user_assets", "workspaces", "operations"}
 
 
 @responses.activate

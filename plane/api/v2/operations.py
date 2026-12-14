@@ -166,6 +166,8 @@ from ._generated.operation_types import (
 class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     """Documented v2 operations with no hand-written resource method."""
 
+    path = ""
+
     def url_for(self, method: str, **path_params: str) -> str:
         return self._format_path(self.extra_paths[method], method, **path_params)
 
@@ -513,7 +515,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def audiences_activities_list(
         self,
         slug: str,
-        audience_id: str,
+        audience: str,
         *,
         actor_id: str | None = None,
         count: bool | None = None,
@@ -577,7 +579,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/audiences/{audience_id}/activities/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("audiences_activities_list", slug=slug, audience_id=audience_id),
+            self.url_for("audiences_activities_list", slug=slug, audience_id=audience),
             params=self._query(
                 {
                     "actor_id": actor_id,
@@ -600,7 +602,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def audiences_activities_retrieve(
         self,
         slug: str,
-        audience_id: str,
+        audience: str,
         pk: str,
         *,
         expand: Sequence[Literal["actor"]] | None = None,
@@ -627,9 +629,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/audiences/{audience_id}/activities/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for(
-                "audiences_activities_retrieve", slug=slug, audience_id=audience_id, pk=pk
-            ),
+            self.url_for("audiences_activities_retrieve", slug=slug, audience_id=audience, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="audiences_activities_retrieve"
             ),
@@ -1014,7 +1014,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def customer_property_options_create(
         self,
         slug: str,
-        property_id: str,
+        property: str,
         *,
         data: SchemaCustomerPropertyOptionWriteRequest,
         fields: (
@@ -1045,7 +1045,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("customer_property_options_create", slug=slug, property_id=property_id),
+            self.url_for("customer_property_options_create", slug=slug, property_id=property),
             params=self._query({"fields": fields}, action="customer_property_options_create"),
             json=data,
         )
@@ -1053,7 +1053,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def customer_property_options_destroy(
         self,
         slug: str,
-        property_id: str,
+        property: str,
         pk: str,
         *,
         fields: (
@@ -1085,7 +1085,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         self.transport.request(
             "DELETE",
             self.url_for(
-                "customer_property_options_destroy", slug=slug, property_id=property_id, pk=pk
+                "customer_property_options_destroy", slug=slug, property_id=property, pk=pk
             ),
             params=self._query({"fields": fields}, action="customer_property_options_destroy"),
         )
@@ -1093,7 +1093,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def customer_property_options_list(
         self,
         slug: str,
-        property_id: str,
+        property: str,
         *,
         count: bool | None = None,
         external_id: str | None = None,
@@ -1136,7 +1136,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/customer-properties/{property_id}/options/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("customer_property_options_list", slug=slug, property_id=property_id),
+            self.url_for("customer_property_options_list", slug=slug, property_id=property),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -1159,7 +1159,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def customer_property_options_partial_update(
         self,
         slug: str,
-        property_id: str,
+        property: str,
         pk: str,
         *,
         data: SchemaPatchedCustomerPropertyOptionWriteRequest | None = None,
@@ -1192,10 +1192,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "customer_property_options_partial_update",
-                slug=slug,
-                property_id=property_id,
-                pk=pk,
+                "customer_property_options_partial_update", slug=slug, property_id=property, pk=pk
             ),
             params=self._query(
                 {"fields": fields}, action="customer_property_options_partial_update"
@@ -1206,7 +1203,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def customer_property_options_retrieve(
         self,
         slug: str,
-        property_id: str,
+        property: str,
         pk: str,
         *,
         fields: (
@@ -1238,15 +1235,15 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "customer_property_options_retrieve", slug=slug, property_id=property_id, pk=pk
+                "customer_property_options_retrieve", slug=slug, property_id=property, pk=pk
             ),
             params=self._query({"fields": fields}, action="customer_property_options_retrieve"),
         )
 
-    def dependencies_retrieve(self, slug: str, project_id: str) -> SchemaProjectDependencies:
+    def dependencies_retrieve(self, slug: str, project: str) -> SchemaProjectDependencies:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/dependencies/ and return the API response."""
         return self.transport.request(
-            "GET", self.url_for("dependencies_retrieve", slug=slug, project_id=project_id)
+            "GET", self.url_for("dependencies_retrieve", slug=slug, project_id=project)
         )
 
     def git_meta_actors_upsert(
@@ -1561,19 +1558,19 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             ),
         )
 
-    def overview_layout_retrieve(self, slug: str, project_id: str) -> SchemaOverviewLayout:
+    def overview_layout_retrieve(self, slug: str, project: str) -> SchemaOverviewLayout:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/overview-layout/ and return the API response."""
         return self.transport.request(
-            "GET", self.url_for("overview_layout_retrieve", slug=slug, project_id=project_id)
+            "GET", self.url_for("overview_layout_retrieve", slug=slug, project_id=project)
         )
 
     def overview_layout_update(
-        self, slug: str, project_id: str, *, data: SchemaOverviewLayoutWriteRequest
+        self, slug: str, project: str, *, data: SchemaOverviewLayoutWriteRequest
     ) -> SchemaOverviewLayout:
         """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/overview-layout/ and return the API response."""
         return self.transport.request(
             "PATCH",
-            self.url_for("overview_layout_update", slug=slug, project_id=project_id),
+            self.url_for("overview_layout_update", slug=slug, project_id=project),
             json=data,
         )
 
@@ -2060,8 +2057,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_attachments_create(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         *,
         data: SchemaPageAttachmentUploadRequest,
         fields: (
@@ -2089,7 +2086,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "POST",
             self.url_for(
-                "project_page_attachments_create", slug=slug, project_id=project_id, page_id=page_id
+                "project_page_attachments_create", slug=slug, project_id=project, page_id=page
             ),
             params=self._query({"fields": fields}, action="project_page_attachments_create"),
             json=data,
@@ -2098,8 +2095,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_attachments_destroy(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         fields: (
@@ -2129,23 +2126,21 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_page_attachments_destroy",
                 slug=slug,
-                project_id=project_id,
-                page_id=page_id,
+                project_id=project,
+                page_id=page,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_page_attachments_destroy"),
         )
 
-    def project_page_attachments_download(
-        self, slug: str, project_id: str, page_id: str, pk: str
-    ) -> str:
+    def project_page_attachments_download(self, slug: str, project: str, page: str, pk: str) -> str:
         """Return the signed redirect URL without following it."""
         return self.transport.get_redirect_location(
             self.url_for(
                 "project_page_attachments_download",
                 slug=slug,
-                project_id=project_id,
-                page_id=page_id,
+                project_id=project,
+                page_id=page,
                 pk=pk,
             )
         )
@@ -2153,8 +2148,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_attachments_list(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         *,
         count: bool | None = None,
         fields: (
@@ -2187,7 +2182,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "project_page_attachments_list", slug=slug, project_id=project_id, page_id=page_id
+                "project_page_attachments_list", slug=slug, project_id=project, page_id=page
             ),
             params=self._query(
                 {
@@ -2206,8 +2201,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_attachments_partial_update(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         data: SchemaPatchedPageAttachmentConfirmRequest | None = None,
@@ -2238,8 +2233,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_page_attachments_partial_update",
                 slug=slug,
-                project_id=project_id,
-                page_id=page_id,
+                project_id=project,
+                page_id=page,
                 pk=pk,
             ),
             params=self._query(
@@ -2251,8 +2246,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_attachments_retrieve(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         fields: (
@@ -2282,8 +2277,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_page_attachments_retrieve",
                 slug=slug,
-                project_id=project_id,
-                page_id=page_id,
+                project_id=project,
+                page_id=page,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_page_attachments_retrieve"),
@@ -2292,8 +2287,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_comments_create(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         *,
         data: SchemaPageCommentWriteRequest,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -2322,7 +2317,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "POST",
             self.url_for(
-                "project_page_comments_create", slug=slug, project_id=project_id, page_id=page_id
+                "project_page_comments_create", slug=slug, project_id=project, page_id=page
             ),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_page_comments_create"
@@ -2333,8 +2328,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_comments_destroy(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -2363,11 +2358,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         self.transport.request(
             "DELETE",
             self.url_for(
-                "project_page_comments_destroy",
-                slug=slug,
-                project_id=project_id,
-                page_id=page_id,
-                pk=pk,
+                "project_page_comments_destroy", slug=slug, project_id=project, page_id=page, pk=pk
             ),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_page_comments_destroy"
@@ -2377,8 +2368,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_comments_list(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         *,
         count: bool | None = None,
         created_by_id: str | None = None,
@@ -2415,9 +2406,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/pages/{page_id}/comments/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for(
-                "project_page_comments_list", slug=slug, project_id=project_id, page_id=page_id
-            ),
+            self.url_for("project_page_comments_list", slug=slug, project_id=project, page_id=page),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -2440,8 +2429,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_comments_partial_update(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         data: SchemaPatchedPageCommentWriteRequest | None = None,
@@ -2473,8 +2462,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_page_comments_partial_update",
                 slug=slug,
-                project_id=project_id,
-                page_id=page_id,
+                project_id=project,
+                page_id=page,
                 pk=pk,
             ),
             params=self._query(
@@ -2486,8 +2475,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_page_comments_retrieve(
         self,
         slug: str,
-        project_id: str,
-        page_id: str,
+        project: str,
+        page: str,
         pk: str,
         *,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -2516,11 +2505,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "project_page_comments_retrieve",
-                slug=slug,
-                project_id=project_id,
-                page_id=page_id,
-                pk=pk,
+                "project_page_comments_retrieve", slug=slug, project_id=project, page_id=page, pk=pk
             ),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_page_comments_retrieve"
@@ -2530,8 +2515,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_comments_create(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         *,
         data: SchemaReleaseCommentWriteRequest,
         fields: (
@@ -2559,10 +2544,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "POST",
             self.url_for(
-                "project_release_comments_create",
-                slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                "project_release_comments_create", slug=slug, project_id=project, release_id=release
             ),
             params=self._query({"fields": fields}, action="project_release_comments_create"),
             json=data,
@@ -2571,8 +2553,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_comments_destroy(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         fields: (
@@ -2602,8 +2584,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_comments_destroy",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_release_comments_destroy"),
@@ -2612,8 +2594,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_comments_list(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         *,
         count: bool | None = None,
         fields: (
@@ -2648,10 +2630,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "project_release_comments_list",
-                slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                "project_release_comments_list", slug=slug, project_id=project, release_id=release
             ),
             params=self._query(
                 {
@@ -2672,8 +2651,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_comments_partial_update(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         data: SchemaPatchedReleaseCommentWriteRequest | None = None,
@@ -2704,8 +2683,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_comments_partial_update",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query(
@@ -2717,8 +2696,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_comments_retrieve(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         fields: (
@@ -2748,8 +2727,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_comments_retrieve",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_release_comments_retrieve"),
@@ -2758,8 +2737,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_links_create(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         *,
         data: SchemaReleaseLinkWriteRequest,
         fields: (
@@ -2784,10 +2763,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "POST",
             self.url_for(
-                "project_release_links_create",
-                slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                "project_release_links_create", slug=slug, project_id=project, release_id=release
             ),
             params=self._query({"fields": fields}, action="project_release_links_create"),
             json=data,
@@ -2796,8 +2772,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_links_destroy(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         fields: (
@@ -2824,8 +2800,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_links_destroy",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_release_links_destroy"),
@@ -2834,8 +2810,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_links_list(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         *,
         count: bool | None = None,
         fields: (
@@ -2865,10 +2841,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "project_release_links_list",
-                slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                "project_release_links_list", slug=slug, project_id=project, release_id=release
             ),
             params=self._query(
                 {
@@ -2887,8 +2860,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_links_partial_update(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         data: SchemaPatchedReleaseLinkWriteRequest | None = None,
@@ -2916,8 +2889,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_links_partial_update",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_release_links_partial_update"),
@@ -2927,8 +2900,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_release_links_retrieve(
         self,
         slug: str,
-        project_id: str,
-        release_id: str,
+        project: str,
+        release: str,
         pk: str,
         *,
         fields: (
@@ -2955,8 +2928,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "project_release_links_retrieve",
                 slug=slug,
-                project_id=project_id,
-                release_id=release_id,
+                project_id=project,
+                release_id=release,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="project_release_links_retrieve"),
@@ -2965,7 +2938,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_releases_create(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         data: SchemaReleaseWriteRequest,
         expand: Sequence[Literal["lead", "tag"]] | None = None,
@@ -3002,7 +2975,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/releases/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("project_releases_create", slug=slug, project_id=project_id),
+            self.url_for("project_releases_create", slug=slug, project_id=project),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_releases_create"
             ),
@@ -3012,7 +2985,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_releases_destroy(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         expand: Sequence[Literal["lead", "tag"]] | None = None,
@@ -3049,7 +3022,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("project_releases_destroy", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("project_releases_destroy", slug=slug, project_id=project, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_releases_destroy"
             ),
@@ -3058,7 +3031,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_releases_list(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         count: bool | None = None,
         expand: Sequence[Literal["lead", "tag"]] | None = None,
@@ -3123,7 +3096,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("project_releases_list", slug=slug, project_id=project_id),
+            self.url_for("project_releases_list", slug=slug, project_id=project),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -3153,7 +3126,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_releases_partial_update(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaPatchedReleaseWriteRequest | None = None,
@@ -3191,9 +3164,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
         return self.transport.request(
             "PATCH",
-            self.url_for(
-                "project_releases_partial_update", slug=slug, project_id=project_id, pk=pk
-            ),
+            self.url_for("project_releases_partial_update", slug=slug, project_id=project, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_releases_partial_update"
             ),
@@ -3203,7 +3174,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_releases_retrieve(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         expand: Sequence[Literal["lead", "tag"]] | None = None,
@@ -3240,7 +3211,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/releases/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("project_releases_retrieve", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("project_releases_retrieve", slug=slug, project_id=project, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="project_releases_retrieve"
             ),
@@ -3496,8 +3467,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def project_type_workflow_partial_update(
         self,
         slug: str,
-        project_id: str,
-        type_id: str,
+        project: str,
+        type: str,
         *,
         data: SchemaPatchedProjectTypeWorkflowPickRequest | None = None,
     ) -> SchemaProjectTypeWorkflow:
@@ -3505,51 +3476,48 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "project_type_workflow_partial_update",
-                slug=slug,
-                project_id=project_id,
-                type_id=type_id,
+                "project_type_workflow_partial_update", slug=slug, project_id=project, type_id=type
             ),
             json=data,
         )
 
     def project_type_workflow_retrieve(
-        self, slug: str, project_id: str, type_id: str
+        self, slug: str, project: str, type: str
     ) -> SchemaProjectTypeWorkflow:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/workflow/ and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
-                "project_type_workflow_retrieve", slug=slug, project_id=project_id, type_id=type_id
+                "project_type_workflow_retrieve", slug=slug, project_id=project, type_id=type
             ),
         )
 
     def project_type_workflows_list(
-        self, slug: str, project_id: str
+        self, slug: str, project: str
     ) -> list[SchemaProjectTypeWorkflow]:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/workflows/ and return the API response."""
         return self.transport.request(
-            "GET", self.url_for("project_type_workflows_list", slug=slug, project_id=project_id)
+            "GET", self.url_for("project_type_workflows_list", slug=slug, project_id=project)
         )
 
     def project_workflow_fallback_preview(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         data: SchemaProjectFallbackPreviewRequestRequest | None = None,
     ) -> SchemaGovernancePreview:
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflow-fallback-preview/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("project_workflow_fallback_preview", slug=slug, project_id=project_id),
+            self.url_for("project_workflow_fallback_preview", slug=slug, project_id=project),
             json=data,
         )
 
     def project_worklogs_list(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         count: bool | None = None,
         duration__gte: int | None = None,
@@ -3592,7 +3560,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/worklogs/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("project_worklogs_list", slug=slug, project_id=project_id),
+            self.url_for("project_worklogs_list", slug=slug, project_id=project),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -3669,7 +3637,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def recurring_work_items_create(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         data: SchemaRecurringWorkItemWriteRequest,
         fields: (
@@ -3706,7 +3674,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("recurring_work_items_create", slug=slug, project_id=project_id),
+            self.url_for("recurring_work_items_create", slug=slug, project_id=project),
             params=self._query({"fields": fields}, action="recurring_work_items_create"),
             json=data,
         )
@@ -3714,7 +3682,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def recurring_work_items_destroy(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         fields: (
@@ -3751,14 +3719,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("recurring_work_items_destroy", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("recurring_work_items_destroy", slug=slug, project_id=project, pk=pk),
             params=self._query({"fields": fields}, action="recurring_work_items_destroy"),
         )
 
     def recurring_work_items_list(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         count: bool | None = None,
         enabled: bool | None = None,
@@ -3821,7 +3789,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("recurring_work_items_list", slug=slug, project_id=project_id),
+            self.url_for("recurring_work_items_list", slug=slug, project_id=project),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -3848,7 +3816,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def recurring_work_items_partial_update(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaPatchedRecurringWorkItemWriteRequest | None = None,
@@ -3887,7 +3855,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "recurring_work_items_partial_update", slug=slug, project_id=project_id, pk=pk
+                "recurring_work_items_partial_update", slug=slug, project_id=project, pk=pk
             ),
             params=self._query({"fields": fields}, action="recurring_work_items_partial_update"),
             json=data,
@@ -3896,7 +3864,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def recurring_work_items_retrieve(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         fields: (
@@ -3933,7 +3901,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/recurring-work-items/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("recurring_work_items_retrieve", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("recurring_work_items_retrieve", slug=slug, project_id=project, pk=pk),
             params=self._query({"fields": fields}, action="recurring_work_items_retrieve"),
         )
 
@@ -4109,7 +4077,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def updates_create(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         data: SchemaProjectUpdateWriteRequest,
         fields: (
@@ -4138,7 +4106,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/updates/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("updates_create", slug=slug, project_id=project_id),
+            self.url_for("updates_create", slug=slug, project_id=project),
             params=self._query({"fields": fields}, action="updates_create"),
             json=data,
         )
@@ -4146,7 +4114,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def updates_destroy(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         fields: (
@@ -4175,14 +4143,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("updates_destroy", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("updates_destroy", slug=slug, project_id=project, pk=pk),
             params=self._query({"fields": fields}, action="updates_destroy"),
         )
 
     def updates_list(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         count: bool | None = None,
         created_at__gte: str | None = None,
@@ -4221,7 +4189,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/updates/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("updates_list", slug=slug, project_id=project_id),
+            self.url_for("updates_list", slug=slug, project_id=project),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -4244,7 +4212,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def updates_retrieve(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         fields: (
@@ -4273,14 +4241,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("updates_retrieve", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("updates_retrieve", slug=slug, project_id=project, pk=pk),
             params=self._query({"fields": fields}, action="updates_retrieve"),
         )
 
     def updates_update(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaPatchedProjectUpdateWriteRequest | None = None,
@@ -4310,45 +4278,41 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send PATCH /api/v2/workspaces/{slug}/projects/{project_id}/updates/{pk}/ and return the API response."""
         return self.transport.request(
             "PATCH",
-            self.url_for("updates_update", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("updates_update", slug=slug, project_id=project, pk=pk),
             params=self._query({"fields": fields}, action="updates_update"),
             json=data,
         )
 
     def work_item_type_governance_partial_update(
-        self,
-        slug: str,
-        type_id: str,
-        *,
-        data: SchemaPatchedTypeGovernanceWriteRequest | None = None,
+        self, slug: str, type: str, *, data: SchemaPatchedTypeGovernanceWriteRequest | None = None
     ) -> SchemaTypeGovernance:
         """Send PATCH /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/ and return the API response."""
         return self.transport.request(
             "PATCH",
-            self.url_for("work_item_type_governance_partial_update", slug=slug, type_id=type_id),
+            self.url_for("work_item_type_governance_partial_update", slug=slug, type_id=type),
             json=data,
         )
 
     def work_item_type_governance_preview(
-        self, slug: str, type_id: str, *, data: SchemaGovernancePreviewRequestRequest
+        self, slug: str, type: str, *, data: SchemaGovernancePreviewRequestRequest
     ) -> SchemaGovernancePreview:
         """Send POST /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/preview/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("work_item_type_governance_preview", slug=slug, type_id=type_id),
+            self.url_for("work_item_type_governance_preview", slug=slug, type_id=type),
             json=data,
         )
 
-    def work_item_type_governance_retrieve(self, slug: str, type_id: str) -> SchemaTypeGovernance:
+    def work_item_type_governance_retrieve(self, slug: str, type: str) -> SchemaTypeGovernance:
         """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/ and return the API response."""
         return self.transport.request(
-            "GET", self.url_for("work_item_type_governance_retrieve", slug=slug, type_id=type_id)
+            "GET", self.url_for("work_item_type_governance_retrieve", slug=slug, type_id=type)
         )
 
     def work_item_type_workflow_pins_create(
         self,
         slug: str,
-        type_id: str,
+        type: str,
         *,
         data: SchemaWorkflowPinCreateRequest,
         count: bool | None = None,
@@ -4374,7 +4338,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("work_item_type_workflow_pins_create", slug=slug, type_id=type_id),
+            self.url_for("work_item_type_workflow_pins_create", slug=slug, type_id=type),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -4392,7 +4356,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_item_type_workflow_pins_destroy(
         self,
         slug: str,
-        type_id: str,
+        type: str,
         pk: str,
         *,
         fields: (
@@ -4413,14 +4377,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("work_item_type_workflow_pins_destroy", slug=slug, type_id=type_id, pk=pk),
+            self.url_for("work_item_type_workflow_pins_destroy", slug=slug, type_id=type, pk=pk),
             params=self._query({"fields": fields}, action="work_item_type_workflow_pins_destroy"),
         )
 
     def work_item_type_workflow_pins_list(
         self,
         slug: str,
-        type_id: str,
+        type: str,
         *,
         count: bool | None = None,
         fields: (
@@ -4445,7 +4409,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("work_item_type_workflow_pins_list", slug=slug, type_id=type_id),
+            self.url_for("work_item_type_workflow_pins_list", slug=slug, type_id=type),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -4462,7 +4426,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_item_type_workflow_pins_retrieve(
         self,
         slug: str,
-        type_id: str,
+        type: str,
         pk: str,
         *,
         fields: (
@@ -4483,16 +4447,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/work-item-types/{type_id}/governance/pins/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for(
-                "work_item_type_workflow_pins_retrieve", slug=slug, type_id=type_id, pk=pk
-            ),
+            self.url_for("work_item_type_workflow_pins_retrieve", slug=slug, type_id=type, pk=pk),
             params=self._query({"fields": fields}, action="work_item_type_workflow_pins_retrieve"),
         )
 
     def work_item_types_audiences_partial_update(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaPatchedAudienceAttachmentChangeRequest | None = None,
@@ -4501,26 +4463,26 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "work_item_types_audiences_partial_update", slug=slug, project_id=project_id, pk=pk
+                "work_item_types_audiences_partial_update", slug=slug, project_id=project, pk=pk
             ),
             json=data,
         )
 
     def work_item_types_audiences_retrieve(
-        self, slug: str, project_id: str, pk: str
+        self, slug: str, project: str, pk: str
     ) -> SchemaWorkItemTypeAudiences:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-item-types/{pk}/audiences/ and return the API response."""
         return self.transport.request(
             "GET",
             self.url_for(
-                "work_item_types_audiences_retrieve", slug=slug, project_id=project_id, pk=pk
+                "work_item_types_audiences_retrieve", slug=slug, project_id=project, pk=pk
             ),
         )
 
     def work_items_audiences_partial_update(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaPatchedAudienceAttachmentChangeRequest | None = None,
@@ -4529,39 +4491,34 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "work_items_audiences_partial_update", slug=slug, project_id=project_id, pk=pk
+                "work_items_audiences_partial_update", slug=slug, project_id=project, pk=pk
             ),
             json=data,
         )
 
     def work_items_audiences_retrieve(
-        self, slug: str, project_id: str, pk: str
+        self, slug: str, project: str, pk: str
     ) -> SchemaWorkItemAudiences:
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/audiences/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("work_items_audiences_retrieve", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("work_items_audiences_retrieve", slug=slug, project_id=project, pk=pk),
         )
 
     def work_items_reorder(
-        self,
-        slug: str,
-        project_id: str,
-        pk: str,
-        *,
-        data: SchemaWorkItemReorderRequest | None = None,
+        self, slug: str, project: str, pk: str, *, data: SchemaWorkItemReorderRequest | None = None
     ) -> SchemaWorkItemReorderResponse:
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/reorder/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("work_items_reorder", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("work_items_reorder", slug=slug, project_id=project, pk=pk),
             json=data,
         )
 
     def work_items_votes_cast(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         data: SchemaWorkItemVoteWriteRequest,
@@ -4585,7 +4542,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("work_items_votes_cast", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("work_items_votes_cast", slug=slug, project_id=project, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="work_items_votes_cast"
             ),
@@ -4595,7 +4552,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def work_items_votes_list(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         pk: str,
         *,
         count: bool | None = None,
@@ -4621,7 +4578,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("work_items_votes_list", slug=slug, project_id=project_id, pk=pk),
+            self.url_for("work_items_votes_list", slug=slug, project_id=project, pk=pk),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -4634,18 +4591,17 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             ),
         )
 
-    def work_items_votes_retract(self, slug: str, project_id: str, pk: str) -> None:
+    def work_items_votes_retract(self, slug: str, project: str, pk: str) -> None:
         """Send DELETE /api/v2/workspaces/{slug}/projects/{project_id}/work-items/{pk}/votes/ and return the API response."""
         self.transport.request(
-            "DELETE",
-            self.url_for("work_items_votes_retract", slug=slug, project_id=project_id, pk=pk),
+            "DELETE", self.url_for("work_items_votes_retract", slug=slug, project_id=project, pk=pk)
         )
 
     def workflow_activities_list(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
+        project: str,
+        workflow: str,
         *,
         actor_id: str | None = None,
         count: bool | None = None,
@@ -4681,10 +4637,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "workflow_activities_list",
-                slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
+                "workflow_activities_list", slug=slug, project_id=project, workflow_id=workflow
             ),
             params=self._query(
                 {
@@ -4706,8 +4659,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_activities_retrieve(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
+        project: str,
+        workflow: str,
         pk: str,
         *,
         fields: (
@@ -4737,8 +4690,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_activities_retrieve",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
+                project_id=project,
+                workflow_id=workflow,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workflow_activities_retrieve"),
@@ -4747,9 +4700,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_create(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         *,
         data: SchemaWorkflowTransitionHookAPIWriteRequest,
         fields: (
@@ -4777,9 +4730,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_create",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
             ),
             params=self._query({"fields": fields}, action="workflow_hooks_create"),
             json=data,
@@ -4788,9 +4741,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_destroy(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         fields: (
@@ -4818,9 +4771,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_destroy",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workflow_hooks_destroy"),
@@ -4829,9 +4782,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_executions(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         count: bool | None = None,
@@ -4868,9 +4821,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_executions",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query(
@@ -4892,9 +4845,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_list(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         *,
         count: bool | None = None,
         fields: (
@@ -4932,9 +4885,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_list",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
             ),
             params=self._query(
                 {
@@ -4955,9 +4908,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_partial_update(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         data: SchemaPatchedWorkflowTransitionHookAPIWriteRequest | None = None,
@@ -4986,9 +4939,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_partial_update",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workflow_hooks_partial_update"),
@@ -4996,7 +4949,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def workflow_hooks_regenerate_webhook_secret(
-        self, slug: str, project_id: str, workflow_id: str, transition_id: str, pk: str
+        self, slug: str, project: str, workflow: str, transition: str, pk: str
     ) -> SchemaWorkflowHookSecret:
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/ and return the API response."""
         return self.transport.request(
@@ -5004,9 +4957,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_regenerate_webhook_secret",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
         )
@@ -5014,9 +4967,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflow_hooks_retrieve(
         self,
         slug: str,
-        project_id: str,
-        workflow_id: str,
-        transition_id: str,
+        project: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         fields: (
@@ -5044,9 +4997,9 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workflow_hooks_retrieve",
                 slug=slug,
-                project_id=project_id,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                project_id=project,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workflow_hooks_retrieve"),
@@ -5055,7 +5008,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workflows_ensure_default(
         self,
         slug: str,
-        project_id: str,
+        project: str,
         *,
         fields: (
             Sequence[
@@ -5079,7 +5032,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/projects/{project_id}/workflows/ensure-default/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("workflows_ensure_default", slug=slug, project_id=project_id),
+            self.url_for("workflows_ensure_default", slug=slug, project_id=project),
             params=self._query({"fields": fields}, action="workflows_ensure_default"),
         )
 
@@ -5342,7 +5295,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_attachments_create(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         *,
         data: SchemaPageAttachmentUploadRequest,
         fields: (
@@ -5369,7 +5322,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/pages/{page_id}/attachments/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("workspace_page_attachments_create", slug=slug, page_id=page_id),
+            self.url_for("workspace_page_attachments_create", slug=slug, page_id=page),
             params=self._query({"fields": fields}, action="workspace_page_attachments_create"),
             json=data,
         )
@@ -5377,7 +5330,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_attachments_destroy(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         fields: (
@@ -5404,20 +5357,20 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/pages/{page_id}/attachments/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("workspace_page_attachments_destroy", slug=slug, page_id=page_id, pk=pk),
+            self.url_for("workspace_page_attachments_destroy", slug=slug, page_id=page, pk=pk),
             params=self._query({"fields": fields}, action="workspace_page_attachments_destroy"),
         )
 
-    def workspace_page_attachments_download(self, slug: str, page_id: str, pk: str) -> str:
+    def workspace_page_attachments_download(self, slug: str, page: str, pk: str) -> str:
         """Return the signed redirect URL without following it."""
         return self.transport.get_redirect_location(
-            self.url_for("workspace_page_attachments_download", slug=slug, page_id=page_id, pk=pk)
+            self.url_for("workspace_page_attachments_download", slug=slug, page_id=page, pk=pk)
         )
 
     def workspace_page_attachments_list(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         *,
         count: bool | None = None,
         fields: (
@@ -5449,7 +5402,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/attachments/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_page_attachments_list", slug=slug, page_id=page_id),
+            self.url_for("workspace_page_attachments_list", slug=slug, page_id=page),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -5467,7 +5420,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_attachments_partial_update(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         data: SchemaPatchedPageAttachmentConfirmRequest | None = None,
@@ -5496,7 +5449,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "PATCH",
             self.url_for(
-                "workspace_page_attachments_partial_update", slug=slug, page_id=page_id, pk=pk
+                "workspace_page_attachments_partial_update", slug=slug, page_id=page, pk=pk
             ),
             params=self._query(
                 {"fields": fields}, action="workspace_page_attachments_partial_update"
@@ -5507,7 +5460,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_attachments_retrieve(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         fields: (
@@ -5534,14 +5487,14 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/attachments/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_page_attachments_retrieve", slug=slug, page_id=page_id, pk=pk),
+            self.url_for("workspace_page_attachments_retrieve", slug=slug, page_id=page, pk=pk),
             params=self._query({"fields": fields}, action="workspace_page_attachments_retrieve"),
         )
 
     def workspace_page_comments_create(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         *,
         data: SchemaPageCommentWriteRequest,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -5569,7 +5522,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/pages/{page_id}/comments/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("workspace_page_comments_create", slug=slug, page_id=page_id),
+            self.url_for("workspace_page_comments_create", slug=slug, page_id=page),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="workspace_page_comments_create"
             ),
@@ -5579,7 +5532,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_comments_destroy(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -5607,7 +5560,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send DELETE /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
         self.transport.request(
             "DELETE",
-            self.url_for("workspace_page_comments_destroy", slug=slug, page_id=page_id, pk=pk),
+            self.url_for("workspace_page_comments_destroy", slug=slug, page_id=page, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="workspace_page_comments_destroy"
             ),
@@ -5616,7 +5569,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_comments_list(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         *,
         count: bool | None = None,
         created_by_id: str | None = None,
@@ -5653,7 +5606,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/comments/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_page_comments_list", slug=slug, page_id=page_id),
+            self.url_for("workspace_page_comments_list", slug=slug, page_id=page),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -5676,7 +5629,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_comments_partial_update(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         data: SchemaPatchedPageCommentWriteRequest | None = None,
@@ -5705,9 +5658,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send PATCH /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
         return self.transport.request(
             "PATCH",
-            self.url_for(
-                "workspace_page_comments_partial_update", slug=slug, page_id=page_id, pk=pk
-            ),
+            self.url_for("workspace_page_comments_partial_update", slug=slug, page_id=page, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields},
                 action="workspace_page_comments_partial_update",
@@ -5718,7 +5669,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_page_comments_retrieve(
         self,
         slug: str,
-        page_id: str,
+        page: str,
         pk: str,
         *,
         expand: Sequence[Literal["created_by"]] | None = None,
@@ -5746,7 +5697,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/pages/{page_id}/comments/{pk}/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_page_comments_retrieve", slug=slug, page_id=page_id, pk=pk),
+            self.url_for("workspace_page_comments_retrieve", slug=slug, page_id=page, pk=pk),
             params=self._query(
                 {"expand": expand, "fields": fields}, action="workspace_page_comments_retrieve"
             ),
@@ -5777,7 +5728,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_activities_list(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         *,
         actor_id: str | None = None,
         count: bool | None = None,
@@ -5812,7 +5763,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/activities/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_workflow_activities_list", slug=slug, workflow_id=workflow_id),
+            self.url_for("workspace_workflow_activities_list", slug=slug, workflow_id=workflow),
             params=self._query(
                 {
                     "actor_id": actor_id,
@@ -5833,7 +5784,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_activities_retrieve(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         pk: str,
         *,
         fields: (
@@ -5861,7 +5812,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "workspace_workflow_activities_retrieve", slug=slug, workflow_id=workflow_id, pk=pk
+                "workspace_workflow_activities_retrieve", slug=slug, workflow_id=workflow, pk=pk
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_activities_retrieve"),
         )
@@ -5869,8 +5820,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_create(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         *,
         data: SchemaWorkflowTransitionHookAPIWriteRequest,
         fields: (
@@ -5898,8 +5849,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_create",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_hooks_create"),
             json=data,
@@ -5908,8 +5859,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_destroy(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         fields: (
@@ -5937,8 +5888,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_destroy",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_hooks_destroy"),
@@ -5947,8 +5898,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_executions(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         count: bool | None = None,
@@ -5985,8 +5936,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_executions",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query(
@@ -6008,8 +5959,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_list(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         *,
         count: bool | None = None,
         fields: (
@@ -6047,8 +5998,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_list",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
             ),
             params=self._query(
                 {
@@ -6069,8 +6020,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_partial_update(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         data: SchemaPatchedWorkflowTransitionHookAPIWriteRequest | None = None,
@@ -6099,8 +6050,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_partial_update",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query(
@@ -6110,7 +6061,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         )
 
     def workspace_workflow_hooks_regenerate_webhook_secret(
-        self, slug: str, workflow_id: str, transition_id: str, pk: str
+        self, slug: str, workflow: str, transition: str, pk: str
     ) -> SchemaWorkflowHookSecret:
         """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/{transition_id}/hooks/{pk}/regenerate-webhook-secret/ and return the API response."""
         return self.transport.request(
@@ -6118,8 +6069,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_regenerate_webhook_secret",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
         )
@@ -6127,8 +6078,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_hooks_retrieve(
         self,
         slug: str,
-        workflow_id: str,
-        transition_id: str,
+        workflow: str,
+        transition: str,
         pk: str,
         *,
         fields: (
@@ -6156,8 +6107,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_hooks_retrieve",
                 slug=slug,
-                workflow_id=workflow_id,
-                transition_id=transition_id,
+                workflow_id=workflow,
+                transition_id=transition,
                 pk=pk,
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_hooks_retrieve"),
@@ -6166,7 +6117,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_create(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         *,
         data: SchemaWorkspaceWorkflowChainAttachRequest,
         count: bool | None = None,
@@ -6196,7 +6147,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for("workspace_workflow_states_create", slug=slug, workflow_id=workflow_id),
+            self.url_for("workspace_workflow_states_create", slug=slug, workflow_id=workflow),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -6214,8 +6165,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_destroy(
         self,
         slug: str,
-        workflow_id: str,
-        state_id: str,
+        workflow: str,
+        state: str,
         *,
         fields: (
             Sequence[
@@ -6238,10 +6189,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         self.transport.request(
             "DELETE",
             self.url_for(
-                "workspace_workflow_states_destroy",
-                slug=slug,
-                workflow_id=workflow_id,
-                state_id=state_id,
+                "workspace_workflow_states_destroy", slug=slug, workflow_id=workflow, state_id=state
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_states_destroy"),
         )
@@ -6249,7 +6197,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_list(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         *,
         count: bool | None = None,
         fields: (
@@ -6278,7 +6226,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/states/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_workflow_states_list", slug=slug, workflow_id=workflow_id),
+            self.url_for("workspace_workflow_states_list", slug=slug, workflow_id=workflow),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -6295,8 +6243,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_mark_default(
         self,
         slug: str,
-        workflow_id: str,
-        state_id: str,
+        workflow: str,
+        state: str,
         *,
         fields: (
             Sequence[
@@ -6321,8 +6269,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_states_mark_default",
                 slug=slug,
-                workflow_id=workflow_id,
-                state_id=state_id,
+                workflow_id=workflow,
+                state_id=state,
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_states_mark_default"),
         )
@@ -6330,8 +6278,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_partial_update(
         self,
         slug: str,
-        workflow_id: str,
-        state_id: str,
+        workflow: str,
+        state: str,
         *,
         data: SchemaPatchedWorkspaceWorkflowChainStateWriteRequest | None = None,
         fields: (
@@ -6357,8 +6305,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_states_partial_update",
                 slug=slug,
-                workflow_id=workflow_id,
-                state_id=state_id,
+                workflow_id=workflow,
+                state_id=state,
             ),
             params=self._query(
                 {"fields": fields}, action="workspace_workflow_states_partial_update"
@@ -6369,8 +6317,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_states_retrieve(
         self,
         slug: str,
-        workflow_id: str,
-        state_id: str,
+        workflow: str,
+        state: str,
         *,
         fields: (
             Sequence[
@@ -6395,8 +6343,8 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_states_retrieve",
                 slug=slug,
-                workflow_id=workflow_id,
-                state_id=state_id,
+                workflow_id=workflow,
+                state_id=state,
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_states_retrieve"),
         )
@@ -6404,7 +6352,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_transitions_create(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         *,
         data: SchemaWorkspaceWorkflowTransitionWriteRequest | None = None,
         fields: (
@@ -6427,9 +6375,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send POST /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/ and return the API response."""
         return self.transport.request(
             "POST",
-            self.url_for(
-                "workspace_workflow_transitions_create", slug=slug, workflow_id=workflow_id
-            ),
+            self.url_for("workspace_workflow_transitions_create", slug=slug, workflow_id=workflow),
             params=self._query({"fields": fields}, action="workspace_workflow_transitions_create"),
             json=data,
         )
@@ -6437,7 +6383,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_transitions_destroy(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         pk: str,
         *,
         fields: (
@@ -6461,7 +6407,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         self.transport.request(
             "DELETE",
             self.url_for(
-                "workspace_workflow_transitions_destroy", slug=slug, workflow_id=workflow_id, pk=pk
+                "workspace_workflow_transitions_destroy", slug=slug, workflow_id=workflow, pk=pk
             ),
             params=self._query({"fields": fields}, action="workspace_workflow_transitions_destroy"),
         )
@@ -6469,7 +6415,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_transitions_list(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         *,
         count: bool | None = None,
         fields: (
@@ -6496,7 +6442,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         """Send GET /api/v2/workspaces/{slug}/workflows/{workflow_id}/state-transitions/ and return the API response."""
         return self.transport.request(
             "GET",
-            self.url_for("workspace_workflow_transitions_list", slug=slug, workflow_id=workflow_id),
+            self.url_for("workspace_workflow_transitions_list", slug=slug, workflow_id=workflow),
             params=self._query(
                 {
                     "count": str(count).lower() if count is not None else None,
@@ -6513,7 +6459,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_transitions_partial_update(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         pk: str,
         *,
         data: SchemaPatchedWorkspaceWorkflowTransitionWriteRequest | None = None,
@@ -6540,7 +6486,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
             self.url_for(
                 "workspace_workflow_transitions_partial_update",
                 slug=slug,
-                workflow_id=workflow_id,
+                workflow_id=workflow,
                 pk=pk,
             ),
             params=self._query(
@@ -6552,7 +6498,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     def workspace_workflow_transitions_retrieve(
         self,
         slug: str,
-        workflow_id: str,
+        workflow: str,
         pk: str,
         *,
         fields: (
@@ -6576,7 +6522,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
         return self.transport.request(
             "GET",
             self.url_for(
-                "workspace_workflow_transitions_retrieve", slug=slug, workflow_id=workflow_id, pk=pk
+                "workspace_workflow_transitions_retrieve", slug=slug, workflow_id=workflow, pk=pk
             ),
             params=self._query(
                 {"fields": fields}, action="workspace_workflow_transitions_retrieve"

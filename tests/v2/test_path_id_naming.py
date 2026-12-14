@@ -98,8 +98,11 @@ def path_id_offenders(resource_class: type[V2Resource]) -> list[str]:  # type: i
     return [
         f"{resource_class.__name__}.{name}({parameter})"
         for name, function in public_methods(resource_class).items()
-        for parameter in inspect.signature(function).parameters
-        if parameter.endswith("_id") and (parameter in known or parameter[: -len("_id")] in known)
+        for parameter, definition in inspect.signature(function).parameters.items()
+        if definition.kind
+        in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        and parameter.endswith("_id")
+        and (parameter in known or parameter[: -len("_id")] in known)
     ]
 
 
@@ -195,6 +198,9 @@ def test_the_check_ignores_id_suffixed_parameters_that_are_not_path_ids() -> Non
 
         def retrieve(self, slug: str, project: str, cycle_id: str) -> None:
             """The resource's own pk, suffixed -- the violation the rule exists for."""
+
+        def list(self, slug: str, *, project_id: str) -> None:
+            """Keyword-only query filters are not path IDs, even with the same wire name."""
 
     assert path_id_offenders(BodyFieldCycles) == ["BodyFieldCycles.retrieve(cycle_id)"]
 

@@ -122,7 +122,7 @@ def test_every_generated_operation_is_callable_and_uses_the_shared_transport(
             for param in inspect.signature(method).parameters.values()
             if param.kind == param.KEYWORD_ONLY and param.default is param.empty
         }
-        method(**ids, **kwargs)
+        method(*ids.values(), **kwargs)
         path = template.format_map(dict.fromkeys(ids, "value%2Fone"))
         if redirect.called:
             redirect.assert_called_once_with(path)

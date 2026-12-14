@@ -141,13 +141,16 @@ def argument_annotation(types: Types, schema: dict[str, Any], name: str) -> str:
 def make_method(route: str, method: str, op: dict[str, Any], types: Types) -> str:
     action = op["operationId"]
     name = pascal(action)
-    path_ids = re.findall(r"{(\w+)}", route)
+    path_ids = {key: key.removesuffix("_id") for key in re.findall(r"{(\w+)}", route)}
+    assert len(set(path_ids.values())) == len(path_ids), action
     params: list[str] = []
     values: list[str] = []
     query = [p for p in op.get("parameters", ()) if p["in"] == "query"]
     for parameter in query:
         field = parameter["name"]
-        assert field.isidentifier() and not keyword.iskeyword(field) and field not in path_ids
+        assert (
+            field.isidentifier() and not keyword.iskeyword(field) and field not in path_ids.values()
+        )
         schema = parameter["schema"]
         annotation = argument_annotation(types, schema, name + pascal(field) + "Param")
         if field in {"fields", "expand"}:
@@ -179,8 +182,12 @@ def make_method(route: str, method: str, op: dict[str, Any], types: Types) -> st
         for code, content in success.items()
     ]
     response_type = "str" if redirect else " | ".join(dict.fromkeys(response_types)) or "None"
-    args = ["self", *(f"{id_}: str" for id_ in path_ids), *(["*", *params] if params else [])]
-    keys = ", ".join(f"{id_}={id_}" for id_ in path_ids)
+    args = [
+        "self",
+        *(f"{argument}: str" for argument in path_ids.values()),
+        *(["*", *params] if params else []),
+    ]
+    keys = ", ".join(f"{key}={argument}" for key, argument in path_ids.items())
     lookup = f"self.url_for({action!r}{', ' + keys if keys else ''})"
     description = (
         "Return the signed redirect URL without following it."
@@ -241,6 +248,8 @@ from ._kernel.resource import V2Resource
 
 class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
     """Documented v2 operations with no hand-written resource method."""
+
+    path = ""
 
     def url_for(self, method: str, **path_params: str) -> str:
         return self._format_path(self.extra_paths[method], method, **path_params)
