@@ -949,9 +949,10 @@ def test_links_full_crud(links: WorkItemLinks) -> None:
 
 
 @pytest.mark.parametrize("cursor_mode", [False, True])
+@pytest.mark.parametrize("by_label", [False, True])
 @responses.activate
 def test_relation_entries_use_standard_pages_and_ids(
-    config: Configuration, cursor_mode: bool
+    config: Configuration, cursor_mode: bool, by_label: bool
 ) -> None:
     relations = WorkItemRelationEntries(V2Transport(config))
     url = f"{BASE}/w1/relation-entries/"
@@ -994,10 +995,16 @@ def test_relation_entries_use_standard_pages_and_ids(
     }
     assert relations.retrieve("acme", "ENG", "w1", "r1").related_work_item_id == "w2"
     data = WorkItemRelationEntryCreate(
-        direction="inward", relation_definition_id="rd1", work_item_ids=["w2"]
+        direction=None if by_label else "inward",
+        direction_label="implemented by" if by_label else None,
+        relation_definition_id="rd1",
+        work_item_ids=["w2"],
     )
     assert relations.create("acme", "ENG", "w1", data)[0].id == "r1"
-    assert json.loads(responses.calls[2].request.body) == data.model_dump()
+    selector = {"direction_label": "implemented by"} if by_label else {"direction": "inward"}
+    assert json.loads(responses.calls[2].request.body) == {
+        "relation_definition_id": "rd1", "work_item_ids": ["w2"], **selector
+    }
     assert relations.delete("acme", "ENG", "w1", "r1") is None
     assert [call.request.url.split("?")[0] for call in responses.calls] == [
         url,
