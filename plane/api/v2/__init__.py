@@ -60,7 +60,6 @@ from .labels import Labels
 from .members import ProjectMembers, WorkspaceMembers
 from .milestones import Milestones
 from .modules import Modules
-from .operations import Operations
 from .page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from .pages import ProjectPages, WikiPages
 from .permission_schemes import PermissionSchemes
@@ -91,7 +90,6 @@ class V2Namespace:
     def __init__(self, config: Configuration) -> None:
         self.transport = V2Transport(config)
         self.users = Users(self.transport)
-        self.operations = Operations(self.transport)
         self.user_assets = UserAssets(self.transport)
         self.workspaces = Workspaces(self.transport)
 
@@ -143,7 +141,6 @@ __all__ = [
     "Milestones",
     "MissingPathId",
     "Modules",
-    "Operations",
     "MultipleMatchesFound",
     "NoMatchFound",
     "PermissionSchemes",

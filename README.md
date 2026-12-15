@@ -1734,16 +1734,3 @@ For issues and questions:
 ---
 
 **Note**: This SDK is designed to work with Plane's REST API. Make sure you have the appropriate API credentials and permissions for the operations you're trying to perform.
-
-### Calling additional v2 operations
-
-Use named resource methods where available. For OpenAPI operations without a resource method,
-`client.v2.operations` provides a typed method named after the operation ID. It accepts the
-documented path IDs, query arguments, and a typed `data` dictionary for a JSON request body.
-
-```python
-page = client.v2.operations.audiences_list("acme", fields=["id", "name"], per_page=20)
-```
-
-These methods return the API's native JSON, including its pagination envelope. Redirect
-operations return the signed URL without fetching the storage object.
