@@ -250,7 +250,7 @@ def test_only_explicitly_deferred_operations_are_missing() -> None:
     assert missing == DEFERRED_OPERATION_IDS, (
         f"Unexpected missing operationIds: {sorted(missing - DEFERRED_OPERATION_IDS)}. "
         f"Deferred operationIds now implemented: {sorted(DEFERRED_OPERATION_IDS & declared_ids)}. "
-        f"Deferred operationIds no longer in the golden: {sorted(DEFERRED_OPERATION_IDS - golden_ids)}."
+        f"Deferred IDs absent from the golden: {sorted(DEFERRED_OPERATION_IDS - golden_ids)}."
     )
     assert not extra, f"Declared operationIds not in the golden: {sorted(extra)}"
 
