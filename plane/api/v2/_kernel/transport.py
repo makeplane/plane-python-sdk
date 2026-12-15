@@ -64,11 +64,8 @@ class V2Transport:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
-        idempotency_key: str | None = None,
     ) -> tuple[Any, int]:
-        response = self._send(
-            method, path, params=params, json=json, idempotency_key=idempotency_key
-        )
+        response = self._send(method, path, params=params, json=json)
         payload = self._handle(response)
         return payload, response.status_code
 
@@ -164,15 +161,11 @@ class V2Transport:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         allow_redirects: bool = True,
-        idempotency_key: str | None = None,
     ) -> requests.Response:
-        headers = self._headers()
-        if idempotency_key is not None:
-            headers["Idempotency-Key"] = idempotency_key
         return self.session.request(
             method,
             f"{self.config.api_root}{API_V2_PREFIX}{path}",
-            headers=headers,
+            headers=self._headers(),
             params=params,
             json=json,
             timeout=self.config.timeout,

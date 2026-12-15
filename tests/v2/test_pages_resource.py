@@ -2,6 +2,7 @@
 URL despite sharing `Page`/`CreatePage`/`UpdatePage`."""
 
 import json
+from inspect import signature
 
 import pytest
 import responses
@@ -193,13 +194,20 @@ def test_workspace_child_create_raises_on_live_auth_rejection(workspace_pages: W
 
 
 @responses.activate
-def test_workspace_create_passes_caller_idempotency_key(workspace_pages: WikiPages) -> None:
-    url = workspace_pages.transport.config.api_root + "/api/v2/workspaces/acme/pages/"
+def test_workspace_create_without_idempotency_key(workspace_pages: WikiPages) -> None:
+    for method in (workspace_pages.create, workspace_pages.create_with_status):
+        assert "idempotency_key" not in signature(method).parameters
+
+    url = f"{WORKSPACE_BASE}/"
     responses.post(url, json={"id": "page-1"}, status=201)
-    data = CreatePage(name="Child", parent_id="parent-1")
-    page, status = workspace_pages.create_with_status("acme", data, idempotency_key="same-key")
-    assert page.id == "page-1" and status == 201
-    assert responses.calls[0].request.headers["Idempotency-Key"] == "same-key"
+    page = workspace_pages.create("acme", CreatePage(name="Wiki Home"))
+
+    assert page.id == "page-1"
+    assert len(responses.calls) == 1
+    request = responses.calls[0].request
+    assert request.url == url
+    assert "Idempotency-Key" not in request.headers
+    assert json.loads(request.body) == {"name": "Wiki Home"}
 
 
 @pytest.mark.parametrize("verb", ["archive", "unarchive"])
