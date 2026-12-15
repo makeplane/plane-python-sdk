@@ -12,7 +12,7 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
-## Work-item relationships in 0.3.4
+## Work-item relationships
 
 The released `relations` and `dependencies` resources keep their grouped
 responses (`WorkItemRelationList` and `WorkItemDependencyList`) and delete
@@ -25,7 +25,7 @@ to find a link, then pass its `id` to `retrieve` or `delete`. Create with
 `direction="outward"` or `direction="inward"` and the definition ID to get
 the confirmed entry rows.
 
-## Other API v2 changes in 0.3.4
+## Other API v2 changes
 
 - The minimum supported Pydantic version is 2.5.
 - `UpdateWorkspaceMember` requires `role_id`. It no longer accepts `role`.
