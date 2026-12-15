@@ -23,6 +23,7 @@ from .._generated.constants import (
     WorkspaceWorkItemsListField,
     WorkspaceWorkItemsListFilters,
     WorkspaceWorkItemsListOrderBy,
+    WorkspaceWorkItemsSearchField,
 )
 from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
@@ -157,7 +158,7 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
         pql: str | None = None,
         project_id: str | None = None,
         limit: int = 10,
-        fields: Sequence[str] | None = None,
+        fields: Sequence[WorkspaceWorkItemsSearchField] | None = None,
         expand: Sequence[str] | None = None,
     ) -> WorkItemSearchResponse:
         """Search visible work items, optionally narrowed by rich filters, PQL or project.

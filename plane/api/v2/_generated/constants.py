@@ -4270,6 +4270,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_page_comments_destroy": frozenset(
@@ -4287,6 +4288,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_page_comments_list": frozenset(
@@ -4304,6 +4306,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_page_comments_partial_update": frozenset(
@@ -4321,6 +4324,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_page_comments_retrieve": frozenset(
@@ -4338,6 +4342,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "project_page_templates_create": frozenset(
@@ -9558,6 +9563,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_page_comments_destroy": frozenset(
@@ -9575,6 +9581,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_page_comments_list": frozenset(
@@ -9592,6 +9599,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_page_comments_partial_update": frozenset(
@@ -9609,6 +9617,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_page_comments_retrieve": frozenset(
@@ -9626,6 +9635,7 @@ FIELDS: dict[str, frozenset[str]] = {
             "parent_id",
             "reference_stripped",
             "updated_at",
+            "updated_by_id",
         ]
     ),
     "workspace_page_templates_create": frozenset(
@@ -10602,6 +10612,41 @@ FIELDS: dict[str, frozenset[str]] = {
             "updated_by_id",
         ]
     ),
+    "workspace_work_items_search": frozenset(
+        [
+            "all",
+            "archived_at",
+            "assignee_ids",
+            "completed_at",
+            "created_at",
+            "created_by_id",
+            "cycle_id",
+            "description_html",
+            "estimate_point_id",
+            "external_id",
+            "external_source",
+            "id",
+            "identifier",
+            "is_draft",
+            "label_ids",
+            "milestone_id",
+            "milestone_membership_id",
+            "module_ids",
+            "name",
+            "parent_id",
+            "point",
+            "priority",
+            "project_id",
+            "sequence_id",
+            "sort_order",
+            "start_date",
+            "state_id",
+            "target_date",
+            "type_id",
+            "updated_at",
+            "updated_by_id",
+        ]
+    ),
     "workspace_workflow_activities_list": frozenset(
         [
             "actor_id",
@@ -11237,9 +11282,6 @@ ORDER_BY: dict[str, frozenset[str]] = {
     ),
     "work_item_type_workflow_pins_create": frozenset(["-created_at", "-id", "created_at", "id"]),
     "work_item_type_workflow_pins_list": frozenset(["-created_at", "-id", "created_at", "id"]),
-    "work_item_types_import": frozenset(
-        ["-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"]
-    ),
     "work_item_types_list": frozenset(
         ["-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"]
     ),
@@ -11828,6 +11870,20 @@ EXPAND: dict[str, frozenset[str]] = {
             "type",
         ]
     ),
+    "workspace_work_items_search": frozenset(
+        [
+            "assignees",
+            "cycle",
+            "estimate_point",
+            "labels",
+            "milestone",
+            "modules",
+            "parent",
+            "project",
+            "state",
+            "type",
+        ]
+    ),
     "workspace_workflows_create": frozenset(["chain_states", "chain_transitions"]),
     "workspace_workflows_destroy": frozenset(["chain_states", "chain_transitions"]),
     "workspace_workflows_list": frozenset(["chain_states", "chain_transitions"]),
@@ -11926,7 +11982,6 @@ PAGINATION: dict[str, frozenset[str]] = {
     "work_item_type_properties_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_type_workflow_pins_create": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_type_workflow_pins_list": frozenset(["count", "offset", "paginate", "per_page"]),
-    "work_item_types_import": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_item_types_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_items_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "work_items_votes_list": frozenset(["count", "offset", "per_page"]),
@@ -15248,6 +15303,7 @@ ProjectPageCommentsCreateField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 ProjectPageCommentsDestroyField = Literal[
     "all",
@@ -15263,6 +15319,7 @@ ProjectPageCommentsDestroyField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 ProjectPageCommentsListField = Literal[
     "all",
@@ -15278,6 +15335,7 @@ ProjectPageCommentsListField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 ProjectPageCommentsPartialUpdateField = Literal[
     "all",
@@ -15293,6 +15351,7 @@ ProjectPageCommentsPartialUpdateField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 ProjectPageCommentsRetrieveField = Literal[
     "all",
@@ -15308,6 +15367,7 @@ ProjectPageCommentsRetrieveField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 ProjectPageTemplatesCreateField = Literal[
     "all",
@@ -20042,6 +20102,7 @@ WorkspacePageCommentsCreateField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 WorkspacePageCommentsDestroyField = Literal[
     "all",
@@ -20057,6 +20118,7 @@ WorkspacePageCommentsDestroyField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 WorkspacePageCommentsListField = Literal[
     "all",
@@ -20072,6 +20134,7 @@ WorkspacePageCommentsListField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 WorkspacePageCommentsPartialUpdateField = Literal[
     "all",
@@ -20087,6 +20150,7 @@ WorkspacePageCommentsPartialUpdateField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 WorkspacePageCommentsRetrieveField = Literal[
     "all",
@@ -20102,6 +20166,7 @@ WorkspacePageCommentsRetrieveField = Literal[
     "parent_id",
     "reference_stripped",
     "updated_at",
+    "updated_by_id",
 ]
 WorkspacePageTemplatesCreateField = Literal[
     "all",
@@ -20997,6 +21062,39 @@ WorkspaceWorkItemsListField = Literal[
     "updated_at",
     "updated_by_id",
 ]
+WorkspaceWorkItemsSearchField = Literal[
+    "all",
+    "archived_at",
+    "assignee_ids",
+    "completed_at",
+    "created_at",
+    "created_by_id",
+    "cycle_id",
+    "description_html",
+    "estimate_point_id",
+    "external_id",
+    "external_source",
+    "id",
+    "identifier",
+    "is_draft",
+    "label_ids",
+    "milestone_id",
+    "milestone_membership_id",
+    "module_ids",
+    "name",
+    "parent_id",
+    "point",
+    "priority",
+    "project_id",
+    "sequence_id",
+    "sort_order",
+    "start_date",
+    "state_id",
+    "target_date",
+    "type_id",
+    "updated_at",
+    "updated_by_id",
+]
 WorkspaceWorkflowActivitiesListField = Literal[
     "actor_id",
     "all",
@@ -21544,9 +21642,6 @@ WorkItemTypePropertiesListOrderBy = Literal[
 ]
 WorkItemTypeWorkflowPinsCreateOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 WorkItemTypeWorkflowPinsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
-WorkItemTypesImportOrderBy = Literal[
-    "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
-]
 WorkItemTypesListOrderBy = Literal[
     "-created_at", "-id", "-level", "-name", "created_at", "id", "level", "name"
 ]
@@ -22330,13 +22425,6 @@ class WorkItemRelationEntriesListFilters(TypedDict, total=False):
     direction: str
     related_work_item_id: str
     relation_definition_id: str
-
-
-class WorkItemTypesImportFilters(TypedDict, total=False):
-    external_id: str
-    external_source: str
-    name: str
-    search: str
 
 
 class WorkItemTypesListFilters(TypedDict, total=False):

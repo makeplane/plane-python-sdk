@@ -746,6 +746,7 @@ class SchemaPageComment(TypedDict, total=False):
     parent_id: str | None
     reference_stripped: str | None
     updated_at: str
+    updated_by_id: str | None
 
 
 class SchemaPageCommentOffsetPage(TypedDict, total=False):

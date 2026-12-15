@@ -2320,6 +2320,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -2361,6 +2362,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -2402,6 +2404,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -2463,6 +2466,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -2508,6 +2512,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -5526,6 +5531,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -5564,6 +5570,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -5602,6 +5609,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -5662,6 +5670,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
@@ -5701,6 +5710,7 @@ class Operations(V2Resource[BaseModel, BaseModel, BaseModel]):
                     "parent_id",
                     "reference_stripped",
                     "updated_at",
+                    "updated_by_id",
                 ]
             ]
             | None
