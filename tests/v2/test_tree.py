@@ -99,9 +99,9 @@ def test_locators_are_gone(config: Configuration) -> None:
 
 
 def test_namespace_exposes_exactly_the_expected_attributes(config: Configuration) -> None:
-    """The client exposes the resource tree and its supplemental operations namespace."""
+    """The v2 namespace exposes only the transport and resource tree."""
     v2 = V2Namespace(config)
-    assert set(vars(v2).keys()) == {"transport", "users", "user_assets", "workspaces", "operations"}
+    assert set(vars(v2).keys()) == {"transport", "users", "user_assets", "workspaces"}
 
 
 @responses.activate
