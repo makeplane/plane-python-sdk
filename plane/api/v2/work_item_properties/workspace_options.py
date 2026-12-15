@@ -101,7 +101,9 @@ class WorkspaceWorkItemPropertyOptions(
     def update(
         self, slug: str, property: str, option: str, data: UpdateWorkItemPropertyOption
     ) -> WorkItemPropertyOption:
-        return self._update(data, pk=option, slug=slug, property_id=property)
+        return self._update(
+            data, pk=option, slug=slug, property_id=property, nullable_fields=("color",)
+        )
 
     def delete(self, slug: str, property: str, option: str) -> None:
         return self._delete(pk=option, slug=slug, property_id=property)
