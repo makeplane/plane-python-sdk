@@ -168,3 +168,26 @@ def test_workspace_views_create_and_update_pass_expand(workspace_views: Workspac
 def test_workspace_views_create_rejects_unknown_expand(workspace_views: WorkspaceViews) -> None:
     with pytest.raises(ValueError, match="Unknown expand"):
         workspace_views.create("acme", CreateView(name="Mine"), expand=["bogus"])
+
+
+@responses.activate
+def test_view_mode_and_description_clear_use_one_sparse_patch(
+    workspace_views: WorkspaceViews,
+) -> None:
+    import json
+
+    responses.patch(
+        f"{BASE}/workspaces/acme/views/1/",
+        json={"id": "1", "description": "", "last_used_filter": "rich_filters", "is_locked": False},
+    )
+    view = workspace_views.update(
+        "acme", "1", UpdateView(description="", last_used_filter="rich_filters", is_locked=False)
+    )
+
+    assert view.last_used_filter == "rich_filters"
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {
+        "description": "",
+        "last_used_filter": "rich_filters",
+        "is_locked": False,
+    }

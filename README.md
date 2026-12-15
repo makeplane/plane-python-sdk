@@ -12,6 +12,39 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
+## Work-item relationships
+
+The released `relations` and `dependencies` resources keep their grouped
+responses (`WorkItemRelationList` and `WorkItemDependencyList`) and delete
+by related work-item ID.
+
+Use `relation_entries` for custom relation links identified by their own ID.
+Its `list` method returns a standard v2 page of `WorkItemRelationEntry` rows.
+Filter by `related_work_item_id`, `relation_definition_id`, and `direction`
+to find a link, then pass its `id` to `retrieve` or `delete`. Create with
+`direction="outward"` or `direction="inward"` and the definition ID to get
+the confirmed entry rows.
+
+## Other API v2 changes
+
+- The minimum supported Pydantic version is 2.5.
+- `UpdateWorkspaceMember` requires `role_id`. It no longer accepts `role`.
+- `WorkItemTemplateData` rejects unknown fields.
+- `WorkItemAttachmentUploadResult.upload_data` is a `WorkItemAttachmentPresignedPost`. Read `upload_data["url"]` and `upload_data["fields"]` by key.
+- `CustomerProperty.options` contains `CustomerPropertyOption` models.
+- `CustomerWorkItemManageResponse` requires both `added` and `removed` in the response.
+- V2 members expose the role slug and role ID.
+- For project and workspace work-item types, `properties.link()` replaces the v0.3.3
+  `property_ids=` keyword with `add=` and `remove=`. For example, use
+  `properties.link(..., add=["p1"], remove=["p2"])`. The result reports changed IDs
+  as `{"added": ["p1"], "removed": ["p2"]}`. In v0.3.3, `{"properties": ["p1"]}`
+  represented the full linked-property list. The new contract requires the first Plane
+  release containing [plane-ee#12351](https://github.com/makeplane/plane-ee/pull/12351)
+  and is incompatible with the property-link request format on Plane v4.1.4.
+- Resolve types and workspace members through their filtered lists. Use standard resource
+  methods for customer changes, attached properties, and workflow state rows.
+- V1 models and clients keep their existing contracts.
+
 ## Breaking Changes (v0.2.0 vs v0.1.x)
 
 This SDK (v0.2.0) replaces the v0.1.x OpenAPI-generated client and introduces intentional breaking changes for a cleaner, type-safe developer experience.
@@ -1623,7 +1656,7 @@ print(f"Attachment ID: {attachment.id}")
 
 - Python 3.10+
 - requests >= 2.31.0
-- pydantic >= 2.4.0
+- pydantic >= 2.5.0
 
 ## Development
 

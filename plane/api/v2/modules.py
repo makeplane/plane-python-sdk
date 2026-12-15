@@ -1,6 +1,4 @@
-"""Project modules (api_v2). Module membership (`member_ids`) is read-only:
-the golden's `ModuleWriteRequest` has no writable member field; work item
-membership is the `.work_items` bridge (`add`/`remove`).
+"""Project modules with writable member IDs and a work-item membership bridge.
 
 A fetched row (`retrieve`/`create`, and every row in a `list` page) comes back as a
 `LoadedModule`: it carries the row's data and can reach `.work_items.add(...)`
@@ -50,6 +48,27 @@ class ModuleWorkItems(
         "bridge": "modules_work_items_manage",
     }
 
+    def manage(
+        self,
+        slug: str,
+        project: str,
+        module: str,
+        *,
+        add: Sequence[str] = (),
+        remove: Sequence[str] = (),
+    ) -> ModuleWorkItemManageResponse:
+        """Change both sides in one POST, at most 100 IDs per side. Remove wins for overlaps."""
+        if not add and not remove:
+            raise ValueError("Provide at least one work item to add or remove.")
+        return self._custom_action(
+            "bridge",
+            model=ModuleWorkItemManageResponse,
+            data=ModuleWorkItemManageRequest(add=builtins.list(add), remove=builtins.list(remove)),
+            slug=slug,
+            project_id=project,
+            module_id=module,
+        )
+
     def add(
         self, slug: str, project: str, module: str, work_item_ids: Sequence[str]
     ) -> builtins.list[str]:
@@ -81,6 +100,8 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
         "update": "modules_partial_update",
         "upsert": "modules_upsert",
         "delete": "modules_destroy",
+        "archive": "modules_archive",
+        "unarchive": "modules_unarchive",
         "bulk_create": "modules_bulk_create",
         "bulk_update": "modules_bulk_update",
         "bulk_delete": "modules_bulk_delete",
@@ -206,6 +227,14 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
 
     def delete(self, slug: str, project: str, module: str) -> None:
         return self._delete(pk=module, slug=slug, project_id=project)
+
+    def archive(self, slug: str, project: str, module: str) -> None:
+        """Archive a completed or cancelled module, or leave an archived module unchanged."""
+        return self._void_action("archive", pk=module, slug=slug, project_id=project)
+
+    def unarchive(self, slug: str, project: str, module: str) -> None:
+        """Clear the archive date without changing work-item links."""
+        return self._void_action("unarchive", pk=module, slug=slug, project_id=project)
 
     def upsert(
         self,

@@ -34,6 +34,7 @@ class Loaded:
         ids: tuple[Any, ...],
         fields: Sequence[str] | str | None = None,
         names: tuple[str, ...] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> Any:
         # Presence is what the *server returned*, never what the caller asked for.
         # The API defers fields on collection reads even when no `fields=` was passed,
@@ -50,9 +51,10 @@ class Loaded:
                 requested = {part.strip() for part in fields.split(",") if part.strip()}
             else:
                 requested = set(fields)
-            # A caller that asked for fewer fields than the server sent still sees only
-            # what it asked for; `id` is always available.
-            returned &= requested | {"id"}
+            # Expansions are additive to the sparse field selection.
+            if "all" not in requested:
+                expanded = expand.split(",") if isinstance(expand, str) else (expand or ())
+                returned &= requested | {name.strip() for name in expanded} | {"id"}
         # Read values straight off `row` rather than `row.model_dump()`: a dump
         # recursively flattens nested models (e.g. `Estimate.points:
         # list[EstimatePoint]`) into plain dicts, and `model_construct` below does
@@ -232,7 +234,11 @@ class LoadsNavigableRows(Generic[TLoaded]):
         return row.id
 
     def _load(
-        self, row: BaseModel, *parent_ids: Any, fields: Sequence[str] | None = None
+        self,
+        row: BaseModel,
+        *parent_ids: Any,
+        fields: Sequence[str] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> TLoaded:
         """A fetched row in its `Loaded` form: the row's own data plus the path ids its
         children need. `parent_ids` are this resource's own leading path ids in URL
@@ -249,17 +255,22 @@ class LoadsNavigableRows(Generic[TLoaded]):
             ids=(*parent_ids, self._row_id(row)),
             names=self.loaded_names,
             fields=fields,
+            expand=expand,
         )
         # A loaded row reaches its children through the resource that fetched it.
         object.__setattr__(loaded, "_resources", self)
         return cast("TLoaded", loaded)
 
     def _load_page(
-        self, page: Page[Any], *parent_ids: Any, fields: Sequence[str] | None = None
+        self,
+        page: Page[Any],
+        *parent_ids: Any,
+        fields: Sequence[str] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> Page[TLoaded]:
         """`_load` across a page, keeping whichever envelope (offset or cursor) came
         back and whatever paging state it carries."""
-        rows = [self._load(row, *parent_ids, fields=fields) for row in page.data]
+        rows = [self._load(row, *parent_ids, fields=fields, expand=expand) for row in page.data]
         return cast("Page[TLoaded]", page.model_copy(update={"data": rows}))
 
 

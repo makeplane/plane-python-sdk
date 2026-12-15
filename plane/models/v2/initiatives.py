@@ -28,6 +28,9 @@ class Initiative(BaseModel):
     archived_at: datetime | None = None
     created_at: datetime | None = None
     created_by_id: str | None = None
+    updated_at: datetime | None = None
+    updated_by_id: str | None = None
+    workspace_id: str | None = None
 
 
 class CreateInitiative(BaseModel):
@@ -112,8 +115,7 @@ class InitiativeChildManageRequest(BaseModel):
 
 
 class InitiativeChildManageResponse(BaseModel):
-    """The ids actually added/removed by an initiative membership bridge
-    (`InitiativeLabels`, `InitiativeProjects`, `InitiativeWorkItems`)."""
+    """Confirmed linked IDs (including existing links), and IDs actually removed."""
 
     model_config = ConfigDict(extra="allow")
 

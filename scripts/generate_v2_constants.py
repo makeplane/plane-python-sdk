@@ -74,7 +74,12 @@ def _filters_typeddicts(operations: dict[str, list[dict[str, Any]]]) -> str:
             name = parameter.get("name")
             if parameter.get("in") != "query" or name in _RESERVED_QUERY_PARAMS:
                 continue
-            hint = _filter_hint(parameter.get("schema", {}))
+            schema = parameter.get("schema", {})
+            hint = _filter_hint(schema)
+            # Expose the cycle status choice statically without tightening existing filter types.
+            if (operation_id, name) == ("cycles_list", "status") and schema.get("enum"):
+                values = ", ".join(json.dumps(value) for value in sorted(schema["enum"]))
+                hint = f"Literal[{values}]"
             entries.append(f"    {name}: {hint}")
         if not entries:
             continue

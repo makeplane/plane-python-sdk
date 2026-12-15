@@ -8,7 +8,12 @@ from collections.abc import Iterator, Mapping, Sequence
 from typing_extensions import Unpack
 
 from ....models.v2.common import BulkWriteResponse
-from ....models.v2.estimates import CreateEstimatePoint, EstimatePoint, UpdateEstimatePoint
+from ....models.v2.estimates import (
+    CreateEstimatePoint,
+    EstimatePoint,
+    EstimatePointBulkCreateResponse,
+    UpdateEstimatePoint,
+)
 from .._generated.constants import (
     EstimatePointsCreateField,
     EstimatePointsListField,
@@ -186,14 +191,15 @@ class EstimatePoints(V2Resource[EstimatePoint, CreateEstimatePoint, UpdateEstima
         items: builtins.list[CreateEstimatePoint],
         *,
         all_or_none: bool = False,
-    ) -> BulkWriteResponse:
-        return self._bulk_create(
+    ) -> EstimatePointBulkCreateResponse:
+        response = self._bulk_create(
             items,
             all_or_none=all_or_none,
             slug=slug,
             project_id=project,
             estimate_id=estimate,
         )
+        return EstimatePointBulkCreateResponse.model_validate(response.model_dump())
 
     def bulk_update(
         self,

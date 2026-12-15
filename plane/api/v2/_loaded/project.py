@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-from ....models.v2.projects import Project
+from ....models.v2.projects import Project, ProjectSettings
 from .._kernel.loaded import Loaded, Owned, bind2
 
 if TYPE_CHECKING:
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ..members import ProjectMembers
     from ..milestones import Milestones
     from ..modules import Modules
+    from ..page_templates import ProjectPageTemplates
     from ..pages import ProjectPages
     from ..permissions import ProjectPermissions
     from ..projects import Projects
@@ -162,6 +163,14 @@ if TYPE_CHECKING:
     class _OwnedProjectPermissions(Owned["ProjectPermissions"]):
         me = staticmethod(bind2(ProjectPermissions.me))
 
+    class _OwnedProjectPageTemplates(Owned["ProjectPageTemplates"]):
+        list = staticmethod(bind2(ProjectPageTemplates.list))
+        iterate = staticmethod(bind2(ProjectPageTemplates.iterate))
+        retrieve = staticmethod(bind2(ProjectPageTemplates.retrieve))
+        create = staticmethod(bind2(ProjectPageTemplates.create))
+        update = staticmethod(bind2(ProjectPageTemplates.update))
+        delete = staticmethod(bind2(ProjectPageTemplates.delete))
+
     class _OwnedProjectWorkItemTemplates(Owned["ProjectWorkItemTemplates"]):
         list = staticmethod(bind2(ProjectWorkItemTemplates.list))
         iterate = staticmethod(bind2(ProjectWorkItemTemplates.iterate))
@@ -300,6 +309,13 @@ class LoadedProject(Loaded, Project):
         )
 
     @property
+    def page_templates(self) -> _OwnedProjectPageTemplates:
+        return cast(
+            "_OwnedProjectPageTemplates",
+            Owned(self._resources.page_templates, self._ids, self._id_names),
+        )
+
+    @property
     def work_item_templates(self) -> _OwnedProjectWorkItemTemplates:
         return cast(
             "_OwnedProjectWorkItemTemplates",
@@ -340,3 +356,7 @@ class LoadedProject(Loaded, Project):
     @property
     def workflows(self) -> _OwnedWorkflows:
         return cast("_OwnedWorkflows", Owned(self._resources.workflows, self._ids, self._id_names))
+
+
+class LoadedProjectSettings(LoadedProject, ProjectSettings):
+    """The result of an atomic settings update, with project navigation."""

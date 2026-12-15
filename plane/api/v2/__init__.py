@@ -32,7 +32,7 @@ from ._loaded.estimate import LoadedEstimate
 from ._loaded.initiative import LoadedInitiative
 from ._loaded.milestone import LoadedMilestone
 from ._loaded.module import LoadedModule
-from ._loaded.project import LoadedProject
+from ._loaded.project import LoadedProject, LoadedProjectSettings
 from ._loaded.release import LoadedRelease
 from ._loaded.webhook import LoadedWebhook
 from ._loaded.work_item import LoadedWorkItem
@@ -60,6 +60,7 @@ from .labels import Labels
 from .members import ProjectMembers, WorkspaceMembers
 from .milestones import Milestones
 from .modules import Modules
+from .page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from .pages import ProjectPages, WikiPages
 from .permission_schemes import PermissionSchemes
 from .permissions import ProjectPermissions, WorkspacePermissions
@@ -125,6 +126,7 @@ __all__ = [
     "LoadedMilestone",
     "LoadedModule",
     "LoadedProject",
+    "LoadedProjectSettings",
     "LoadedProjectAutomation",
     "LoadedRelease",
     "LoadedWebhook",
@@ -167,6 +169,8 @@ __all__ = [
     "WorkItemProperties",
     "WorkItemRelationDefinitions",
     "WorkItems",
+    "ProjectPageTemplates",
+    "WorkspacePageTemplates",
     "ProjectWorkItemTemplates",
     "WorkspaceWorkItemTemplates",
     "WorkItemTypes",

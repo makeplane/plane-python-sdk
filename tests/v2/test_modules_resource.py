@@ -2,6 +2,7 @@
 (`add`/`remove`)."""
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -75,6 +76,26 @@ def test_list_per_page_and_offset_reach_the_query_string(modules: Modules) -> No
     request_url = responses.calls[0].request.url
     assert "per_page=10" in request_url
     assert "offset=20" in request_url
+
+
+@responses.activate
+def test_archived_module_projection_reaches_the_wire(modules: Modules) -> None:
+    responses.get(
+        f"{BASE}/",
+        json={"data": [{"id": "module", "completed_issues": 2}], "pagination": {"style": "offset"}},
+    )
+
+    fields = ["id", "description_html", "updated_at", "updated_by_id", "completed_issues"]
+    page = modules.list("acme", "ENG", fields=fields, is_archived=True, order_by="-updated_at")
+
+    assert len(responses.calls) == 1
+    query = parse_qs(urlsplit(responses.calls[0].request.url).query)
+    assert query == {
+        "fields": [",".join(fields)],
+        "is_archived": ["True"],
+        "order_by": ["-updated_at"],
+    }
+    assert page.data[0].model_dump()["completed_issues"] == 2
 
 
 @responses.activate
@@ -234,3 +255,28 @@ def test_work_items_bridge_rejects_empty_or_oversized_ids(modules: Modules) -> N
         modules.work_items.remove("acme", "ENG", "mod-1", [f"wi-{i}" for i in range(101)])
 
     assert len(responses.calls) == 0
+
+
+@responses.activate
+def test_manage_membership_combines_both_sides(modules: Modules) -> None:
+    url = (
+        modules.transport.config.api_root
+        + "/api/v2/workspaces/acme/projects/p1/modules/m1/work-items/"
+    )
+    responses.post(url, json={"added": ["a"], "removed": ["b"]})
+    result = modules.work_items.manage("acme", "p1", "m1", add=["a", "b"], remove=["b"])
+    assert (result.added, result.removed) == (["a"], ["b"])
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"add": ["a", "b"], "remove": ["b"]}
+
+
+@responses.activate
+def test_archive_verbs_use_post(modules: Modules) -> None:
+    base = modules.transport.config.api_root + "/api/v2/workspaces/acme/projects/p1/modules/m1/"
+    for verb in ("archive", "unarchive"):
+        responses.post(base + verb + "/", status=204)
+        assert getattr(modules, verb)("acme", "p1", "m1") is None
+    assert [call.request.url for call in responses.calls] == [
+        base + "archive/",
+        base + "unarchive/",
+    ]

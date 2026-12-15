@@ -12,6 +12,8 @@ class State(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
+    workspace_id: str | None = None
+    project_id: str | None = None
     name: str | None = None
     color: str | None = None
     description: str | None = None
@@ -53,3 +55,28 @@ class UpdateState(BaseModel):
     sequence: float | None = None
     external_id: str | None = None
     external_source: str | None = None
+
+
+WorkspaceStateGroup = Literal["backlog", "unstarted", "started", "completed", "cancelled"]
+
+
+class UpdateWorkspaceState(BaseModel):
+    """PATCH body for a governed workspace catalog state."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    name: str | None = None
+    color: str | None = None
+    description: str | None = None
+    group: WorkspaceStateGroup | None = None
+    sequence: float | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+
+
+class CreateWorkspaceState(UpdateWorkspaceState):
+    """POST body for a governed workspace catalog state."""
+
+    name: str
+    color: str
+    group: WorkspaceStateGroup
