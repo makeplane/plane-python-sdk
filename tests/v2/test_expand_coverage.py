@@ -35,6 +35,7 @@ from pydantic import BaseModel
 from plane.api.v2._generated.constants import EXPAND
 from plane.api.v2._kernel.loaded import LoadsNavigableRows
 from plane.api.v2._kernel.transport import V2Transport
+from plane.api.v2.estimates import Estimates
 from plane.config import Configuration
 from tests.v2.tree_walk import migrated_resource_classes, public_methods
 
@@ -152,3 +153,15 @@ def test_an_expanded_column_survives_sparse_fields(
 
     # Dumped, not read as attributes: `project.states` is navigation, not the expansion.
     assert set(result.model_dump()) == {"id", *relations}
+
+
+def test_an_expanded_object_is_read_from_a_sparse_row(
+    config: Configuration, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    row = {"id": "e1", "points": [{"id": "p1", "value": "5"}]}
+    transport = V2Transport(config)
+    monkeypatch.setattr(transport, "request", lambda *_, **__: row)
+    estimate = Estimates(transport).retrieve(
+        "acme", "ENG", "e1", fields=("id",), expand=("points",)
+    )
+    assert [(point.id, point.value) for point in estimate.points] == [("p1", "5")]

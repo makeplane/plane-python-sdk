@@ -62,3 +62,12 @@ def test_update_sends_null_only_for_the_field_the_caller_cleared(
     responses.patch(re.compile(r".*/row/$"), json={"id": "row", "name": "Row"})
     resource(V2Transport(config)).update(*ids, model(**{field: None}))
     assert json.loads(responses.calls[0].request.body) == {field: None}
+
+
+@responses.activate
+def test_a_none_that_the_api_refuses_stays_out_next_to_one_that_clears(config):
+    responses.patch(re.compile(r".*/row/$"), json={"id": "row", "name": "Row"})
+    Customers(V2Transport(config)).update(
+        "acme", "row", UpdateCustomer(name="Row", email=None, employees=None)
+    )
+    assert json.loads(responses.calls[0].request.body) == {"name": "Row", "employees": None}
