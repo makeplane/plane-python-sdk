@@ -64,6 +64,18 @@ def test_update_sends_null_only_for_the_field_the_caller_cleared(
     assert json.loads(responses.calls[0].request.body) == {field: None}
 
 
+@pytest.mark.parametrize(
+    ("resource", "model", "ids"),
+    [pytest.param(*case[:3], id=case[0].__name__) for case in CLEARABLE],
+)
+@responses.activate
+def test_a_field_that_the_caller_left_out_is_not_sent(config, resource, model, ids):
+    responses.patch(re.compile(r".*/row/$"), json={"id": "row", "name": "Row"})
+    name = "title" if model is UpdateMilestone else "name"
+    resource(V2Transport(config)).update(*ids, model(**{name: "Renamed"}))
+    assert json.loads(responses.calls[0].request.body) == {name: "Renamed"}
+
+
 @responses.activate
 def test_a_none_outside_the_list_stays_out_next_to_one_that_clears(config):
     responses.patch(re.compile(r".*/row/$"), json={"id": "row", "name": "Row"})
