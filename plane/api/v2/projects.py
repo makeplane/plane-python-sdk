@@ -154,7 +154,7 @@ class Projects(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -181,7 +181,7 @@ class Projects(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -195,7 +195,7 @@ class Projects(
         (e.g. `"ENG"`) -- api_v2's flagship readable-identifier resource: no
         separate lookup is needed to go from a known key to a UUID."""
         row = self._retrieve(pk=project, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedProject:
         """The one project with this name; raises if none or several match.
@@ -214,7 +214,7 @@ class Projects(
         expand: Sequence[str] | None = None,
     ) -> LoadedProject:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -226,8 +226,20 @@ class Projects(
         expand: Sequence[str] | None = None,
     ) -> LoadedProject:
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`)."""
-        row = self._update(data, pk=project, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._update(
+            data,
+            pk=project,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=(
+                "project_lead_id",
+                "default_assignee_id",
+                "estimate_id",
+                "start_date",
+                "target_date",
+            ),
+            slug=slug,
+        )
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update_settings(
         self, slug: str, project: str, data: UpdateProjectSettings
@@ -258,7 +270,7 @@ class Projects(
     ) -> LoadedProject:
         """Reconciles on (external_source, external_id) when both are set."""
         row = self._upsert(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def bulk_create(
         self,

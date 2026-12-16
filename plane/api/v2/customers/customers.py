@@ -140,7 +140,9 @@ class Customers(
         *,
         fields: Sequence[CustomersPartialUpdateField] | None = None,
     ) -> LoadedCustomer:
-        row = self._update(data, pk=customer, params={"fields": fields}, slug=slug)
+        row = self._update(
+            data, pk=customer, params={"fields": fields}, nullable_fields=("employees",), slug=slug
+        )
         return self._load(row, slug, fields=fields)
 
     def delete(self, slug: str, customer: str) -> None:

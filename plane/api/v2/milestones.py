@@ -216,7 +216,12 @@ class Milestones(
         fields: Sequence[MilestonesPartialUpdateField] | None = None,
     ) -> LoadedMilestone:
         row = self._update(
-            data, pk=milestone, params={"fields": fields}, slug=slug, project_id=project
+            data,
+            pk=milestone,
+            params={"fields": fields},
+            nullable_fields=("target_date",),
+            slug=slug,
+            project_id=project,
         )
         return self._load(row, slug, project, fields=fields)
 

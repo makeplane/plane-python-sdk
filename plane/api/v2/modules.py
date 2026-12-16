@@ -142,7 +142,7 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        return self._load_page(page, slug, project, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -171,7 +171,7 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (self._load(row, slug, project, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -185,7 +185,7 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
         row = self._retrieve(
             pk=module, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedModule:
         """The one module with this name; raises if none or several match."""
@@ -204,7 +204,7 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
         row = self._create(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def update(
         self,
@@ -220,10 +220,11 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
             data,
             pk=module,
             params={"fields": fields, "expand": expand},
+            nullable_fields=("lead_id", "start_date", "target_date"),
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def delete(self, slug: str, project: str, module: str) -> None:
         return self._delete(pk=module, slug=slug, project_id=project)
@@ -249,7 +250,7 @@ class Modules(V2Resource[Module, CreateModule, UpdateModule], LoadsNavigableRows
         row = self._upsert(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def bulk_create(
         self,

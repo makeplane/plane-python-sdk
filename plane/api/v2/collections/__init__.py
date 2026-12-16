@@ -78,7 +78,7 @@ class Collections(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -105,7 +105,7 @@ class Collections(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -116,7 +116,7 @@ class Collections(
         expand: Sequence[str] | None = None,
     ) -> LoadedCollection:
         row = self._retrieve(pk=collection, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedCollection:
         """The one collection with this name; raises if none or several match.
@@ -148,7 +148,7 @@ class Collections(
         expand: Sequence[str] | None = None,
     ) -> LoadedCollection:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -162,7 +162,7 @@ class Collections(
         row = self._update(
             data, pk=collection, params={"fields": fields, "expand": expand}, slug=slug
         )
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, collection: str, *, archive_pages: bool | None = None) -> None:
         """Delete a collection, optionally keeping pages in a public collection unarchived."""

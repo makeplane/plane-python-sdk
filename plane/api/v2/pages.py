@@ -158,6 +158,7 @@ class ProjectPages(V2Resource[PageModel, CreatePage, UpdatePage]):
             data,
             pk=page,
             params={"fields": fields, "expand": expand},
+            nullable_fields=("parent_id",),
             slug=slug,
             project_id=project,
         )
@@ -317,7 +318,13 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage]):
         fields: Sequence[WorkspacePagesPartialUpdateField] | None = None,
         expand: Sequence[str] | None = None,
     ) -> PageModel:
-        return self._update(data, pk=page, params={"fields": fields, "expand": expand}, slug=slug)
+        return self._update(
+            data,
+            pk=page,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("parent_id",),
+            slug=slug,
+        )
 
     def archive(self, slug: str, page: str) -> None:
         """Archive the page and its descendants."""

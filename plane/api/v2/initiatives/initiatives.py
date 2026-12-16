@@ -83,7 +83,7 @@ class Initiatives(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -110,7 +110,7 @@ class Initiatives(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -121,7 +121,7 @@ class Initiatives(
         expand: Sequence[str] | None = None,
     ) -> LoadedInitiative:
         row = self._retrieve(pk=initiative, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedInitiative:
         """The one initiative with this name; raises if none or several match."""
@@ -137,7 +137,7 @@ class Initiatives(
         expand: Sequence[str] | None = None,
     ) -> LoadedInitiative:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -149,9 +149,13 @@ class Initiatives(
         expand: Sequence[str] | None = None,
     ) -> LoadedInitiative:
         row = self._update(
-            data, pk=initiative, params={"fields": fields, "expand": expand}, slug=slug
+            data,
+            pk=initiative,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("start_date", "end_date", "lead_id"),
+            slug=slug,
         )
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, initiative: str) -> None:
         return self._delete(pk=initiative, slug=slug)

@@ -190,7 +190,11 @@ class Teamspaces(V2Resource[Teamspace, CreateTeamspace, UpdateTeamspace]):
         expand: Sequence[str] | None = None,
     ) -> Teamspace:
         return self._update(
-            data, pk=teamspace, params={"fields": fields, "expand": expand}, slug=slug
+            data,
+            pk=teamspace,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("lead_id",),
+            slug=slug,
         )
 
     def delete(self, slug: str, teamspace: str) -> None:

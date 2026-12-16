@@ -29,7 +29,13 @@ from __future__ import annotations
 
 import inspect
 
+import pytest
+from pydantic import BaseModel
+
 from plane.api.v2._generated.constants import EXPAND
+from plane.api.v2._kernel.loaded import LoadsNavigableRows
+from plane.api.v2._kernel.transport import V2Transport
+from plane.config import Configuration
 from tests.v2.tree_walk import migrated_resource_classes, public_methods
 
 ACTION_ALIASES = {"iterate": "list"}
@@ -60,6 +66,10 @@ def _expandable_methods() -> list[tuple[type, str, str, tuple[str, ...]]]:
 EXPANDABLE = _expandable_methods()
 
 
+class EmptyBody(BaseModel):
+    """Stands in for any write body: only the response is under test."""
+
+
 def test_the_sweep_actually_finds_methods_to_check() -> None:
     """A floor, not a pin: if the derivation or the `operations` lookup breaks, the
     sweep below would pass by checking nothing."""
@@ -72,7 +82,7 @@ def test_the_sweep_actually_finds_methods_to_check() -> None:
 
 def test_every_method_whose_operation_offers_expand_exposes_it() -> None:
     missing = [
-        f"{resource_class.__name__}.{name}() -- {operation_id} expands " f"{', '.join(relations)}"
+        f"{resource_class.__name__}.{name}() -- {operation_id} expands {', '.join(relations)}"
         for resource_class, name, operation_id, relations in EXPANDABLE
         if "expand" not in inspect.signature(getattr(resource_class, name)).parameters
     ]
@@ -104,3 +114,41 @@ def test_expand_is_keyword_only_and_passed_through_params() -> None:
             )
 
     assert offenders == [], offenders
+
+
+@pytest.mark.parametrize(
+    ("resource_class", "name", "relations"),
+    [
+        pytest.param(resource_class, name, relations, id=f"{resource_class.__name__}.{name}")
+        for resource_class, name, _, relations in EXPANDABLE
+        if issubclass(resource_class, LoadsNavigableRows)
+    ],
+)
+def test_an_expanded_column_survives_sparse_fields(
+    config: Configuration,
+    monkeypatch: pytest.MonkeyPatch,
+    resource_class: type,
+    name: str,
+    relations: tuple[str, ...],
+) -> None:
+    """The server adds an expansion to a sparse row, so the loaded row keeps it too."""
+    row = {"id": "row-1", "name": "Row", **dict.fromkeys(relations)}
+    page = {"data": [row], "pagination": {"style": "offset"}}
+    answer = {"list": page, "iterate": page, "import_types": [row]}.get(name, row)
+    transport = V2Transport(config)
+    monkeypatch.setattr(transport, "request", lambda *_, **__: answer)
+    method = getattr(resource_class(transport), name)
+    required = {
+        key: EmptyBody() if key == "data" else "x"
+        for key, parameter in inspect.signature(method).parameters.items()
+        if parameter.default is parameter.empty and parameter.kind is not parameter.VAR_KEYWORD
+    }
+
+    result = method(**required, fields=("id",), expand=relations)
+    if name == "list":
+        result = result.data[0]
+    elif name in ("iterate", "import_types"):
+        result = next(iter(result))
+
+    # Dumped, not read as attributes: `project.states` is navigation, not the expansion.
+    assert set(result.model_dump()) == {"id", *relations}
