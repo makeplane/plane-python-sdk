@@ -15,6 +15,7 @@ from .._kernel.loaded import Loaded, Owned, bind1
 
 if TYPE_CHECKING:
     from ..agent_runs import AgentRuns, WorkspaceAgentRunActivities
+    from ..agents import Agents
     from ..artifacts import Artifacts
     from ..assets import WorkspaceAssets
     from ..audit_logs import AuditLogs
@@ -91,6 +92,14 @@ if TYPE_CHECKING:
     class _OwnedWorkspaceAgentRunActivities(Owned["WorkspaceAgentRunActivities"]):
         list = staticmethod(bind1(WorkspaceAgentRunActivities.list))
         iterate = staticmethod(bind1(WorkspaceAgentRunActivities.iterate))
+
+    class _OwnedAgents(Owned["Agents"]):
+        list = staticmethod(bind1(Agents.list))
+        iterate = staticmethod(bind1(Agents.iterate))
+        retrieve = staticmethod(bind1(Agents.retrieve))
+        find_by_name = staticmethod(bind1(Agents.find_by_name))
+        create = staticmethod(bind1(Agents.create))
+        update = staticmethod(bind1(Agents.update))
 
     class _OwnedWorkspaceFeatures(Owned["WorkspaceFeatures"]):
         retrieve = staticmethod(bind1(WorkspaceFeatures.retrieve))
@@ -378,6 +387,13 @@ class LoadedWorkspace(Loaded, Workspace):
         return cast(
             "_OwnedWorkspaceAgentRunActivities",
             Owned(self._resources.agent_run_activities, self._ids, self._id_names),
+        )
+
+    @property
+    def agents(self) -> _OwnedAgents:
+        return cast(
+            "_OwnedAgents",
+            Owned(self._resources.agents, self._ids, self._id_names),
         )
 
     @property

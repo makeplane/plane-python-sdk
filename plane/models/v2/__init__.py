@@ -10,6 +10,16 @@ from .agent_runs import (
     CreateAgentRunActivity,
     UpdateAgentRun,
 )
+from .agents import (
+    Agent,
+    AgentResource,
+    AgentResourceInput,
+    AgentTrigger,
+    AgentTriggerInput,
+    CreateAgent,
+    McpCredUsageType,
+    UpdateAgent,
+)
 from .artifacts import (
     Artifact,
     ArtifactDetail,
@@ -372,6 +382,14 @@ __all__ = [
     "CreateAgentRun",
     "CreateAgentRunActivity",
     "UpdateAgentRun",
+    "Agent",
+    "AgentResource",
+    "AgentResourceInput",
+    "AgentTrigger",
+    "AgentTriggerInput",
+    "CreateAgent",
+    "McpCredUsageType",
+    "UpdateAgent",
     "Access",
     "ActorType",
     "Artifact",
