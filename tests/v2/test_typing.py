@@ -175,3 +175,16 @@ def test_misspelled_method_on_a_loaded_cycles_child_is_a_type_error(tmp_path) ->
 
     assert result.returncode != 0
     assert 'has no attribute "ad"' in result.stdout, result.stdout
+
+
+def test_loaded_milestone_and_workspace_expose_new_methods(tmp_path) -> None:
+    result = _mypy(
+        tmp_path,
+        _SETUP + """
+workspace = v2.workspaces.retrieve("acme")
+milestone = v2.workspaces.projects.milestones.retrieve("acme", "ENG", "m")
+milestone.work_items.manage(add=["item"])
+workspace.work_items.count()
+""",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

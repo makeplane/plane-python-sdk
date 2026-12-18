@@ -18,10 +18,16 @@ if TYPE_CHECKING:
     class _OwnedCollectionMembers(Owned["CollectionMembers"]):
         list = staticmethod(bind2(CollectionMembers.list))
         add = staticmethod(bind2(CollectionMembers.add))
+        create = staticmethod(bind2(CollectionMembers.create))
+        update = staticmethod(bind2(CollectionMembers.update))
+        remove_membership = staticmethod(bind2(CollectionMembers.remove_membership))
         remove = staticmethod(bind2(CollectionMembers.remove))
 
     class _OwnedCollectionPages(Owned["CollectionPages"]):
+        list = staticmethod(bind2(CollectionPages.list))
         add = staticmethod(bind2(CollectionPages.add))
+        manage = staticmethod(bind2(CollectionPages.manage))
+        update = staticmethod(bind2(CollectionPages.update))
         remove = staticmethod(bind2(CollectionPages.remove))
         search = staticmethod(bind2(CollectionPages.search))
 

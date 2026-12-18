@@ -10,12 +10,20 @@ from collections.abc import Iterator, Sequence
 
 from typing_extensions import Unpack
 
-from ....models.v2.work_items import CreateWorkItem, UpdateWorkItem, WorkItem
+from ....models.v2.work_items import (
+    CreateWorkItem,
+    UpdateWorkItem,
+    WorkItem,
+    WorkItemSearchResponse,
+)
+from ....models.work_items import WorkItemGroupedCountResponse
 from .._generated.constants import (
     WorkItemsRetrieveByIdentifierField,
+    WorkspaceWorkItemsCountFilters,
     WorkspaceWorkItemsListField,
     WorkspaceWorkItemsListFilters,
     WorkspaceWorkItemsListOrderBy,
+    WorkspaceWorkItemsSearchField,
 )
 from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
@@ -54,10 +62,16 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
     """
 
     path = "/workspaces/{slug}/work-items/"
-    extra_paths = {"retrieve_by_identifier": "/workspaces/{slug}/work-items/{identifier}/"}
+    extra_paths = {
+        "count": "/workspaces/{slug}/work-items/count/",
+        "search": "/workspaces/{slug}/work-items/search/",
+        "retrieve_by_identifier": "/workspaces/{slug}/work-items/{identifier}/",
+    }
     model = WorkItem
     operations = {
         "list": "workspace_work_items_list",
+        "count": "workspace_work_items_count",
+        "search": "workspace_work_items_search",
         "retrieve_by_identifier": "work_items_retrieve_by_identifier",
     }
 
@@ -121,6 +135,55 @@ class WorkspaceWorkItems(V2Resource[WorkItem, CreateWorkItem, UpdateWorkItem]):
             },
             slug=slug,
         )
+
+    def count(
+        self,
+        slug: str,
+        **filters: Unpack[WorkspaceWorkItemsCountFilters],
+    ) -> WorkItemGroupedCountResponse:
+        """Count matching items."""
+        response = self.transport.request(
+            "GET",
+            self.url_for("count", slug=slug),
+            params=self._query(filters, action="count"),
+        )
+        return WorkItemGroupedCountResponse.model_validate(response)
+
+    def search(
+        self,
+        slug: str,
+        query: str | None = None,
+        *,
+        filters: dict[str, object] | None = None,
+        pql: str | None = None,
+        project_id: str | None = None,
+        limit: int = 10,
+        fields: Sequence[WorkspaceWorkItemsSearchField] | None = None,
+        expand: Sequence[str] | None = None,
+    ) -> WorkItemSearchResponse:
+        """Search visible work items, optionally narrowed by rich filters, PQL or project.
+
+        The engine sets the order. The result includes up to 100 standard work-item
+        rows and indicates whether additional rows match.
+        """
+        body = {
+            key: value
+            for key, value in {
+                "query": query,
+                "filters": filters,
+                "pql": pql,
+                "project_id": project_id,
+                "limit": limit,
+            }.items()
+            if value is not None
+        }
+        payload = self.transport.request(
+            "POST",
+            self.url_for("search", slug=slug),
+            params=self._query({"fields": fields, "expand": expand}, action="search"),
+            json=body,
+        )
+        return WorkItemSearchResponse.model_validate(payload)
 
     def retrieve_by_identifier(
         self,

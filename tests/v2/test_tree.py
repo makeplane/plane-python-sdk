@@ -49,9 +49,11 @@ from plane.api.v2.labels import Labels
 from plane.api.v2.members import ProjectMembers, WorkspaceMembers
 from plane.api.v2.milestones import Milestones, MilestoneWorkItems
 from plane.api.v2.modules import Modules, ModuleWorkItems
+from plane.api.v2.page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from plane.api.v2.pages import ProjectPages
 from plane.api.v2.permission_schemes import PermissionSchemes
 from plane.api.v2.permissions import ProjectPermissions, WorkspacePermissions
+from plane.api.v2.project_templates import WorkspaceProjectTemplates
 from plane.api.v2.releases.tags import ReleaseTags
 from plane.api.v2.roles import Roles
 from plane.api.v2.states import States
@@ -80,6 +82,7 @@ from plane.api.v2.work_item_types import (
 from plane.api.v2.work_items import WorkspaceWorkItems
 from plane.api.v2.workflows import Workflows, WorkflowStates, WorkflowTransitions
 from plane.api.v2.worklogs import ProjectWorklogs
+from plane.api.v2.workspace_states import WorkspaceStates
 from plane.config import Configuration
 from tests.v2.tree_walk import all_resource_classes, reachable_resources
 
@@ -96,8 +99,7 @@ def test_locators_are_gone(config: Configuration) -> None:
 
 
 def test_namespace_exposes_exactly_the_expected_attributes(config: Configuration) -> None:
-    """No flat resource attributes survive on `V2Namespace` -- everything but
-    `users`/`user_assets` is reached through `workspaces`."""
+    """The v2 namespace exposes only the transport and resource tree."""
     v2 = V2Namespace(config)
     assert set(vars(v2).keys()) == {"transport", "users", "user_assets", "workspaces"}
 
@@ -268,7 +270,10 @@ def test_every_resource_class_is_reachable_from_the_namespace(config: Configurat
 # `expected_url` is `None` only for `group_sync` itself: it is a grouping node like
 # `Wiki` (see `plane/api/v2/wiki_node.py`), with no `path` of its own -- its three
 # children each get their own row with a real URL instead.
+
+
 WORKSPACE_TREE_ATTACHMENTS = [
+    ("states", lambda ws: ws.states, WorkspaceStates, "/workspaces/acme/states/"),
     ("agent_runs", lambda ws: ws.agent_runs, AgentRuns, "/workspaces/acme/runs/"),
     (
         "agent_runs.activities",
@@ -315,6 +320,18 @@ WORKSPACE_TREE_ATTACHMENTS = [
         lambda ws: ws.work_item_relation_definitions,
         WorkItemRelationDefinitions,
         "/workspaces/acme/work-item-relation-definitions/",
+    ),
+    (
+        "page_templates",
+        lambda ws: ws.page_templates,
+        WorkspacePageTemplates,
+        "/workspaces/acme/page-templates/",
+    ),
+    (
+        "project_templates",
+        lambda ws: ws.project_templates,
+        WorkspaceProjectTemplates,
+        "/workspaces/acme/project-templates/",
     ),
     (
         "work_item_templates",
@@ -576,6 +593,12 @@ PROJECT_TREE_ATTACHMENTS = [
         lambda p: p.permissions,
         ProjectPermissions,
         "/workspaces/acme/projects/ENG/permissions/me/",
+    ),
+    (
+        "page_templates",
+        lambda p: p.page_templates,
+        ProjectPageTemplates,
+        "/workspaces/acme/projects/ENG/page-templates/",
     ),
     (
         "work_item_templates",

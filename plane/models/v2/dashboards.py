@@ -153,7 +153,9 @@ class CopyDashboard(BaseModel):
 
 class WidgetType(BaseModel):
     """One row of `Dashboards.widget_types`. A type with `available=False` isn't on the
-    workspace's plan and answers 402 on create and on `chart`."""
+    workspace's plan and answers 402 on create and on `chart`. `config_schema` is the JSON Schema
+    of the type's `config`; `None` when the server publishes none for the type, or is older and
+    doesn't send the key."""
 
     model_config = ConfigDict(extra="allow")
 
@@ -161,6 +163,7 @@ class WidgetType(BaseModel):
     name: str | None = None
     chart_models: list[str] | None = None
     available: bool | None = None
+    config_schema: dict[str, Any] | None = None
 
 
 class WidgetTypeList(BaseModel):

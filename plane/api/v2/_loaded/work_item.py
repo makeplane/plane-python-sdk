@@ -14,6 +14,8 @@ if TYPE_CHECKING:
     from ..work_items.comments import WorkItemComments
     from ..work_items.dependencies import WorkItemDependencies
     from ..work_items.links import WorkItemLinks
+    from ..work_items.pages import WorkItemPages
+    from ..work_items.relation_entries import WorkItemRelationEntries
     from ..work_items.relations import WorkItemRelations
     from ..work_items.subscribers import WorkItemSubscribersResource
     from ..work_items.worklogs import WorkItemWorklogs
@@ -37,6 +39,9 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemAttachments.list))
         iterate = staticmethod(bind3(WorkItemAttachments.iterate))
         retrieve = staticmethod(bind3(WorkItemAttachments.retrieve))
+        get_download_url = staticmethod(bind3(WorkItemAttachments.get_download_url))
+        download = staticmethod(bind3(WorkItemAttachments.download))
+        upload_from_bytes = staticmethod(bind3(WorkItemAttachments.upload_from_bytes))
         create = staticmethod(bind3(WorkItemAttachments.create))
         update = staticmethod(bind3(WorkItemAttachments.update))
         delete = staticmethod(bind3(WorkItemAttachments.delete))
@@ -48,6 +53,12 @@ if TYPE_CHECKING:
         create = staticmethod(bind3(WorkItemLinks.create))
         update = staticmethod(bind3(WorkItemLinks.update))
         delete = staticmethod(bind3(WorkItemLinks.delete))
+
+    class _OwnedPages(Owned["WorkItemPages"]):
+        list = staticmethod(bind3(WorkItemPages.list))
+        create = staticmethod(bind3(WorkItemPages.create))
+        retrieve = staticmethod(bind3(WorkItemPages.retrieve))
+        delete = staticmethod(bind3(WorkItemPages.delete))
 
     class _OwnedWorklogs(Owned["WorkItemWorklogs"]):
         list = staticmethod(bind3(WorkItemWorklogs.list))
@@ -66,6 +77,12 @@ if TYPE_CHECKING:
         list = staticmethod(bind3(WorkItemRelations.list))
         create = staticmethod(bind3(WorkItemRelations.create))
         delete = staticmethod(bind3(WorkItemRelations.delete))
+
+    class _OwnedRelationEntries(Owned["WorkItemRelationEntries"]):
+        list = staticmethod(bind3(WorkItemRelationEntries.list))
+        create = staticmethod(bind3(WorkItemRelationEntries.create))
+        retrieve = staticmethod(bind3(WorkItemRelationEntries.retrieve))
+        delete = staticmethod(bind3(WorkItemRelationEntries.delete))
 
     class _OwnedDependencies(Owned["WorkItemDependencies"]):
         list = staticmethod(bind3(WorkItemDependencies.list))
@@ -103,6 +120,10 @@ class LoadedWorkItem(Loaded, WorkItem):
         return cast("_OwnedLinks", Owned(self._resources.links, self._ids, self._id_names))
 
     @property
+    def pages(self) -> _OwnedPages:
+        return cast("_OwnedPages", Owned(self._resources.pages, self._ids, self._id_names))
+
+    @property
     def worklogs(self) -> _OwnedWorklogs:
         return cast("_OwnedWorklogs", Owned(self._resources.worklogs, self._ids, self._id_names))
 
@@ -110,6 +131,13 @@ class LoadedWorkItem(Loaded, WorkItem):
     def activities(self) -> _OwnedActivities:
         return cast(
             "_OwnedActivities", Owned(self._resources.activities, self._ids, self._id_names)
+        )
+
+    @property
+    def relation_entries(self) -> _OwnedRelationEntries:
+        return cast(
+            "_OwnedRelationEntries",
+            Owned(self._resources.relation_entries, self._ids, self._id_names),
         )
 
     @property

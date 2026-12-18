@@ -79,6 +79,7 @@ class WorkItemProperties(
         project: str,
         *,
         fields: Sequence[WorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -91,6 +92,7 @@ class WorkItemProperties(
         page = self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -102,7 +104,7 @@ class WorkItemProperties(
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        return self._load_page(page, slug, project, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -110,6 +112,7 @@ class WorkItemProperties(
         project: str,
         *,
         fields: Sequence[WorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -120,6 +123,7 @@ class WorkItemProperties(
         rows = self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -129,7 +133,7 @@ class WorkItemProperties(
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (self._load(row, slug, project, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -138,9 +142,12 @@ class WorkItemProperties(
         property: str,
         *,
         fields: Sequence[WorkItemPropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
-        row = self._retrieve(pk=property, params={"fields": fields}, slug=slug, project_id=project)
-        return self._load(row, slug, project, fields=fields)
+        row = self._retrieve(
+            pk=property, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
+        )
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedWorkItemProperty:
         """The one property definition whose machine key matches `name`; raises if
@@ -165,9 +172,12 @@ class WorkItemProperties(
         data: CreateWorkItemProperty,
         *,
         fields: Sequence[WorkItemPropertiesCreateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
-        row = self._create(data, params={"fields": fields}, slug=slug, project_id=project)
-        return self._load(row, slug, project, fields=fields)
+        row = self._create(
+            data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
+        )
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def update(
         self,
@@ -177,14 +187,25 @@ class WorkItemProperties(
         data: UpdateWorkItemProperty,
         *,
         fields: Sequence[WorkItemPropertiesPartialUpdateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkItemProperty:
         row = self._update(
-            data, pk=property, params={"fields": fields}, slug=slug, project_id=project
+            data,
+            pk=property,
+            params={"fields": fields, "expand": expand},
+            slug=slug,
+            project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
-    def delete(self, slug: str, project: str, property: str) -> None:
-        return self._delete(pk=property, slug=slug, project_id=project)
+    def delete(self, slug: str, project: str, property: str, *, force: bool | None = None) -> None:
+        """Delete a definition. Pass force=True to also delete its stored values."""
+        self._delete(
+            pk=property,
+            params={"force": str(force).lower() if force is not None else None},
+            slug=slug,
+            project_id=project,
+        )
 
 
 class WorkspaceWorkItemProperties(
@@ -216,6 +237,7 @@ class WorkspaceWorkItemProperties(
         slug: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         offset: int | None = None,
@@ -228,6 +250,7 @@ class WorkspaceWorkItemProperties(
         page = self._list(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "offset": offset,
@@ -238,13 +261,14 @@ class WorkspaceWorkItemProperties(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
         slug: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesListField] | None = None,
+        expand: Sequence[str] | None = None,
         order_by: WorkspaceWorkItemPropertiesListOrderBy | None = None,
         per_page: int | None = None,
         paginate: PaginateStyle | None = None,
@@ -255,6 +279,7 @@ class WorkspaceWorkItemProperties(
         rows = self._iter(
             params={
                 "fields": fields,
+                "expand": expand,
                 "order_by": order_by,
                 "per_page": per_page,
                 "paginate": paginate,
@@ -263,7 +288,7 @@ class WorkspaceWorkItemProperties(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -271,9 +296,10 @@ class WorkspaceWorkItemProperties(
         property: str,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesRetrieveField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._retrieve(pk=property, params={"fields": fields}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._retrieve(pk=property, params={"fields": fields, "expand": expand}, slug=slug)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedWorkspaceWorkItemProperty:
         """The one property definition whose machine key matches `name`; raises if
@@ -295,9 +321,10 @@ class WorkspaceWorkItemProperties(
         data: CreateWorkItemProperty,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesCreateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._create(data, params={"fields": fields}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -306,9 +333,17 @@ class WorkspaceWorkItemProperties(
         data: UpdateWorkItemProperty,
         *,
         fields: Sequence[WorkspaceWorkItemPropertiesPartialUpdateField] | None = None,
+        expand: Sequence[str] | None = None,
     ) -> LoadedWorkspaceWorkItemProperty:
-        row = self._update(data, pk=property, params={"fields": fields}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._update(
+            data, pk=property, params={"fields": fields, "expand": expand}, slug=slug
+        )
+        return self._load(row, slug, fields=fields, expand=expand)
 
-    def delete(self, slug: str, property: str) -> None:
-        return self._delete(pk=property, slug=slug)
+    def delete(self, slug: str, property: str, *, force: bool | None = None) -> None:
+        """Delete a definition. Pass force=True to also delete its stored values."""
+        self._delete(
+            pk=property,
+            params={"force": str(force).lower() if force is not None else None},
+            slug=slug,
+        )

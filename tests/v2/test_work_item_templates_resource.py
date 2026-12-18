@@ -10,6 +10,7 @@ import json
 
 import pytest
 import responses
+from pydantic import ValidationError
 
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.work_item_templates.project import ProjectWorkItemTemplates
@@ -215,3 +216,52 @@ def test_workspace_templates_have_no_use_action(
     is no `.../work-item-templates/{pk}/use/` route under `.../workspaces/{slug}/
     work-item-templates/`."""
     assert not hasattr(workspace_templates, "use")
+
+
+@pytest.mark.parametrize("scope", ["workspace", "project"])
+@responses.activate
+def test_priority_only_patch(
+    scope: str,
+    project_templates: ProjectWorkItemTemplates,
+    workspace_templates: WorkspaceWorkItemTemplates,
+) -> None:
+    prefix = f"{BASE}/workspaces/acme/"
+    if scope == "project":
+        prefix += "projects/ENG/"
+    url = f"{prefix}work-item-templates/1/"
+    payload = {"template_data": {"priority": "high"}}
+    responses.patch(url, json={"id": "1", **payload})
+
+    data = UpdateWorkItemTemplate.model_validate(payload)
+    if scope == "project":
+        updated = project_templates.update("acme", "ENG", "1", data)
+    else:
+        updated = workspace_templates.update("acme", "1", data)
+
+    assert updated.template_data == payload["template_data"]
+    assert json.loads(responses.calls[0].request.body) == payload
+
+
+def test_template_patch_accepts_the_existing_named_seed_model() -> None:
+    data = UpdateWorkItemTemplate(template_data=WorkItemTemplateData(name="Seed", priority="high"))
+
+    assert data.model_dump(mode="json", exclude_none=True) == {
+        "template_data": {"name": "Seed", "priority": "high"}
+    }
+
+
+@pytest.mark.parametrize(
+    ("body", "missing"),
+    [
+        ({"template_data": {"name": "Seed"}}, ("name",)),
+        ({"name": "Catalog"}, ("template_data",)),
+        ({"name": "Catalog", "template_data": {"priority": "high"}}, ("template_data", "name")),
+    ],
+)
+def test_create_template_preserves_required_fields(
+    body: dict[str, object], missing: tuple[str, ...]
+) -> None:
+    with pytest.raises(ValidationError) as exc:
+        CreateWorkItemTemplate.model_validate(body)
+
+    assert exc.value.errors(include_input=False)[0]["loc"] == missing

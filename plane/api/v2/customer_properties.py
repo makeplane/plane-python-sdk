@@ -129,5 +129,10 @@ class CustomerProperties(
     ) -> CustomerProperty:
         return self._update(data, pk=property, params={"fields": fields}, slug=slug)
 
-    def delete(self, slug: str, property: str) -> None:
-        return self._delete(pk=property, slug=slug)
+    def delete(self, slug: str, property: str, *, force: bool | None = None) -> None:
+        """Delete a definition. Pass force=True to also delete its stored values."""
+        self._delete(
+            pk=property,
+            params={"force": str(force).lower() if force is not None else None},
+            slug=slug,
+        )

@@ -12,6 +12,45 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
+## Work-item relationships
+
+The released `relations` and `dependencies` resources keep their grouped
+responses (`WorkItemRelationList` and `WorkItemDependencyList`) and delete
+by related work-item ID.
+
+Use `relation_entries` for custom relation links identified by their own ID.
+Its `list` method returns a standard v2 page of `WorkItemRelationEntry` rows.
+Filter by `related_work_item_id`, `relation_definition_id`, and `direction`
+to find a link, then pass its `id` to `retrieve` or `delete`. Create with
+`direction="outward"` or `direction="inward"` and the definition ID to get
+the confirmed entry rows.
+
+## Other API v2 changes
+
+- The minimum supported Pydantic version is 2.5.
+- `UpdateWorkspaceMember` requires `role_id`. It no longer accepts `role`.
+- `WorkItemTemplateData` rejects unknown fields.
+- `WorkItemAttachmentUploadResult.upload_data` is a `WorkItemAttachmentPresignedPost`. Read `upload_data["url"]` and `upload_data["fields"]` by key.
+- `CustomerProperty.options` contains `CustomerPropertyOption` models.
+- `CustomerWorkItemManageResponse` requires both `added` and `removed` in the response.
+- V2 members expose the role slug and role ID.
+- For project and workspace work-item types, `properties.link()` replaces the v0.3.3
+  `property_ids=` keyword with `add=` and `remove=`. For example, use
+  `properties.link(..., add=["p1"], remove=["p2"])`. The result reports changed IDs
+  as `{"added": ["p1"], "removed": ["p2"]}`. In v0.3.3, `{"properties": ["p1"]}`
+  represented the full linked-property list. The new contract requires the first Plane
+  release containing [plane-ee#12351](https://github.com/makeplane/plane-ee/pull/12351)
+  and is incompatible with the property-link request format on Plane v4.1.4.
+- Resolve types and workspace members through their filtered lists. Use standard resource
+  methods for customer changes, attached properties, and workflow state rows.
+- In an update, an explicit `None` now clears the leads, default assignee, dates, estimate, tag, parent page and
+  `employees` of a project, release, initiative, module, milestone, teamspace, page or customer. Up to 0.3.4 the SDK
+  left such a field out of the request. Leave a field unset to keep its value. If you build an update from a dumped
+  model, dump it with `exclude_unset=True`: a plain `model_dump()` holds a `None` for every field that was not set.
+- `page_id`, `work_item_id` and `project_id` of `WorkItemPage` are optional, because a list that selects `fields` can
+  leave them out.
+- V1 models and clients keep their existing contracts.
+
 ## Breaking Changes (v0.2.0 vs v0.1.x)
 
 This SDK (v0.2.0) replaces the v0.1.x OpenAPI-generated client and introduces intentional breaking changes for a cleaner, type-safe developer experience.
@@ -200,13 +239,13 @@ work_items = client.work_items.list(
 
 `client.v2` reaches the v2 surface. v1 resources on the client are unchanged.
 
-The v2 surface is complete: every one of the 96 `V2Resource` subclasses in the
+The v2 surface is complete: every one of the 106 `V2Resource` subclasses in the
 package (`tests/v2/tree_walk.py`'s `all_resource_classes()`, the enumeration the
 test suite itself sweeps) is on the flat shape described below and reachable
 through `client.v2`. Counting resources means not counting grouping nodes:
 `wiki` and `group_sync` hold no `V2Resource` base, `path` or `operations` of
 their own — they only group children (`wiki.pages`, `wiki.collections`,
-`group_sync.config`) — and are outside the 96.
+`group_sync.config`) — and are outside the 106.
 
 Wired directly on `client.v2.workspaces`: `agent_runs` (with `.activities`),
 `agent_run_activities`, `artifacts`, `assets`, `audit_logs`,
@@ -219,7 +258,7 @@ Wired directly on `client.v2.workspaces`: `agent_runs` (with `.activities`),
 `work_item_templates`, `work_item_types`, and `work_items` (a distinct,
 workspace-wide, list-only resource, not to be confused with the project-scoped
 `client.v2.workspaces.projects.work_items` below), plus the grouping nodes
-`wiki` (`.pages`, `.collections`) and `group_sync` (`.config`,
+`wiki` (`.pages` with `.labels`, `.collections`) and `group_sync` (`.config`,
 `.project_mappings`, `.workspace_mappings`). Each takes the workspace slug as
 its leading argument, e.g. `client.v2.workspaces.roles.list("acme")` or
 `client.v2.workspaces.group_sync.config.retrieve("acme")`.
@@ -279,7 +318,8 @@ client.v2.workspaces.projects.states.list(slug="acme", project="ENG")
 A resource with children (`projects`, `work_items`, `cycles`, `milestones`,
 `modules`, `estimates`, `webhooks`, `collections`, `customers`, `initiatives`,
 `releases`, `work_item_types`, `work_item_properties`, `automations`,
-`workflows`, `dashboards`, `workspaces` and `agent_runs` — 21 of the 96 classes, some
+`workflows`, `dashboards`, `workspaces`, `agent_runs` and `wiki.pages` — 22 of the 106
+classes, some
 families having a separate project-scoped and workspace-scoped resource, each
 independently navigable)
 doesn't just hand back a bare pydantic model from `retrieve`/`list`/`iterate` —
@@ -314,7 +354,8 @@ log; `collections` via `.members`/`.pages`; `customers` via `.requests`,
 `work_item_properties` via `.property_options` (plus `.contexts` on the
 workspace-scoped resource only); `automations` via `.edges`, `.nodes`,
 `.activities`; `workflows` via `.states`, `.transitions`; `dashboards` via
-`.widgets`; and `agent_runs` via `.activities`, the run's log. A work item
+`.widgets`; `agent_runs` via `.activities`, the run's log; and `wiki.pages` via
+`.labels`, the page's labels (`page.labels.add([label.id])`). A work item
 itself reaches all eight of its own children this way — `comments`,
 `attachments`, `links`, `worklogs`, `activities`, `relations`, `dependencies`,
 `subscribers`.
@@ -322,7 +363,7 @@ itself reaches all eight of its own children this way — `comments`,
 `list` and `iterate` yield these same navigable rows, not bare pydantic models —
 `for project in client.v2.workspaces.projects.iterate("acme"): project.states.list()`
 works with no extra plumbing. Resources without children (`states`, `labels`,
-`workspaces`, `wiki.pages`, `features`, `releases.labels`, `intakes`, and most
+`workspaces`, `features`, `releases.labels`, `intakes`, and most
 other leaf resources) still return plain pydantic models — the `Loaded` mixin
 (`plane/api/v2/_kernel/loaded.py`) is generic and every resource with children
 picks it up the same way. `tests/v2/test_loaded_navigation.py` sweeps every
@@ -355,7 +396,7 @@ widget = dashboard.widgets.create(
 chart = dashboard.widgets.chart(widget.id)       # chart.data, chart.chart_schema, paging fields
 chart = dashboard.widgets.chart(widget.id, page=2)
 everything = dashboard.widgets.charts()          # every widget's first page in one call
-dashboards.widget_types("acme")                  # chart types, their models, plan availability
+dashboards.widget_types("acme")                  # chart types, their models, plan availability, config_schema
 dashboards.copy("acme", dashboard.id)            # copies settings, filters and widgets
 ```
 
@@ -472,6 +513,22 @@ client.v2.workspaces.releases.labels.remove("acme", release.id, [label.id])
 
 An empty list, or more than 100 ids, raises `ValueError` before any request is
 sent.
+
+`wiki.pages.labels` is the same shape for wiki pages: the workspace page-label
+catalog (`list`/`create`/`update`/`delete`/`find_by_name`) plus `add`/`remove`
+and `list_attached` for one page. Only the page owner or a workspace admin can
+change a page's labels, and the routes answer 402 while the workspace's
+`PAGE_LABELS` feature is off:
+
+```python
+from plane.models.v2 import CreatePageLabel
+
+labels = client.v2.workspaces.wiki.pages.labels
+spec = labels.create("acme", CreatePageLabel(name="Spec", color="#3b82f6"))
+labels.add("acme", page.id, [spec.id])
+labels.list_attached("acme", page.id)
+labels.remove("acme", page.id, [spec.id])
+```
 
 `workspaces.permissions` is a singleton like `features`, reached with just the
 slug and no primary key:
@@ -1623,7 +1680,7 @@ print(f"Attachment ID: {attachment.id}")
 
 - Python 3.10+
 - requests >= 2.31.0
-- pydantic >= 2.4.0
+- pydantic >= 2.5.0
 
 ## Development
 

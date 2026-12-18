@@ -18,7 +18,10 @@ The sweep is enumerated the same way the other rule sweeps are (see
 
 from __future__ import annotations
 
+from typing import get_type_hints
+
 import plane.api.v2 as v2
+from plane.api.v2.projects import Projects
 
 from .tree_walk import all_resource_classes
 
@@ -30,6 +33,8 @@ def _declared_loaded_models() -> dict[str, type]:
         loaded_model = getattr(resource_class, "loaded_model", None)
         if loaded_model is not None:
             found[loaded_model.__name__] = loaded_model
+    settings_model = get_type_hints(Projects.update_settings)["return"]
+    found[settings_model.__name__] = settings_model
     return found
 
 

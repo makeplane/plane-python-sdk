@@ -19,6 +19,10 @@ WorkItemPropertyType = Literal[
     "EMAIL",
     "FILE",
     "FORMULA",
+    "CASCADING",
+    "EXTERNAL_DROPDOWN",
+    "RATING",
+    "SLIDER",
 ]
 WorkItemPropertyRelationType = Literal["ISSUE", "USER", "RELEASE", "RICH_TEXT"]
 
@@ -60,6 +64,8 @@ class CreateWorkItemPropertyOption(BaseModel):
     external_id: str | None = None
     external_source: str | None = None
     is_default: bool | None = None
+    is_active: bool | None = None
+    color: str | None = None
     settings: dict[str, Any] | None = None
 
 
@@ -69,6 +75,7 @@ class CreateWorkItemProperty(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    work_item_type_id: str | None = None
     display_name: str
     property_type: WorkItemPropertyType
     default_value: list[str] | None = None
@@ -114,6 +121,8 @@ class WorkItemPropertyOption(BaseModel):
     external_id: str | None = None
     external_source: str | None = None
     is_default: bool | None = None
+    is_active: bool | None = None
+    color: str | None = None
     name: str | None = None
     settings: dict[str, Any] | None = None
     sort_order: float | None = None
@@ -130,6 +139,8 @@ class UpdateWorkItemPropertyOption(BaseModel):
     external_id: str | None = None
     external_source: str | None = None
     is_default: bool | None = None
+    is_active: bool | None = None
+    color: str | None = None
     name: str | None = None
     settings: dict[str, Any] | None = None
 
