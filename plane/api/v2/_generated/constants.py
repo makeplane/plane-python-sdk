@@ -199,6 +199,11 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "notifications_retrieve",
         "overview_layout_retrieve",
         "overview_layout_update",
+        "page_labels_create",
+        "page_labels_destroy",
+        "page_labels_list",
+        "page_labels_partial_update",
+        "page_labels_retrieve",
         "pages_create",
         "pages_destroy",
         "pages_list",
@@ -599,6 +604,8 @@ OPERATION_IDS: frozenset[str] = frozenset(
         "workspace_pages_archive",
         "workspace_pages_create",
         "workspace_pages_destroy",
+        "workspace_pages_labels",
+        "workspace_pages_labels_list",
         "workspace_pages_list",
         "workspace_pages_partial_update",
         "workspace_pages_retrieve",
@@ -3548,6 +3555,76 @@ FIELDS: dict[str, frozenset[str]] = {
             "title",
             "triggered_by_id",
             "updated_at",
+        ]
+    ),
+    "page_labels_create": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "page_labels_destroy": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "page_labels_list": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "page_labels_partial_update": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
+    "page_labels_retrieve": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
         ]
     ),
     "pages_create": frozenset(
@@ -9805,6 +9882,20 @@ FIELDS: dict[str, frozenset[str]] = {
             "workspace_id",
         ]
     ),
+    "workspace_pages_labels_list": frozenset(
+        [
+            "all",
+            "color",
+            "created_at",
+            "created_by_id",
+            "id",
+            "name",
+            "sort_order",
+            "updated_at",
+            "updated_by_id",
+            "workspace_id",
+        ]
+    ),
     "workspace_pages_list": frozenset(
         [
             "access",
@@ -11140,6 +11231,9 @@ ORDER_BY: dict[str, frozenset[str]] = {
             "updated_at",
         ]
     ),
+    "page_labels_list": frozenset(
+        ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
+    ),
     "pages_list": frozenset(
         ["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
     ),
@@ -11927,6 +12021,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "milestones_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "modules_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "notifications_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "page_labels_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "permission_grants_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "permission_schemes_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -12001,6 +12096,7 @@ PAGINATION: dict[str, frozenset[str]] = {
     "workspace_page_attachments_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_page_comments_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_page_templates_list": frozenset(["count", "offset", "paginate", "per_page"]),
+    "workspace_pages_labels_list": frozenset(["count", "offset", "per_page"]),
     "workspace_pages_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_run_activities_list": frozenset(["count", "offset", "paginate", "per_page"]),
     "workspace_states_list": frozenset(["count", "offset", "paginate", "per_page"]),
@@ -14671,6 +14767,66 @@ NotificationsRetrieveField = Literal[
     "title",
     "triggered_by_id",
     "updated_at",
+]
+PageLabelsCreateField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+PageLabelsDestroyField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+PageLabelsListField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+PageLabelsPartialUpdateField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
+PageLabelsRetrieveField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
 ]
 PagesCreateField = Literal[
     "access",
@@ -20321,6 +20477,18 @@ WorkspacePagesDestroyField = Literal[
     "view_props",
     "workspace_id",
 ]
+WorkspacePagesLabelsListField = Literal[
+    "all",
+    "color",
+    "created_at",
+    "created_by_id",
+    "id",
+    "name",
+    "sort_order",
+    "updated_at",
+    "updated_by_id",
+    "workspace_id",
+]
 WorkspacePagesListField = Literal[
     "access",
     "all",
@@ -21518,6 +21686,9 @@ ModulesListOrderBy = Literal[
 NotificationsListOrderBy = Literal[
     "-created_at", "-id", "-read_at", "-updated_at", "created_at", "id", "read_at", "updated_at"
 ]
+PageLabelsListOrderBy = Literal[
+    "-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"
+]
 PagesListOrderBy = Literal["-created_at", "-id", "-sort_order", "created_at", "id", "sort_order"]
 PermissionGrantsListOrderBy = Literal["-created_at", "-id", "created_at", "id"]
 PermissionSchemesListOrderBy = Literal[
@@ -22032,6 +22203,11 @@ class NotificationsMarkAllReadFilters(TypedDict, total=False):
     snoozed: bool
     trigger_type: str
     triggered_by_id: str
+
+
+class PageLabelsListFilters(TypedDict, total=False):
+    name: str
+    search: str
 
 
 class PagesDestroyFilters(TypedDict, total=False):

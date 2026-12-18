@@ -81,7 +81,7 @@ PlaneClient
 - `plane/client/` — `PlaneClient` (API key / access token auth) and `OAuthClient` (OAuth 2.0 flows).
 - `plane/errors/` — `PlaneError` → `HttpError`, `ConfigurationError`.
 - `plane/config.py` — `Configuration` and `RetryConfig` dataclasses.
-- `plane/api/v2/` — the v2 surface (`client.v2`). **Migration complete**: all 96
+- `plane/api/v2/` — the v2 surface (`client.v2`). **Migration complete**: all 106
   `V2Resource` subclasses in the package (`tests/v2/tree_walk.py`'s
   `all_resource_classes()`) are on the flat shape and swept by the rule tests.
   `tests/v2/tree_walk.py`'s `UNMIGRATED_RESOURCES` — the opt-out list the sweeps
@@ -90,7 +90,7 @@ PlaneClient
   never grow, so it cannot silently regain a member. Count resources, not
   grouping nodes: `wiki` and `group_sync` hold no `V2Resource` base, `path` or
   `operations` of their own — they only group children (`wiki.pages`,
-  `wiki.collections`, `group_sync.config`) — so neither is in the 96.
+  `wiki.collections`, `group_sync.config`) — so neither is in the 106.
 
   The whole project band is wired onto `client.v2.workspaces.projects`:
   `states`, `labels`, `work_items`, `cycles`, `milestones`, `modules`,
@@ -98,15 +98,15 @@ PlaneClient
   `work_item_templates`, `worklogs`, `pages`, `automations`,
   `work_item_properties`, `work_item_types` and `workflows` — nineteen
   children, and a fetched project reaches every one of them that is itself
-  navigable (`project.cycles.list()`, `project.permissions.me()`). Twenty-one of
-  the 96 classes are navigable — `workspaces`, `projects`, `work_items`,
+  navigable (`project.cycles.list()`, `project.permissions.me()`). Twenty-two of
+  the 106 classes are navigable — `workspaces`, `projects`, `work_items`,
   `cycles`, `milestones`, `modules`, `estimates`, `webhooks`, `collections`,
   `customers`, `initiatives`, `releases`, `work_item_types`,
-  `work_item_properties`, `automations`, `workflows`, `dashboards` and `agent_runs`
-  (three of those —
+  `work_item_properties`, `automations`, `workflows`, `dashboards`, `agent_runs` and
+  `wiki.pages` (three of those —
   automations, work item types and work item properties — each have a separate
   project-scoped and workspace-scoped resource class, each independently
-  navigable, which is where 18 families become 21 classes) — a fetched row
+  navigable, which is where 19 families become 22 classes) — a fetched row
   reaches its child with no ids repeated. `workspaces` is the root of that set
   and the last to join it: `client.v2.workspaces.retrieve("acme")` answers a
   `LoadedWorkspace` reaching all 28 workspace-scoped families
@@ -167,7 +167,7 @@ PlaneClient
     `cycles`, `milestones`, `modules`, `estimates`, `webhooks`, `collections`,
     `customers`, `initiatives`, `releases`, `work_item_types`,
     `work_item_properties`, `automations`, `workflows`, `dashboards`, `workspaces`,
-    `agent_runs` — 21 of the 96 classes) returns a `Loaded` row from
+    `agent_runs`, `wiki.pages` — 22 of the 106 classes) returns a `Loaded` row from
     `retrieve`/`list`/`iterate`, not a bare
     pydantic model: it carries its own data and reaches its own children with none of the
     ids repeated (`project.states.list()`, `work_item.comments.list()`,
@@ -251,7 +251,7 @@ PlaneClient
     `milestone.py`, `module.py`, `estimate.py`, `webhook.py`, `collection.py`,
     `customer.py`, `initiative.py`, `release.py`, `work_item_type.py`,
     `work_item_property.py`, `automation.py`, `workflow.py`, `dashboard.py`,
-    `workspace.py`, `agent_run.py`; copy
+    `workspace.py`, `agent_run.py`, `wiki_page.py`; copy
     whichever is closest in shape (single bridge-only child vs. several plain-CRUD
     children). `workspace.py` is the `bind1` exemplar and the widest, at 28
     children; the two grouping nodes (`wiki`, `group_sync`) are deliberately not
@@ -337,6 +337,9 @@ PlaneClient
     `add(slug: str, release: str, label_ids: Sequence[str]) -> list[str]` /
     `remove(slug, release, label_ids)` — every leading path id the bridge's own
     URL needs, in path order, not just the parent id, then the ids to add/remove.
+    `ws.wiki.pages.labels` (`PageLabels`) is the same shape for wiki pages, plus a
+    `list_attached(slug, page)` read of one page's labels (`page.labels.add([...])`
+    from a fetched row); project pages have no label routes yet.
     Every bridge delegates to `V2Resource._bridge(key=, ids=, **path_params)`. The kernel
     POSTs `{"add": [...]}` or `{"remove": [...]}` only, rejects 0 or >100 ids with
     `ValueError` before the request, and returns the response's `added`/`removed`
@@ -372,9 +375,9 @@ PlaneClient
     different bridge (POST `{state_ids}`) and keeps its name.
   - **Lookups.** `find_by_<key>` is **server-side via `_find_one` by default** — one
     request with `per_page=2`, which is what tells "no match" apart from "ambiguous".
-    33 of the 38 `find_by_*` methods in the package are that shape. It is written
+    35 of the 40 `find_by_*` methods in the package are that shape. It is written
     this way round deliberately: the earlier wording read as an exhaustive list of
-    the server-side cases, naming three of the 33, so the common case looked like the
+    the server-side cases, naming three of the then-33, so the common case looked like the
     exception.
 
     A method scans client-side **only where the golden's list operation has no filter
