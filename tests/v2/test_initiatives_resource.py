@@ -282,3 +282,23 @@ def test_initiative_labels_find_by_name(initiatives: Initiatives) -> None:
     )
 
     assert initiatives.labels.find_by_name("acme", "priority").id == "lbl-1"
+
+
+@responses.activate
+def test_initiative_association_list_and_atomic_update(config: Configuration) -> None:
+    from plane.models.v2.initiatives import InitiativeChildManageRequest
+
+    client = Initiatives(V2Transport(config))
+    base = "https://api.example.com/api/v2/workspaces/acme/initiatives/i1/"
+    page = {"pagination": {"style": "cursor"}, "next_cursor": "next", "has_more": True}
+    responses.get(f"{base}projects/", json={**page, "data": [{"id": "p1", "name": "Project"}]})
+    responses.get(f"{base}work-items/", json={**page, "data": [{"id": "w1", "name": "Other"}]})
+    responses.post(f"{base}work-items/", json={"added": ["w2"], "removed": ["w1"]})
+
+    assert client.projects.list("acme", "i1", paginate="cursor").data[0].id == "p1"
+    assert client.work_items.list("acme", "i1", cursor="next").data[0].id == "w1"
+    result = client.work_items.manage(
+        "acme", "i1", InitiativeChildManageRequest(add=["w2"], remove=["w1"])
+    )
+    assert (result.added, result.removed) == (["w2"], ["w1"])
+    assert json.loads(responses.calls[2].request.body) == {"add": ["w2"], "remove": ["w1"]}

@@ -22,15 +22,20 @@ class Page(BaseModel):
     created_at: datetime | None = None
     created_by_id: str | None = None
     description_html: str | None = None
+    description_json: dict[str, object] | None = None
     description_stripped: str | None = None
     external_id: str | None = None
     external_source: str | None = None
+    collection_sort_order: float | None = None
     is_global: bool | None = None
     is_locked: bool | None = None
     logo_props: dict[str, object] | None = None
     name: str | None = None
     owned_by_id: str | None = None
+    page_collection_id: str | None = None
     parent_id: str | None = None
+    project_ids: list[str] | None = None
+    workspace_id: str | None = None
     sort_order: float | None = None
     view_props: dict[str, object] | None = None
 
@@ -75,3 +80,36 @@ class UpdatePage(BaseModel):
     parent_id: str | None = None
     sort_order: float | None = None
     view_props: dict[str, object] | None = None
+
+
+class PageLabel(BaseModel):
+    """A workspace page-label catalog entry -- not the per-page association
+    (see `PageLabels.add`/`.remove`)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str | None = None
+    color: str | None = None
+    sort_order: float | None = None
+    workspace_id: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    created_by_id: str | None = None
+    updated_by_id: str | None = None
+
+
+class CreatePageLabel(BaseModel):
+    """POST body. `sort_order` is server-assigned, so it is not writable here."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    name: str
+    color: str | None = None
+
+
+class UpdatePageLabel(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    name: str | None = None
+    color: str | None = None

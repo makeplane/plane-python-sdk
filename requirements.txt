@@ -1,6 +1,6 @@
 # Runtime
 requests>=2.31.0
-pydantic>=2.4.0
+pydantic>=2.5.0
 certifi>=2026.10.19
 
 # Dev / Lint / Test

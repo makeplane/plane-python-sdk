@@ -4,7 +4,7 @@ plain attribute, reached by attribute access, never a chain of locator calls.
 `users`/`user_assets` have no workspace in their path and sit on `V2Namespace`
 directly.
 
-The 20 `Loaded*` row types are re-exported here too. They are the declared return
+The 23 `Loaded*` row types are re-exported here too. They are the declared return
 type of every `retrieve`/`list`/`iterate`/`find_by_*`/verb on a navigable resource,
 so a caller must be able to *name* one -- to annotate a variable, a helper's
 parameter or a test fixture -- without importing out of the private `_loaded`
@@ -32,9 +32,10 @@ from ._loaded.estimate import LoadedEstimate
 from ._loaded.initiative import LoadedInitiative
 from ._loaded.milestone import LoadedMilestone
 from ._loaded.module import LoadedModule
-from ._loaded.project import LoadedProject
+from ._loaded.project import LoadedProject, LoadedProjectSettings
 from ._loaded.release import LoadedRelease
 from ._loaded.webhook import LoadedWebhook
+from ._loaded.wiki_page import LoadedWikiPage
 from ._loaded.work_item import LoadedWorkItem
 from ._loaded.work_item_property import LoadedWorkItemProperty, LoadedWorkspaceWorkItemProperty
 from ._loaded.work_item_type import LoadedWorkItemType, LoadedWorkspaceWorkItemType
@@ -60,6 +61,7 @@ from .labels import Labels
 from .members import ProjectMembers, WorkspaceMembers
 from .milestones import Milestones
 from .modules import Modules
+from .page_templates import ProjectPageTemplates, WorkspacePageTemplates
 from .pages import ProjectPages, WikiPages
 from .permission_schemes import PermissionSchemes
 from .permissions import ProjectPermissions, WorkspacePermissions
@@ -125,9 +127,11 @@ __all__ = [
     "LoadedMilestone",
     "LoadedModule",
     "LoadedProject",
+    "LoadedProjectSettings",
     "LoadedProjectAutomation",
     "LoadedRelease",
     "LoadedWebhook",
+    "LoadedWikiPage",
     "LoadedWorkItem",
     "LoadedWorkItemProperty",
     "LoadedWorkItemType",
@@ -167,6 +171,8 @@ __all__ = [
     "WorkItemProperties",
     "WorkItemRelationDefinitions",
     "WorkItems",
+    "ProjectPageTemplates",
+    "WorkspacePageTemplates",
     "ProjectWorkItemTemplates",
     "WorkspaceWorkItemTemplates",
     "WorkItemTypes",

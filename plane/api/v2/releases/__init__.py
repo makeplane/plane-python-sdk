@@ -34,12 +34,12 @@ from .._kernel.pagination import Page, PaginateStyle
 from .._kernel.resource import V2Resource
 from .._kernel.transport import V2Transport
 from .._loaded.release import LoadedRelease
-from .changelog import ReleaseChangelogResource
+from .changelog import ProjectReleaseChangelogResource, ReleaseChangelogResource
 from .comments import ReleaseComments
-from .labels import ReleaseLabels
+from .labels import ProjectReleaseLabels, ReleaseLabels
 from .links import ReleaseLinks
 from .tags import ReleaseTags
-from .work_items import ReleaseWorkItems
+from .work_items import ProjectReleaseWorkItems, ReleaseWorkItems
 
 __all__ = [
     "ReleaseChangelogResource",
@@ -74,6 +74,9 @@ class Releases(
         self.links = ReleaseLinks(transport)
         self.changelog = ReleaseChangelogResource(transport)
         self.work_items = ReleaseWorkItems(transport)
+        self.project_changelog = ProjectReleaseChangelogResource(transport)
+        self.project_labels = ProjectReleaseLabels(transport)
+        self.project_work_items = ProjectReleaseWorkItems(transport)
 
     def list(
         self,
@@ -104,7 +107,7 @@ class Releases(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -131,7 +134,7 @@ class Releases(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -142,7 +145,7 @@ class Releases(
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
         row = self._retrieve(pk=release, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedRelease:
         """The one release with this name; raises if none or several match."""
@@ -158,7 +161,7 @@ class Releases(
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -169,8 +172,14 @@ class Releases(
         fields: Sequence[ReleasesPartialUpdateField] | None = None,
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
-        row = self._update(data, pk=release, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._update(
+            data,
+            pk=release,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("release_date", "target_date", "lead_id", "tag_id"),
+            slug=slug,
+        )
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, release: str) -> None:
         return self._delete(pk=release, slug=slug)

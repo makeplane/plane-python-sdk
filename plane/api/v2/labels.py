@@ -127,7 +127,12 @@ class Labels(V2Resource[Label, CreateLabel, UpdateLabel]):
         fields: Sequence[LabelsPartialUpdateField] | None = None,
     ) -> Label:
         return self._update(
-            data, pk=label, params={"fields": fields}, slug=slug, project_id=project
+            data,
+            pk=label,
+            params={"fields": fields},
+            slug=slug,
+            project_id=project,
+            nullable_fields=("parent_id", "external_source", "external_id"),
         )
 
     def delete(self, slug: str, project: str, label: str) -> None:
