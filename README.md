@@ -43,6 +43,12 @@ the confirmed entry rows.
   and is incompatible with the property-link request format on Plane v4.1.4.
 - Resolve types and workspace members through their filtered lists. Use standard resource
   methods for customer changes, attached properties, and workflow state rows.
+- In an update, an explicit `None` now clears the leads, default assignee, dates, estimate, tag, parent page and
+  `employees` of a project, release, initiative, module, milestone, teamspace, page or customer. Up to 0.3.4 the SDK
+  left such a field out of the request. Leave a field unset to keep its value. If you build an update from a dumped
+  model, dump it with `exclude_unset=True`: a plain `model_dump()` holds a `None` for every field that was not set.
+- `page_id`, `work_item_id` and `project_id` of `WorkItemPage` are optional, because a list that selects `fields` can
+  leave them out.
 - V1 models and clients keep their existing contracts.
 
 ## Breaking Changes (v0.2.0 vs v0.1.x)
@@ -233,13 +239,13 @@ work_items = client.work_items.list(
 
 `client.v2` reaches the v2 surface. v1 resources on the client are unchanged.
 
-The v2 surface is complete: every one of the 97 `V2Resource` subclasses in the
+The v2 surface is complete: every one of the 107 `V2Resource` subclasses in the
 package (`tests/v2/tree_walk.py`'s `all_resource_classes()`, the enumeration the
 test suite itself sweeps) is on the flat shape described below and reachable
 through `client.v2`. Counting resources means not counting grouping nodes:
 `wiki` and `group_sync` hold no `V2Resource` base, `path` or `operations` of
 their own — they only group children (`wiki.pages`, `wiki.collections`,
-`group_sync.config`) — and are outside the 97.
+`group_sync.config`) — and are outside the 107.
 
 Wired directly on `client.v2.workspaces`: `agent_runs` (with `.activities`),
 `agent_run_activities`, `agents`, `artifacts`, `assets`, `audit_logs`,
@@ -252,7 +258,7 @@ Wired directly on `client.v2.workspaces`: `agent_runs` (with `.activities`),
 `work_item_templates`, `work_item_types`, and `work_items` (a distinct,
 workspace-wide, list-only resource, not to be confused with the project-scoped
 `client.v2.workspaces.projects.work_items` below), plus the grouping nodes
-`wiki` (`.pages`, `.collections`) and `group_sync` (`.config`,
+`wiki` (`.pages` with `.labels`, `.collections`) and `group_sync` (`.config`,
 `.project_mappings`, `.workspace_mappings`). Each takes the workspace slug as
 its leading argument, e.g. `client.v2.workspaces.roles.list("acme")` or
 `client.v2.workspaces.group_sync.config.retrieve("acme")`.
@@ -312,7 +318,8 @@ client.v2.workspaces.projects.states.list(slug="acme", project="ENG")
 A resource with children (`projects`, `work_items`, `cycles`, `milestones`,
 `modules`, `estimates`, `webhooks`, `collections`, `customers`, `initiatives`,
 `releases`, `work_item_types`, `work_item_properties`, `automations`,
-`workflows`, `dashboards`, `workspaces` and `agent_runs` — 21 of the 97 classes, some
+`workflows`, `dashboards`, `workspaces`, `agent_runs` and `wiki.pages` — 22 of the 107
+classes, some
 families having a separate project-scoped and workspace-scoped resource, each
 independently navigable)
 doesn't just hand back a bare pydantic model from `retrieve`/`list`/`iterate` —
@@ -347,7 +354,8 @@ log; `collections` via `.members`/`.pages`; `customers` via `.requests`,
 `work_item_properties` via `.property_options` (plus `.contexts` on the
 workspace-scoped resource only); `automations` via `.edges`, `.nodes`,
 `.activities`; `workflows` via `.states`, `.transitions`; `dashboards` via
-`.widgets`; and `agent_runs` via `.activities`, the run's log. A work item
+`.widgets`; `agent_runs` via `.activities`, the run's log; and `wiki.pages` via
+`.labels`, the page's labels (`page.labels.add([label.id])`). A work item
 itself reaches all eight of its own children this way — `comments`,
 `attachments`, `links`, `worklogs`, `activities`, `relations`, `dependencies`,
 `subscribers`.
@@ -355,7 +363,7 @@ itself reaches all eight of its own children this way — `comments`,
 `list` and `iterate` yield these same navigable rows, not bare pydantic models —
 `for project in client.v2.workspaces.projects.iterate("acme"): project.states.list()`
 works with no extra plumbing. Resources without children (`states`, `labels`,
-`workspaces`, `wiki.pages`, `features`, `releases.labels`, `intakes`, and most
+`workspaces`, `features`, `releases.labels`, `intakes`, and most
 other leaf resources) still return plain pydantic models — the `Loaded` mixin
 (`plane/api/v2/_kernel/loaded.py`) is generic and every resource with children
 picks it up the same way. `tests/v2/test_loaded_navigation.py` sweeps every
@@ -436,7 +444,7 @@ scripts to prove it, rather than trusting it by inspection.
 ### The five rules the tests enforce
 
 Five properties of the surface are each enforced by a sweep in `tests/v2/`, over
-every one of the 97 resource classes (`tests/v2/tree_walk.py`'s
+every one of the 107 resource classes (`tests/v2/tree_walk.py`'s
 `all_resource_classes()`) rather than a hand-picked subset — so a newly added
 resource is covered the moment it exists, with nothing to remember to add it to:
 
@@ -505,6 +513,22 @@ client.v2.workspaces.releases.labels.remove("acme", release.id, [label.id])
 
 An empty list, or more than 100 ids, raises `ValueError` before any request is
 sent.
+
+`wiki.pages.labels` is the same shape for wiki pages: the workspace page-label
+catalog (`list`/`create`/`update`/`delete`/`find_by_name`) plus `add`/`remove`
+and `list_attached` for one page. Only the page owner or a workspace admin can
+change a page's labels, and the routes answer 402 while the workspace's
+`PAGE_LABELS` feature is off:
+
+```python
+from plane.models.v2 import CreatePageLabel
+
+labels = client.v2.workspaces.wiki.pages.labels
+spec = labels.create("acme", CreatePageLabel(name="Spec", color="#3b82f6"))
+labels.add("acme", page.id, [spec.id])
+labels.list_attached("acme", page.id)
+labels.remove("acme", page.id, [spec.id])
+```
 
 `workspaces.permissions` is a singleton like `features`, reached with just the
 slug and no primary key:

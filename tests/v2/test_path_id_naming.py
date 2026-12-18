@@ -208,6 +208,7 @@ def test_the_check_ignores_id_suffixed_parameters_that_are_not_path_ids() -> Non
 CATALOG_SIBLINGS = {
     ("Releases", "ReleaseLabels"),
     ("Initiatives", "InitiativeLabels"),
+    ("WikiPages", "PageLabels"),
 }
 """(parent, child) pairs where the child's `list` is legitimately shorter than its
 parent's `loaded_names` -- exempted rather than made to agree with it.
@@ -233,7 +234,9 @@ for a class with a *real* per-parent bridge; without one, move the attachment.
 in its own docstring: "same shape as `releases/labels.py` -- copied from it"). Its
 catalog CRUD hits `/workspaces/{slug}/initiatives/labels/` and takes `(slug,)`,
 while its `add`/`remove` bridge to the per-initiative `extra_paths` override and do
-take `(slug, initiative)`. Any *other* divergence is a bug, not a catalog: a nested
+take `(slug, initiative)`. `PageLabels` (`ws.wiki.pages.labels`) is the fourth: catalog
+at `/workspaces/{slug}/pages/labels/` taking `(slug,)`, per-page `add`/`remove`/
+`list_attached` taking `(slug, page)`. Any *other* divergence is a bug, not a catalog: a nested
 child whose `list` disagrees with its parent's `loaded_names` breaks `Owned`."""
 
 

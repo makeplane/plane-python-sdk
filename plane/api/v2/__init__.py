@@ -4,7 +4,7 @@ plain attribute, reached by attribute access, never a chain of locator calls.
 `users`/`user_assets` have no workspace in their path and sit on `V2Namespace`
 directly.
 
-The 20 `Loaded*` row types are re-exported here too. They are the declared return
+The 23 `Loaded*` row types are re-exported here too. They are the declared return
 type of every `retrieve`/`list`/`iterate`/`find_by_*`/verb on a navigable resource,
 so a caller must be able to *name* one -- to annotate a variable, a helper's
 parameter or a test fixture -- without importing out of the private `_loaded`
@@ -35,6 +35,7 @@ from ._loaded.module import LoadedModule
 from ._loaded.project import LoadedProject, LoadedProjectSettings
 from ._loaded.release import LoadedRelease
 from ._loaded.webhook import LoadedWebhook
+from ._loaded.wiki_page import LoadedWikiPage
 from ._loaded.work_item import LoadedWorkItem
 from ._loaded.work_item_property import LoadedWorkItemProperty, LoadedWorkspaceWorkItemProperty
 from ._loaded.work_item_type import LoadedWorkItemType, LoadedWorkspaceWorkItemType
@@ -132,6 +133,7 @@ __all__ = [
     "LoadedProjectAutomation",
     "LoadedRelease",
     "LoadedWebhook",
+    "LoadedWikiPage",
     "LoadedWorkItem",
     "LoadedWorkItemProperty",
     "LoadedWorkItemType",

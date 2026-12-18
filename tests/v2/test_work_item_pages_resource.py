@@ -48,3 +48,12 @@ def test_list_create_and_delete_address_links(config):
     }
     assert parse_qs(urlsplit(responses.calls[1].request.url).query) == {"expand": ["page"]}
     assert json.loads(responses.calls[1].request.body) == {"page_id": "page-1"}
+
+
+@responses.activate
+def test_list_accepts_a_sparse_link(config):
+    url = "https://api.example.com/api/v2/workspaces/acme/projects/ENG/work-items/item-1/pages/"
+    responses.get(url, json={"data": [{"id": "link-1"}], "pagination": {"style": "offset"}})
+    link = WorkItemPages(V2Transport(config)).list("acme", "ENG", "item-1", fields=("id",)).data[0]
+    assert link.id == "link-1"
+    assert (link.page_id, link.work_item_id, link.project_id) == (None, None, None)

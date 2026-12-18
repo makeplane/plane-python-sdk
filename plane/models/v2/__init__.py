@@ -207,9 +207,12 @@ from .page_templates import (
 )
 from .pages import (
     CreatePage,
+    CreatePageLabel,
     Page,
     PageAccess,
+    PageLabel,
     UpdatePage,
+    UpdatePageLabel,
 )
 from .permission_schemes import (
     Namespace,
@@ -513,6 +516,9 @@ __all__ = [
     "PageAccess",
     "UpdatePage",
     "CreatePage",
+    "PageLabel",
+    "CreatePageLabel",
+    "UpdatePageLabel",
     "PermissionScheme",
     "PrincipalKind",
     "Priority",
