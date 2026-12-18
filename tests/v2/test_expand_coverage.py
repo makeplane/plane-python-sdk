@@ -138,6 +138,7 @@ def test_an_expanded_column_survives_sparse_fields(
     answer = {"list": page, "iterate": page, "import_types": [row]}.get(name, row)
     transport = V2Transport(config)
     monkeypatch.setattr(transport, "request", lambda *_, **__: answer)
+    monkeypatch.setattr(transport, "request_with_status", lambda *_, **__: (answer, 201))
     method = getattr(resource_class(transport), name)
     required = {
         key: EmptyBody() if key == "data" else "x"
