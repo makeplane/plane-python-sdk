@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     class _OwnedMilestoneWorkItems(Owned["MilestoneWorkItems"]):
         add = staticmethod(bind3(MilestoneWorkItems.add))
         remove = staticmethod(bind3(MilestoneWorkItems.remove))
+        manage = staticmethod(bind3(MilestoneWorkItems.manage))
 
 
 class LoadedMilestone(Loaded, Milestone):

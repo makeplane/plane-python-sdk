@@ -120,7 +120,7 @@ def test_project_work_item_types_flow(project: LoadedProject) -> None:
         # 8. attach both properties to the type, off the loaded type
         result = wtype.properties.link([text_prop.id, option_prop.id])
         attached.extend([text_prop.id, option_prop.id])
-        assert {text_prop.id, option_prop.id}.issubset(set(result.properties))
+        assert {text_prop.id, option_prop.id}.issubset(set(result.added))
         listed = {row.id for row in wtype.properties.list().data}
         assert {text_prop.id, option_prop.id}.issubset(listed)
 

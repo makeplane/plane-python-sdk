@@ -512,3 +512,21 @@ def test_create_a_slider_property_without_settings() -> None:
 
 # -- Navigation: a fetched property reaches its options/contexts -- see
 # tests/v2/test_loaded_work_item_properties.py.
+
+
+@pytest.mark.parametrize("scope", ["project", "workspace"])
+@pytest.mark.parametrize("payload", [{"name": "Updated"}, {"color": None}, {"color": "#FF0000"}])
+@responses.activate
+def test_option_patch_explicit_null_vs_omitted(
+    config: Configuration, scope: str, payload: dict
+) -> None:
+    model = UpdateWorkItemPropertyOption(**payload)
+    transport = V2Transport(config)
+    if scope == "project":
+        responses.patch(f"{PROJECT_BASE}/p1/options/o1/", json={"id": "o1"})
+        WorkItemPropertyOptions(transport).update("acme", "ENG", "p1", "o1", model)
+    else:
+        responses.patch(f"{WORKSPACE_BASE}/p1/options/o1/", json={"id": "o1"})
+        WorkspaceWorkItemPropertyOptions(transport).update("acme", "p1", "o1", model)
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == payload

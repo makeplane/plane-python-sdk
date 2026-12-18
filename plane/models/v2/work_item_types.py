@@ -4,24 +4,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
-WorkItemPropertyType = Literal[
-    "TEXT",
-    "DATETIME",
-    "DECIMAL",
-    "BOOLEAN",
-    "OPTION",
-    "RELATION",
-    "URL",
-    "EMAIL",
-    "FILE",
-    "FORMULA",
-    "SLIDER",
-]
-WorkItemPropertyRelationType = Literal["ISSUE", "USER", "RELEASE", "RICH_TEXT"]
+from .work_item_properties import WorkItemPropertyRelationType, WorkItemPropertyType
 
 
 class WorkItemType(BaseModel):
@@ -34,6 +21,7 @@ class WorkItemType(BaseModel):
     name: str | None = None
     description: str | None = None
     is_active: bool | None = None
+    is_active_in_project: bool | None = None
     is_default: bool | None = None
     is_epic: bool | None = None
     level: float | None = None
@@ -116,17 +104,16 @@ class WorkItemProperty(BaseModel):
 
 
 class WorkItemPropertyAttach(BaseModel):
-    """Body for attaching one or more existing property definitions to a work item
-    type (project- or workspace-scoped -- same shape both places)."""
+    """Manage existing property definitions on a project or workspace work item type."""
 
     model_config = ConfigDict(extra="ignore")
 
-    properties: list[str]
+    add: list[str] | None = None
+    remove: list[str] | None = None
 
 
 class WorkItemPropertyAttachResult(BaseModel):
-    """Response of an attach call: the full set of property ids now attached."""
+    """Property IDs actually added to or removed from this type."""
 
-    model_config = ConfigDict(extra="allow")
-
-    properties: list[str] = Field(default_factory=list)
+    added: list[str]
+    removed: list[str]

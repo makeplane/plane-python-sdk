@@ -21,11 +21,19 @@ import builtins
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
+from pydantic import BaseModel
 from typing_extensions import Unpack
 
 from ...models.v2.common import BulkWriteResponse
 from ...models.v2.project_role_distribution import ProjectRoleDistribution
-from ...models.v2.projects import CreateProject, Project, ProjectSummary, UpdateProject
+from ...models.v2.projects import (
+    CreateProject,
+    Project,
+    ProjectSettings,
+    ProjectSummary,
+    UpdateProject,
+    UpdateProjectSettings,
+)
 from ._generated.constants import (
     ProjectsCreateField,
     ProjectsListField,
@@ -39,7 +47,7 @@ from ._kernel.loaded import LoadsNavigableRows
 from ._kernel.pagination import Page, PaginateStyle
 from ._kernel.resource import V2Resource
 from ._kernel.transport import V2Transport
-from ._loaded.project import LoadedProject
+from ._loaded.project import LoadedProject, LoadedProjectSettings
 from .automations import ProjectAutomations
 from .cycles import Cycles
 from .estimates import Estimates
@@ -49,6 +57,7 @@ from .labels import Labels
 from .members import ProjectMembers
 from .milestones import Milestones
 from .modules import Modules
+from .page_templates import ProjectPageTemplates
 from .pages import ProjectPages
 from .permissions import ProjectPermissions
 from .states import States
@@ -83,6 +92,7 @@ class Projects(
         "archive": "projects_archive",
         "unarchive": "projects_unarchive",
         "summary": "projects_summary",
+        "settings": "projects_update_settings",
         "role_distribution": "project_role_distribution",
     }
 
@@ -101,12 +111,19 @@ class Projects(
         self.features = ProjectFeatures(transport)
         self.permissions = ProjectPermissions(transport)
         self.work_item_templates = ProjectWorkItemTemplates(transport)
+        self.page_templates = ProjectPageTemplates(transport)
         self.worklogs = ProjectWorklogs(transport)
         self.pages = ProjectPages(transport)
         self.automations = ProjectAutomations(transport)
         self.work_item_types = WorkItemTypes(transport)
         self.work_item_properties = WorkItemProperties(transport)
         self.workflows = Workflows(transport)
+
+    def _write_payload(self, data: BaseModel) -> dict[str, Any]:
+        payload = super()._write_payload(data)
+        if "description_html" in data.model_fields_set:
+            payload.setdefault("description_html", None)
+        return payload
 
     def list(
         self,
@@ -137,7 +154,7 @@ class Projects(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -164,7 +181,7 @@ class Projects(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -178,7 +195,7 @@ class Projects(
         (e.g. `"ENG"`) -- api_v2's flagship readable-identifier resource: no
         separate lookup is needed to go from a known key to a UUID."""
         row = self._retrieve(pk=project, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedProject:
         """The one project with this name; raises if none or several match.
@@ -197,7 +214,7 @@ class Projects(
         expand: Sequence[str] | None = None,
     ) -> LoadedProject:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -209,8 +226,33 @@ class Projects(
         expand: Sequence[str] | None = None,
     ) -> LoadedProject:
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`)."""
-        row = self._update(data, pk=project, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._update(
+            data,
+            pk=project,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=(
+                "project_lead_id",
+                "default_assignee_id",
+                "estimate_id",
+                "start_date",
+                "target_date",
+            ),
+            slug=slug,
+        )
+        return self._load(row, slug, fields=fields, expand=expand)
+
+    def update_settings(
+        self, slug: str, project: str, data: UpdateProjectSettings
+    ) -> LoadedProjectSettings:
+        """Apply project and feature toggles atomically, with their resulting settings."""
+        row = self._custom_action(
+            "settings", model=ProjectSettings, method="PATCH", pk=project, data=data, slug=slug
+        )
+        loaded = LoadedProjectSettings.build(
+            row, ids=(slug, self._row_id(row)), names=self.loaded_names
+        )
+        object.__setattr__(loaded, "_resources", self)
+        return loaded
 
     def delete(self, slug: str, project: str) -> None:
         """`project` accepts a UUID or its bare identifier (e.g. `"ENG"`).
@@ -228,7 +270,7 @@ class Projects(
     ) -> LoadedProject:
         """Reconciles on (external_source, external_id) when both are set."""
         row = self._upsert(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def bulk_create(
         self,

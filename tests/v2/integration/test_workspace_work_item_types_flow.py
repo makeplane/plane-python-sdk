@@ -110,7 +110,7 @@ def test_workspace_work_item_types_flow(
         # 7. attach both properties to the workspace type
         result = wtype.properties.link([text_prop.id, option_prop.id])
         attached.extend([text_prop.id, option_prop.id])
-        assert {text_prop.id, option_prop.id}.issubset(set(result.properties))
+        assert {text_prop.id, option_prop.id}.issubset(set(result.added))
 
         # 8. import the workspace type into the project
         project.work_item_types.import_types([type_id])

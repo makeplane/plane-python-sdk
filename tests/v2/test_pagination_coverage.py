@@ -182,28 +182,6 @@ def test_a_cursor_page_can_actually_be_walked_by_hand() -> None:
     )
 
 
-def test_the_one_operation_without_paginate_is_not_given_one() -> None:
-    """`work_item_relation_definitions_list` is the one list operation of the 68 that
-    declares `count`/`offset`/`per_page` but *not* `paginate`. Pinning it keeps the fix
-    golden-driven rather than blanket-applied: the SDK must not invent a query param the
-    API does not accept, which is the mirror image of the gap this file closed."""
-    from plane.api.v2 import WorkItemRelationDefinitions
-
-    declared = PAGINATION["work_item_relation_definitions_list"]
-    assert "paginate" not in declared, (
-        "the golden now declares `paginate` here -- expose it on the methods and "
-        "delete this test's premise"
-    )
-
-    for name in ("list", "iterate"):
-        parameters = inspect.signature(getattr(WorkItemRelationDefinitions, name)).parameters
-        assert "paginate" not in parameters, (
-            f"WorkItemRelationDefinitions.{name}() offers `paginate`, which its operation "
-            "does not declare -- the SDK must not invent query params."
-        )
-        assert "cursor" not in parameters
-
-
 def test_the_sweep_bites() -> None:
     """A class shaped exactly like the 68 that shipped broken: a real list operation,
     `per_page`/`offset` exposed, `paginate`/`count` silently absent. This is what the

@@ -202,7 +202,7 @@ class TestWorkItemTypeProperties:
         attachable_property_id: str,
     ) -> None:
         attached = work_item_type.properties.link([attachable_property_id])
-        assert attachable_property_id in attached.properties
+        assert attachable_property_id in attached.added
         try:
             page = work_item_type.properties.list()
             assert any(p.id == attachable_property_id for p in page.data)

@@ -98,8 +98,11 @@ def path_id_offenders(resource_class: type[V2Resource]) -> list[str]:  # type: i
     return [
         f"{resource_class.__name__}.{name}({parameter})"
         for name, function in public_methods(resource_class).items()
-        for parameter in inspect.signature(function).parameters
-        if parameter.endswith("_id") and (parameter in known or parameter[: -len("_id")] in known)
+        for parameter, definition in inspect.signature(function).parameters.items()
+        if definition.kind
+        in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        and parameter.endswith("_id")
+        and (parameter in known or parameter[: -len("_id")] in known)
     ]
 
 
@@ -196,12 +199,16 @@ def test_the_check_ignores_id_suffixed_parameters_that_are_not_path_ids() -> Non
         def retrieve(self, slug: str, project: str, cycle_id: str) -> None:
             """The resource's own pk, suffixed -- the violation the rule exists for."""
 
+        def list(self, slug: str, *, project_id: str) -> None:
+            """Keyword-only query filters are not path IDs, even with the same wire name."""
+
     assert path_id_offenders(BodyFieldCycles) == ["BodyFieldCycles.retrieve(cycle_id)"]
 
 
 CATALOG_SIBLINGS = {
     ("Releases", "ReleaseLabels"),
     ("Initiatives", "InitiativeLabels"),
+    ("WikiPages", "PageLabels"),
 }
 """(parent, child) pairs where the child's `list` is legitimately shorter than its
 parent's `loaded_names` -- exempted rather than made to agree with it.
@@ -227,7 +234,9 @@ for a class with a *real* per-parent bridge; without one, move the attachment.
 in its own docstring: "same shape as `releases/labels.py` -- copied from it"). Its
 catalog CRUD hits `/workspaces/{slug}/initiatives/labels/` and takes `(slug,)`,
 while its `add`/`remove` bridge to the per-initiative `extra_paths` override and do
-take `(slug, initiative)`. Any *other* divergence is a bug, not a catalog: a nested
+take `(slug, initiative)`. `PageLabels` (`ws.wiki.pages.labels`) is the fourth: catalog
+at `/workspaces/{slug}/pages/labels/` taking `(slug,)`, per-page `add`/`remove`/
+`list_attached` taking `(slug, page)`. Any *other* divergence is a bug, not a catalog: a nested
 child whose `list` disagrees with its parent's `loaded_names` breaks `Owned`."""
 
 

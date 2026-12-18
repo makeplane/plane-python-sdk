@@ -8,6 +8,7 @@ plus their own `type` pk)."""
 from __future__ import annotations
 
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import responses
@@ -177,11 +178,11 @@ def test_enable_posts_to_the_collection_level_action(work_item_types: WorkItemTy
 def test_import_types_posts_the_ids_envelope(work_item_types: WorkItemTypes) -> None:
     """Also collection-level, and also routed through the kernel (`_custom_request`),
     not a hand-built URL."""
-    responses.post(f"{PROJECT_BASE}/import/", json="", status=200)
+    responses.post(f"{PROJECT_BASE}/import/", json=[{"id": "type-a"}, {"id": "type-b"}], status=200)
 
     result = work_item_types.import_types("acme", "ENG", ["type-a", "type-b"])
 
-    assert result is None
+    assert [row.id for row in result] == ["type-a", "type-b"]
     assert responses.calls[0].request.url == f"{PROJECT_BASE}/import/"
     body = json.loads(responses.calls[0].request.body)
     assert body == {"work_item_types": ["type-a", "type-b"]}
@@ -311,14 +312,14 @@ def test_properties_list_and_retrieve(properties: WorkItemTypeProperties) -> Non
 def test_properties_link_posts_to_the_collection_url_with_ids_body(
     properties: WorkItemTypeProperties,
 ) -> None:
-    responses.post(f"{PROJECT_BASE}/1/properties/", json={"properties": ["p1", "p2"]})
+    responses.post(f"{PROJECT_BASE}/1/properties/", json={"added": ["p1", "p2"], "removed": []})
 
     result = properties.link("acme", "ENG", "1", ["p1", "p2"])
 
-    assert result.properties == ["p1", "p2"]
+    assert result.added == ["p1", "p2"] and result.removed == []
     assert responses.calls[0].request.url == f"{PROJECT_BASE}/1/properties/"
     body = json.loads(responses.calls[0].request.body)
-    assert body == {"properties": ["p1", "p2"]}
+    assert body == {"add": ["p1", "p2"]}
 
 
 @responses.activate
@@ -351,11 +352,11 @@ def test_workspace_properties_list_uses_a_workspace_only_path(
 def test_workspace_properties_link_and_unlink(
     workspace_properties: WorkspaceWorkItemTypeProperties,
 ) -> None:
-    responses.post(f"{WORKSPACE_BASE}/1/properties/", json={"properties": ["p1"]})
+    responses.post(f"{WORKSPACE_BASE}/1/properties/", json={"added": ["p1"], "removed": []})
     responses.delete(f"{WORKSPACE_BASE}/1/properties/p1/", status=204)
 
     linked = workspace_properties.link("acme", "1", ["p1"])
-    assert linked.properties == ["p1"]
+    assert linked.added == ["p1"] and linked.removed == []
     assert responses.calls[0].request.url == f"{WORKSPACE_BASE}/1/properties/"
 
     assert workspace_properties.unlink("acme", "1", "p1") is None
@@ -364,3 +365,74 @@ def test_workspace_properties_link_and_unlink(
 
 # -- Navigation: a fetched work item type reaches its properties -- see
 # tests/v2/test_loaded_work_item_types.py.
+
+
+@responses.activate
+def test_remove_imported_types_uses_delete_body_and_preserves_governance_error(
+    config: Configuration,
+) -> None:
+    from plane.api.v2 import PlaneAPIError
+
+    resource = WorkItemTypes(V2Transport(config))
+    url = "https://api.example.com/api/v2/workspaces/acme/projects/p1/work-item-types/import/"
+    responses.delete(
+        url,
+        status=409,
+        json={
+            "status": 409,
+            "code": "work_item_types_managed_at_project",
+            "detail": "Project-managed types.",
+        },
+        content_type="application/problem+json",
+    )
+    responses.delete(url, status=200)
+    with pytest.raises(PlaneAPIError) as error:
+        resource.remove_imported_types("acme", "p1", ["t1"])
+    assert (error.value.status, error.value.code) == (409, "work_item_types_managed_at_project")
+    resource.remove_imported_types("acme", "p1", ["t1"])
+    assert json.loads(responses.calls[1].request.body) == {"work_item_types": ["t1"]}
+
+
+@responses.activate
+def test_confirmed_import_returns_rows_from_one_request(work_item_types):
+    properties = [{"id": "prop-1"}]
+    responses.post(
+        f"{PROJECT_BASE}/import/", json=[{"id": "1", "properties": properties}, {"id": "2"}]
+    )
+    rows = work_item_types.import_types(
+        "acme", "ENG", ["1", "2"], fields=["id"], expand=["properties"]
+    )
+    assert [row.id for row in rows] == ["1", "2"]
+    assert rows[0].model_dump()["properties"] == properties
+    assert parse_qs(urlsplit(responses.calls[0].request.url).query) == {
+        "fields": ["id"],
+        "expand": ["properties"],
+    }
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {"work_item_types": ["1", "2"]}
+
+
+@responses.activate
+@pytest.mark.parametrize("workspace", [False, True])
+def test_property_link_sends_mixed_batch_to_collection(config, workspace):
+    from plane.api.v2.work_item_types.properties import (
+        WorkItemTypeProperties,
+        WorkspaceWorkItemTypeProperties,
+    )
+
+    if workspace:
+        resource = WorkspaceWorkItemTypeProperties(V2Transport(config))
+        url = "https://api.example.com/api/v2/workspaces/acme/work-item-types/1/properties/"
+        scope = ("acme", "1")
+    else:
+        resource = WorkItemTypeProperties(V2Transport(config))
+        url = f"{PROJECT_BASE}/1/properties/"
+        scope = ("acme", "ENG", "1")
+    responses.post(url, json={"added": ["p2"], "removed": ["p1"]})
+    result = resource.link(*scope, ["p2"], remove=["p1"])
+    assert result.model_dump() == {"added": ["p2"], "removed": ["p1"]}
+    assert len(responses.calls) == 1
+    assert json.loads(responses.calls[0].request.body) == {
+        "add": ["p2"],
+        "remove": ["p1"],
+    }
