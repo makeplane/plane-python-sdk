@@ -12,37 +12,6 @@ A comprehensive, type-annotated Python SDK for interacting with the Plane API. T
 - 🎯 **Comprehensive**: Support for all major Plane API endpoints
 - ⚡ **Synchronous**: Uses `requests` with connection pooling
 
-## Changes in v0.4.0
-
-In an update, an explicit `None` now clears these fields. Up to 0.3.4 the SDK left them out of the request.
-
-| Resource | Fields |
-| --- | --- |
-| Project | `project_lead_id`, `default_assignee_id`, `estimate_id`, `start_date`, `target_date` |
-| Release | `lead_id`, `tag_id`, `release_date`, `target_date` |
-| Initiative | `lead_id`, `start_date`, `end_date` |
-| Module | `lead_id`, `start_date`, `target_date` |
-| Milestone | `target_date` |
-| Teamspace | `lead_id` |
-| Project page, wiki page | `parent_id` |
-| Customer | `employees` |
-
-Leave a field unset to keep its value. If you build an update from a dumped model, dump it with `exclude_unset=True`:
-a plain `model_dump()` holds a `None` for every field that was not set.
-
-Other changes:
-
-- Wiki page methods return `LoadedWikiPage`, a `Page` whose `labels.list_attached()`, `labels.add()` and
-  `labels.remove()` work on that page's labels. The workspace's label catalog is `ws.wiki.pages.labels`.
-- In the v1 models, a `DECIMAL` property's `settings` takes a number display format: standard, percentage or
-  currency.
-- In the v2 models, an option's `settings` holds its color: `{"color": "#RRGGBB"}` sets it and `{"color": None}`
-  clears it.
-- `RATING` and `SLIDER` are property types.
-- Dashboard widget types carry `config_schema`, the JSON Schema of the widget's config.
-- `page_id`, `work_item_id` and `project_id` of `WorkItemPage` are optional, because a list that selects `fields` can
-  leave them out.
-
 ## Work-item relationships
 
 The released `relations` and `dependencies` resources keep their grouped
