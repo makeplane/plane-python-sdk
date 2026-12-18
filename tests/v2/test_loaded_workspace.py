@@ -76,6 +76,7 @@ def test_navigation_off_a_workspace_chains_three_levels_deep(config: Configurati
         ("customers", f"{BASE}/customers/"),
         ("initiatives", f"{BASE}/initiatives/"),
         ("stickies", f"{BASE}/stickies/"),
+        ("agents", f"{BASE}/agents/"),
         ("work_items", f"{BASE}/work-items/"),
         ("work_item_types", f"{BASE}/work-item-types/"),
         ("views", f"{BASE}/views/"),

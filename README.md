@@ -239,16 +239,16 @@ work_items = client.work_items.list(
 
 `client.v2` reaches the v2 surface. v1 resources on the client are unchanged.
 
-The v2 surface is complete: every one of the 106 `V2Resource` subclasses in the
+The v2 surface is complete: every one of the 107 `V2Resource` subclasses in the
 package (`tests/v2/tree_walk.py`'s `all_resource_classes()`, the enumeration the
 test suite itself sweeps) is on the flat shape described below and reachable
 through `client.v2`. Counting resources means not counting grouping nodes:
 `wiki` and `group_sync` hold no `V2Resource` base, `path` or `operations` of
 their own — they only group children (`wiki.pages`, `wiki.collections`,
-`group_sync.config`) — and are outside the 106.
+`group_sync.config`) — and are outside the 107.
 
 Wired directly on `client.v2.workspaces`: `agent_runs` (with `.activities`),
-`agent_run_activities`, `artifacts`, `assets`, `audit_logs`,
+`agent_run_activities`, `agents`, `artifacts`, `assets`, `audit_logs`,
 `automations`, `customer_properties`, `customers`, `dashboards` (`.widgets`),
 `features`, `initiatives`,
 `invitations`, `members`, `permission_schemes`, `permissions`, `projects`,
@@ -318,7 +318,7 @@ client.v2.workspaces.projects.states.list(slug="acme", project="ENG")
 A resource with children (`projects`, `work_items`, `cycles`, `milestones`,
 `modules`, `estimates`, `webhooks`, `collections`, `customers`, `initiatives`,
 `releases`, `work_item_types`, `work_item_properties`, `automations`,
-`workflows`, `dashboards`, `workspaces`, `agent_runs` and `wiki.pages` — 22 of the 106
+`workflows`, `dashboards`, `workspaces`, `agent_runs` and `wiki.pages` — 22 of the 107
 classes, some
 families having a separate project-scoped and workspace-scoped resource, each
 independently navigable)
@@ -444,7 +444,7 @@ scripts to prove it, rather than trusting it by inspection.
 ### The five rules the tests enforce
 
 Five properties of the surface are each enforced by a sweep in `tests/v2/`, over
-every one of the 96 resource classes (`tests/v2/tree_walk.py`'s
+every one of the 107 resource classes (`tests/v2/tree_walk.py`'s
 `all_resource_classes()`) rather than a hand-picked subset — so a newly added
 resource is covered the moment it exists, with nothing to remember to add it to:
 
@@ -576,6 +576,38 @@ sees only its own runs; a person sees a run only if they can see its work item.
 A work item comment that started a run carries `agent_run_id`, filters on
 `comments.list(..., agent_run_id=...)` and inlines the run with
 `expand=["agent_run"]`.
+
+### Agents
+
+`agents` is a workspace's own AI agents, each with the triggers that start it and
+the resources it is given. Admins and members read them; creating or changing one
+needs permission to manage the workspace. There is no `delete`: an agent is
+removed in the web app.
+
+```python
+from plane.models.v2 import AgentResourceInput, AgentTriggerInput, CreateAgent, UpdateAgent
+
+agents = client.v2.workspaces.agents
+agent = agents.create(
+    "acme",
+    CreateAgent(
+        name="Triage helper",
+        instructions_html="<p>Label new bugs.</p>",
+        triggers=[AgentTriggerInput(type="workitem_created")],
+        resources=[
+            AgentResourceInput(
+                name="All projects", resource_type="plane_project", config={"access": ["read"]}
+            )
+        ],
+    ),
+)
+agents.list("acme", is_active=True)  # rows leave out the instructions unless fields= names them
+
+# Only the fields you set are sent. A triggers or resources list replaces every saved row
+# of its kind. expected_updated_at refuses the change with a 409 agent_changed if someone
+# changed the agent after you read it.
+agents.update("acme", agent.id, UpdateAgent(max_credit_usage=500, expected_updated_at=agent.updated_at))
+```
 
 ### Errors
 
