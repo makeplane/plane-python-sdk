@@ -15,9 +15,9 @@ class WorkItemPage(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
-    page_id: str
-    work_item_id: str
-    project_id: str
+    page_id: str | None = None
+    work_item_id: str | None = None
+    project_id: str | None = None
     workspace_id: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None

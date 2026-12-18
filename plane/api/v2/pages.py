@@ -166,6 +166,7 @@ class ProjectPages(V2Resource[PageModel, CreatePage, UpdatePage]):
             data,
             pk=page,
             params={"fields": fields, "expand": expand},
+            nullable_fields=("parent_id",),
             slug=slug,
             project_id=project,
         )
@@ -336,7 +337,13 @@ class WikiPages(V2Resource[PageModel, CreatePage, UpdatePage], LoadsNavigableRow
         fields: Sequence[WorkspacePagesPartialUpdateField] | None = None,
         expand: Sequence[str] | None = None,
     ) -> LoadedWikiPage:
-        row = self._update(data, pk=page, params={"fields": fields, "expand": expand}, slug=slug)
+        row = self._update(
+            data,
+            pk=page,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("parent_id",),
+            slug=slug,
+        )
         return self._load(row, slug, fields=fields, expand=expand)
 
     def archive(self, slug: str, page: str) -> None:

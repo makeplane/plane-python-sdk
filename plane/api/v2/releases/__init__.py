@@ -107,7 +107,7 @@ class Releases(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -134,7 +134,7 @@ class Releases(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -145,7 +145,7 @@ class Releases(
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
         row = self._retrieve(pk=release, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, name: str) -> LoadedRelease:
         """The one release with this name; raises if none or several match."""
@@ -161,7 +161,7 @@ class Releases(
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -172,8 +172,14 @@ class Releases(
         fields: Sequence[ReleasesPartialUpdateField] | None = None,
         expand: Sequence[str] | None = None,
     ) -> LoadedRelease:
-        row = self._update(data, pk=release, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        row = self._update(
+            data,
+            pk=release,
+            params={"fields": fields, "expand": expand},
+            nullable_fields=("release_date", "target_date", "lead_id", "tag_id"),
+            slug=slug,
+        )
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def delete(self, slug: str, release: str) -> None:
         return self._delete(pk=release, slug=slug)

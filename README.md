@@ -43,6 +43,12 @@ the confirmed entry rows.
   and is incompatible with the property-link request format on Plane v4.1.4.
 - Resolve types and workspace members through their filtered lists. Use standard resource
   methods for customer changes, attached properties, and workflow state rows.
+- In an update, an explicit `None` now clears the leads, default assignee, dates, estimate, tag, parent page and
+  `employees` of a project, release, initiative, module, milestone, teamspace, page or customer. Up to 0.3.4 the SDK
+  left such a field out of the request. Leave a field unset to keep its value. If you build an update from a dumped
+  model, dump it with `exclude_unset=True`: a plain `model_dump()` holds a `None` for every field that was not set.
+- `page_id`, `work_item_id` and `project_id` of `WorkItemPage` are optional, because a list that selects `fields` can
+  leave them out.
 - V1 models and clients keep their existing contracts.
 
 ## Breaking Changes (v0.2.0 vs v0.1.x)

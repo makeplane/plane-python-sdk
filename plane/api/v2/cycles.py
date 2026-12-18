@@ -156,7 +156,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
             slug=slug,
             project_id=project,
         )
-        return self._load_page(page, slug, project, fields=fields)
+        return self._load_page(page, slug, project, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -185,7 +185,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
             slug=slug,
             project_id=project,
         )
-        return (self._load(row, slug, project, fields=fields) for row in rows)
+        return (self._load(row, slug, project, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -199,7 +199,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         row = self._retrieve(
             pk=cycle, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def find_by_name(self, slug: str, project: str, name: str) -> LoadedCycle:
         """The one cycle with this name; raises if none or several match."""
@@ -218,7 +218,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         row = self._create(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def update(
         self,
@@ -237,7 +237,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
             slug=slug,
             project_id=project,
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def delete(self, slug: str, project: str, cycle: str) -> None:
         return self._delete(pk=cycle, slug=slug, project_id=project)
@@ -255,7 +255,7 @@ class Cycles(V2Resource[Cycle, CreateCycle, UpdateCycle], LoadsNavigableRows[Loa
         row = self._upsert(
             data, params={"fields": fields, "expand": expand}, slug=slug, project_id=project
         )
-        return self._load(row, slug, project, fields=fields)
+        return self._load(row, slug, project, fields=fields, expand=expand)
 
     def bulk_create(
         self,

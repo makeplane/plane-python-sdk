@@ -105,7 +105,7 @@ class AgentRuns(
             },
             slug=slug,
         )
-        return self._load_page(page, slug, fields=fields)
+        return self._load_page(page, slug, fields=fields, expand=expand)
 
     def iterate(
         self,
@@ -132,7 +132,7 @@ class AgentRuns(
             },
             slug=slug,
         )
-        return (self._load(row, slug, fields=fields) for row in rows)
+        return (self._load(row, slug, fields=fields, expand=expand) for row in rows)
 
     def retrieve(
         self,
@@ -144,7 +144,7 @@ class AgentRuns(
     ) -> LoadedAgentRun:
         """A run by id. One the caller can't see answers 404, never 403."""
         row = self._retrieve(pk=run, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def create(
         self,
@@ -158,7 +158,7 @@ class AgentRuns(
         `data.comment_id`. A person must be able to comment on that comment's work item;
         a bot token may start only its own runs."""
         row = self._create(data, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def update(
         self,
@@ -173,7 +173,7 @@ class AgentRuns(
         `status="completed"`. Bot tokens only: a person gets 403 and ends a run with
         `stop` instead."""
         row = self._update(data, pk=run, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
 
     def stop(
         self,
@@ -189,4 +189,4 @@ class AgentRuns(
         run with `update(status="completed")` or an `error` activity). 409 if the run
         has already ended or is already stopping."""
         row = self._action("stop", pk=run, params={"fields": fields, "expand": expand}, slug=slug)
-        return self._load(row, slug, fields=fields)
+        return self._load(row, slug, fields=fields, expand=expand)
