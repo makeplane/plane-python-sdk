@@ -328,6 +328,7 @@ class CreateWorkItemPropertyValue(BaseModel):
     - DECIMAL: number (int or float)
     - BOOLEAN: boolean (true/false)
     - RATING: integer from 1 to 5 (clear a rating with DELETE, not 0)
+    - SLIDER: whole number from 0 to 10 (0 is a value; clear a slider with DELETE)
     - OPTION/RELATION (single): string (UUID)
     - OPTION/RELATION (multi, when is_multi=True): list of strings (UUIDs) or single string
     - RELATION with relation_type=RICH_TEXT: RichTextValue

@@ -594,6 +594,32 @@ def test_create_a_rating_property() -> None:
     assert body.model_dump(exclude_none=True)["property_type"] == "RATING"
 
 
+@pytest.mark.parametrize("model", [WorkItemProperty, WorkItemTypeProperty])
+def test_a_slider_property_parses(model: type[WorkItemProperty | WorkItemTypeProperty]) -> None:
+    """The golden lists SLIDER; without it in the Literal one slider property made
+    listing a workspace's properties, or a type's, raise ValidationError."""
+    prop = model.model_validate(
+        {
+            "id": "p1",
+            "display_name": "Confidence",
+            "property_type": "SLIDER",
+            "settings": {"min": 0, "max": 10},
+        }
+    )
+
+    assert prop.property_type == "SLIDER"
+    assert prop.settings == {"min": 0, "max": 10}
+
+
+def test_create_a_slider_property_without_settings() -> None:
+    """The server assigns a slider's settings and refuses any sent on create."""
+    body = CreateWorkItemProperty(display_name="Confidence", property_type="SLIDER")
+
+    dumped = body.model_dump(exclude_none=True)
+    assert dumped["property_type"] == "SLIDER"
+    assert "settings" not in dumped
+
+
 # -- Navigation: a fetched property reaches its options/contexts -- see
 # tests/v2/test_loaded_work_item_properties.py.
 
