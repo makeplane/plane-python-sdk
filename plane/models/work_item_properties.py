@@ -1,15 +1,39 @@
-from typing import Any
+from typing import Annotated, Any, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
 from .enums import PropertyType, RelationType
 from .work_item_property_configurations import (
     DateAttributeSettings,
+    NumberAttributeSettings,
     TextAttributeSettings,
 )
 
-# Settings type used by TEXT and DATETIME properties
-PropertySettings = TextAttributeSettings | DateAttributeSettings | None
+# Settings type used by TEXT, DATETIME and DECIMAL properties. Every `display_format`
+# value is unique across the five models, so it picks the model on its own.
+PropertySettings = (
+    Annotated[
+        TextAttributeSettings | DateAttributeSettings | NumberAttributeSettings,
+        Field(discriminator="display_format"),
+    ]
+    | None
+)
+
+# The number settings models, unpacked from the NumberAttributeSettings union
+_NUMBER_SETTINGS: tuple[type, ...] = get_args(get_args(NumberAttributeSettings)[0])
+
+# `settings={}` on a DECIMAL property: the server resets it to the default format
+_EmptySettings = Annotated[dict, Field(max_length=0)]
+
+
+def _check_decimal_settings(settings: object) -> None:
+    """DECIMAL settings are optional: none, or {}, means the server's default (standard, 2
+    places, thousand separator). When given, they must be a number display format."""
+    if settings is not None and settings != {} and not isinstance(settings, _NUMBER_SETTINGS):
+        raise ValueError(
+            "settings must be Standard/Percentage/CurrencyNumberAttributeSettings "
+            "for DECIMAL properties"
+        )
 
 
 class WorkItemProperty(BaseModel):
@@ -63,7 +87,7 @@ class CreateWorkItemProperty(BaseModel):
     property_type: PropertyType
     is_required: bool | None = None
     default_value: list[str] | None = None
-    settings: PropertySettings = None
+    settings: PropertySettings | _EmptySettings = None
     is_active: bool | None = None
     is_multi: bool | None = None
     validation_rules: Any | None = None
@@ -104,6 +128,9 @@ class CreateWorkItemProperty(BaseModel):
             if not isinstance(settings, DateAttributeSettings):
                 raise ValueError("settings must be DateAttributeSettings for DATETIME properties")
 
+        if prop_type == PropertyType.DECIMAL:
+            _check_decimal_settings(settings)
+
         # RELATION properties require relation_type
         if prop_type == PropertyType.RELATION:
             if relation_type is None:
@@ -123,7 +150,7 @@ class UpdateWorkItemProperty(BaseModel):
     property_type: PropertyType | None = None
     is_required: bool | None = None
     default_value: list[str] | None = None
-    settings: PropertySettings = None
+    settings: PropertySettings | _EmptySettings = None
     is_active: bool | None = None
     is_multi: bool | None = None
     validation_rules: Any | None = None
@@ -169,6 +196,9 @@ class UpdateWorkItemProperty(BaseModel):
             if not isinstance(settings, DateAttributeSettings):
                 raise ValueError("settings must be DateAttributeSettings for DATETIME properties")
 
+        if prop_type == PropertyType.DECIMAL:
+            _check_decimal_settings(settings)
+
         # RELATION properties require relation_type
         if prop_type == PropertyType.RELATION:
             if relation_type is None:
@@ -192,6 +222,7 @@ class WorkItemPropertyOption(BaseModel):
     sort_order: float | None = None
     description: str | None = None
     logo_props: Any | None = None
+    settings: dict[str, Any] | None = None
     is_active: bool | None = None
     is_default: bool | None = None
     external_source: str | None = None
@@ -205,12 +236,16 @@ class WorkItemPropertyOption(BaseModel):
 
 
 class CreateWorkItemPropertyOption(BaseModel):
-    """Request model for creating a work item property option."""
+    """Request model for creating a work item property option.
+
+    `settings` takes `{"color": "#RRGGBB"}` (stored upper-cased).
+    """
 
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
     name: str
     description: str | None = None
+    settings: dict[str, Any] | None = None
     is_active: bool | None = None
     is_default: bool | None = None
     external_source: str | None = None
@@ -219,12 +254,17 @@ class CreateWorkItemPropertyOption(BaseModel):
 
 
 class UpdateWorkItemPropertyOption(BaseModel):
-    """Request model for updating a work item property option."""
+    """Request model for updating a work item property option.
+
+    `settings` keys merge over the stored ones; `{"color": None}` clears the color (a
+    `settings=None` is dropped, not sent).
+    """
 
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
     name: str | None = None
     description: str | None = None
+    settings: dict[str, Any] | None = None
     is_active: bool | None = None
     is_default: bool | None = None
     external_source: str | None = None
