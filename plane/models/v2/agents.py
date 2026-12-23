@@ -12,7 +12,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 McpCredUsageType = Literal["agent_creator", "agent_user"]
-"""Whose connector sign-in the agent uses: its creator's, or the person it is acting for."""
+"""Whose sign-in the agent's connectors use: its creator's, or that of the person whose action
+started the run. With `agent_user`, scheduled runs and runs started by a `workitem_*` trigger use
+the creator's."""
 
 AgentTriggerType = Literal[
     "mention",
@@ -111,7 +113,8 @@ class AgentTriggerInput(BaseModel):
 
 class AgentResourceInput(BaseModel):
     """One resource grant in a create or update body. A `plane_project` without a
-    `resource_id` grants every project; an `mcp_application` needs the connector's id."""
+    `resource_id` grants every project; an `mcp_application` needs the connector's id. Give each
+    row of one `resource_type` its own `slug`."""
 
     model_config = ConfigDict(extra="ignore")
 
