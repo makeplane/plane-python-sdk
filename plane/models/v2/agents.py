@@ -14,6 +14,24 @@ from pydantic import BaseModel, ConfigDict
 McpCredUsageType = Literal["agent_creator", "agent_user"]
 """Whose connector sign-in the agent uses: its creator's, or the person it is acting for."""
 
+AgentTriggerType = Literal[
+    "mention",
+    "assignment",
+    "schedule",
+    "workitem_created",
+    "workitem_updated",
+    "workitem_state_changed",
+    "workitem_assignee_changed",
+    "workitem_comment_added",
+    "slack_message_posted",
+    "slack_reaction_added",
+    "github_pr_opened",
+    "github_pr_merged",
+    "github_issue_opened",
+    "github_label_added",
+]
+AgentResourceType = Literal["web_search", "mcp_application", "plane_project"]
+
 
 class AgentTrigger(BaseModel):
     """Something that starts the agent. `config` is shaped by `type`."""
@@ -32,7 +50,7 @@ class AgentTrigger(BaseModel):
 
 class AgentResource(BaseModel):
     """Something the agent is given: projects, web search or a connector, by `resource_type`.
-    A grant with no `resource_id` covers every resource of its type."""
+    A `plane_project` with no `resource_id` covers every project."""
 
     model_config = ConfigDict(extra="allow")
 
@@ -66,18 +84,10 @@ class Agent(BaseModel):
     instructions: str | None = None
     instructions_json: Any = None
     instructions_html: str | None = None
-    model_provider: str | None = None
     model_id: str | None = None
-    temperature: float | None = None
-    max_iterations: int | None = None
-    timeout_seconds: int | None = None
     is_active: bool | None = None
     template_id: str | None = None
-    max_concurrent_runs: int | None = None
-    max_token_usage: int | None = None
     max_credit_usage: int | None = None
-    token_used: int | None = None
-    test_run_status: Any = None
     credential_id: str | None = None
     mcp_cred_usage_type: McpCredUsageType | None = None
     bot_user_id: str | None = None
@@ -94,19 +104,19 @@ class AgentTriggerInput(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    type: str
+    type: AgentTriggerType
     config: dict[str, Any] | None = None
     is_active: bool | None = None
 
 
 class AgentResourceInput(BaseModel):
-    """One resource grant in a create or update body. Leave out `resource_id` to grant
-    every resource of the type (every project, say)."""
+    """One resource grant in a create or update body. A `plane_project` without a
+    `resource_id` grants every project; an `mcp_application` needs the connector's id."""
 
     model_config = ConfigDict(extra="ignore")
 
     name: str
-    resource_type: str
+    resource_type: AgentResourceType
     slug: str | None = None
     resource_id: str | None = None
     is_enabled: bool | None = None
@@ -122,18 +132,10 @@ class _AgentWrite(BaseModel):
 
     description: str | None = None
     skills: Any = None
-    prompts: Any = None
     avatar_props: Any = None
-    instructions_json: Any = None
     instructions_html: str | None = None
-    model_provider: str | None = None
     model_id: str | None = None
-    temperature: float | None = None
-    max_iterations: int | None = None
-    timeout_seconds: int | None = None
     is_active: bool | None = None
-    max_concurrent_runs: int | None = None
-    max_token_usage: int | None = None
     max_credit_usage: int | None = None
     mcp_cred_usage_type: McpCredUsageType | None = None
     triggers: list[AgentTriggerInput] | None = None
@@ -141,10 +143,9 @@ class _AgentWrite(BaseModel):
 
 
 class CreateAgent(_AgentWrite):
-    """POST body. `template_id` starts the agent from a template; it can't be changed later."""
+    """POST body."""
 
     name: str
-    template_id: str | None = None
 
 
 class UpdateAgent(_AgentWrite):
