@@ -25,6 +25,7 @@ from ._kernel.resource import V2Resource
 from ._kernel.transport import V2Transport
 from ._loaded.workspace import LoadedWorkspace
 from .agent_runs import AgentRuns, WorkspaceAgentRunActivities
+from .agents import Agents
 from .artifacts import Artifacts
 from .assets import WorkspaceAssets
 from .audit_logs import AuditLogs
@@ -75,6 +76,7 @@ class Workspaces(V2Resource[Workspace, Never, Never], LoadsNavigableRows[LoadedW
         self.states = WorkspaceStates(transport)
         self.agent_runs = AgentRuns(transport)
         self.agent_run_activities = WorkspaceAgentRunActivities(transport)
+        self.agents = Agents(transport)
         self.artifacts = Artifacts(transport)
         self.assets = WorkspaceAssets(transport)
         self.audit_logs = AuditLogs(transport)

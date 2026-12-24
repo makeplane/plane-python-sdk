@@ -5,6 +5,7 @@ import responses
 
 from plane.api.v2 import V2Namespace
 from plane.api.v2.agent_runs import AgentRunActivities, AgentRuns, WorkspaceAgentRunActivities
+from plane.api.v2.agents import Agents
 from plane.api.v2.artifacts import Artifacts
 from plane.api.v2.assets import WorkspaceAssets
 from plane.api.v2.audit_logs import AuditLogs
@@ -275,6 +276,7 @@ def test_every_resource_class_is_reachable_from_the_namespace(config: Configurat
 WORKSPACE_TREE_ATTACHMENTS = [
     ("states", lambda ws: ws.states, WorkspaceStates, "/workspaces/acme/states/"),
     ("agent_runs", lambda ws: ws.agent_runs, AgentRuns, "/workspaces/acme/runs/"),
+    ("agents", lambda ws: ws.agents, Agents, "/workspaces/acme/agents/"),
     (
         "agent_runs.activities",
         lambda ws: ws.agent_runs.activities,

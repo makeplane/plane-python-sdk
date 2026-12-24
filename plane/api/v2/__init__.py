@@ -42,6 +42,7 @@ from ._loaded.work_item_type import LoadedWorkItemType, LoadedWorkspaceWorkItemT
 from ._loaded.workflow import LoadedWorkflow
 from ._loaded.workspace import LoadedWorkspace
 from .agent_runs import AgentRunActivities, AgentRuns, WorkspaceAgentRunActivities
+from .agents import Agents
 from .artifacts import Artifacts
 from .assets import UserAssets, WorkspaceAssets
 from .audit_logs import AuditLogs
@@ -98,6 +99,7 @@ class V2Namespace:
 __all__ = [
     "AgentRunActivities",
     "AgentRuns",
+    "Agents",
     "Artifacts",
     "AuditLogs",
     "ProjectAutomations",
