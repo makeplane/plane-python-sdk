@@ -9,7 +9,7 @@ from typing import Any
 HEADER_TEMPLATE = '''\
 """Generated from the api_v2 OpenAPI golden (version {api_version}) -- never hand-edited.
 Source: {source_dir}
-Regenerate: python scripts/generate_v2_constants.py <path-to>/api_v2/core/schema/openapi"""
+Regenerate: python scripts/generate_v2_constants.py <path-to>/api/v2/core/schema/openapi"""
 
 from collections.abc import Sequence
 from typing import Literal

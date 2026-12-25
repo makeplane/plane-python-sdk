@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     # Runs inside plane-python-sdk/ with plane-ee as a sibling dir: the generator records
     # its golden path verbatim in the output header, so the relative spelling must match
-    # the committed one (`../plane-ee/apps/api/plane/api_v2/core/schema/openapi`).
+    # the committed one (`../plane-ee/apps/api/plane/api/v2/core/schema/openapi`).
     defaults:
       run:
         working-directory: plane-python-sdk
@@ -81,13 +81,13 @@ jobs:
           repository: makeplane/plane-ee
           ref: preview
           token: ${{ secrets.PLANE_EE_CHECKOUT_TOKEN }}
-          sparse-checkout: apps/api/plane/api_v2/core/schema/openapi
+          sparse-checkout: apps/api/plane/api/v2/core/schema/openapi
           sparse-checkout-cone-mode: false
           path: plane-ee
 
       - name: Check generated v2 constants against the api_v2 golden
         run: |
-          python scripts/generate_v2_constants.py ../plane-ee/apps/api/plane/api_v2/core/schema/openapi
+          python scripts/generate_v2_constants.py ../plane-ee/apps/api/plane/api/v2/core/schema/openapi
           git diff --exit-code plane/api/v2/_generated/constants.py
 
   check-secrets:
