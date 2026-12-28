@@ -20,6 +20,7 @@ from plane.models.v2.dashboards import (
     UpdateDashboard,
     UpdateWidget,
     Widget,
+    WidgetWriteChartType,
 )
 
 BASE = "https://api.example.com/api/v2/workspaces/acme/dashboards"
@@ -270,7 +271,25 @@ def test_widgets_create_sends_the_body(dashboards: Dashboards) -> None:
 
 def test_widgets_create_rejects_a_chart_type_the_api_does_not_create() -> None:
     with pytest.raises(ValueError):
-        CreateWidget(name="Notes", chart_type="RICH_TEXT", chart_model="BASIC")  # type: ignore[arg-type]
+        CreateWidget(
+            name="Created vs resolved",
+            chart_type="WORK_ITEMS_CREATED_VS_RESOLVED",  # type: ignore[arg-type]
+            chart_model="BASIC",
+        )
+
+
+@pytest.mark.parametrize(
+    ("chart_type", "config"),
+    [
+        ("RICH_TEXT", {"content_html": "<p>Notes</p>"}),
+        ("CYCLE_BURN_DOWN_CHART", {"project_id": "p1", "cycle_id": "c1"}),
+    ],
+)
+def test_widgets_create_accepts_rich_text_and_cycle_burn_down(
+    chart_type: WidgetWriteChartType, config: dict[str, str]
+) -> None:
+    widget = CreateWidget(name="Widget", chart_type=chart_type, chart_model="BASIC", config=config)
+    assert widget.model_dump(exclude_none=True)["chart_type"] == chart_type
 
 
 @responses.activate
