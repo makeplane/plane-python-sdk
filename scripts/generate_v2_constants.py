@@ -8,8 +8,7 @@ from typing import Any
 
 HEADER_TEMPLATE = '''\
 """Generated from the api_v2 OpenAPI golden (version {api_version}) -- never hand-edited.
-Source: {source_dir}
-Regenerate: python scripts/generate_v2_constants.py <path-to>/api_v2/core/schema/openapi"""
+Regenerate: python scripts/generate_v2_constants.py <path-to-openapi-dir>"""
 
 from collections.abc import Sequence
 from typing import Literal
@@ -186,10 +185,7 @@ def main(openapi_dir: str, output_dir: str | None = None) -> None:
             "the golden's shape changed, update this generator before trusting its output."
         )
 
-    # Record the argument as passed, not resolved to an absolute path: this keeps
-    # regeneration byte-identical regardless of the caller's cwd, and matches the
-    # relative form the module's own usage example recommends.
-    header = HEADER_TEMPLATE.format(source_dir=openapi_dir, api_version=api_version)
+    header = HEADER_TEMPLATE.format(api_version=api_version)
     lines = [
         header,
         f"API_VERSION = {api_version!r}\n\n",

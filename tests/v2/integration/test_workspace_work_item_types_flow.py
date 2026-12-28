@@ -1,5 +1,4 @@
-"""End-to-end flow for WORKSPACE-managed work item types (port of plane-ee's
-`tests/e2e/api_v2/workspace_work_item_types_flow.py`). Needs workspace mode; enabling it
+"""End-to-end flow for WORKSPACE-managed work item types. Needs workspace mode; enabling it
 is irreversible, so it only flips when PLANE_E2E_ENABLE_WORKSPACE_WORK_ITEM_TYPES=1."""
 
 from __future__ import annotations
