@@ -38,9 +38,9 @@ the confirmed entry rows.
   `property_ids=` keyword with `add=` and `remove=`. For example, use
   `properties.link(..., add=["p1"], remove=["p2"])`. The result reports changed IDs
   as `{"added": ["p1"], "removed": ["p2"]}`. In v0.3.3, `{"properties": ["p1"]}`
-  represented the full linked-property list. The new contract requires the first Plane
-  release containing [plane-ee#12351](https://github.com/makeplane/plane-ee/pull/12351)
-  and is incompatible with the property-link request format on Plane v4.1.4.
+  represented the full linked-property list. The new contract is
+  incompatible with the property-link request format on Plane v4.1.4 and requires a later
+  Plane release.
 - Resolve types and workspace members through their filtered lists. Use standard resource
   methods for customer changes, attached properties, and workflow state rows.
 - V1 models and clients keep their existing contracts.

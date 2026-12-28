@@ -1,5 +1,4 @@
-"""End-to-end flow for PROJECT-managed work item types (port of plane-ee's
-`tests/e2e/api_v2/project_work_item_types_flow.py`). Runs only when the workspace is
+"""End-to-end flow for PROJECT-managed work item types. Runs only when the workspace is
 in project mode; set PLANE_E2E_KEEP=1 to leave the created rows for inspection."""
 
 from __future__ import annotations
