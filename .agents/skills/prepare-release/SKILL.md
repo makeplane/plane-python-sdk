@@ -88,11 +88,13 @@ git show origin/main:pyproject.toml | grep '^version'    # must be X.Y.Z
 git log --oneline vA.B.C..origin/main                    # nothing merged that the release notes leave out
 gh release view vX.Y.Z                                    # must not exist yet
 git rev-parse origin/main                                 # the commit you checked
-gh workflow run publish.yml --ref main
+[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse origin/main)" ] \
+  && gh workflow run publish.yml --ref main               # starts nothing if main moved since the fetch
 gh run list --workflow publish.yml --limit 1 --json headSha,status
 ```
 
 - The workflow publishes whatever is on `main` when it starts, then creates the tag and the GitHub release. Do not create either by hand.
+- If the guard starts nothing, `main` moved after the fetch: run the checks again from the top.
 - The run's `headSha` must be the commit you checked. If something merged in between, the release contains a change its notes leave out: tell the user at once.
 - If it uploaded to PyPI and then failed, do not run it again: the upload would be refused. Tell the user what state it stopped in.
 
