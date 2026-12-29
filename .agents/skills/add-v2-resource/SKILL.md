@@ -21,7 +21,7 @@ The rules are in `AGENTS.md`, under "Architecture", in the `plane/api/v2/` entry
 
 The commands need the dev environment: in a virtualenv, `pip install -e . && pip install -r requirements.txt`.
 
-1. **Regenerate the constants.** Never edit `plane/api/v2/_generated/constants.py` by hand.
+1. **Regenerate the constants**, when the change needs an operation or an option that `plane/api/v2/_generated/constants.py` does not have yet. Never edit that file by hand. A fix that the existing constants already cover, such as a missing line in a view class or a child that is not wired, skips this step.
 
    ```bash
    python scripts/generate_v2_constants.py <openapi-dir>
@@ -39,7 +39,8 @@ The commands need the dev environment: in a virtualenv, `pip install -e . && pip
 3. **The resource class** in `plane/api/v2/<resource>.py`.
    - `class Xs(V2Resource[X, CreateX, UpdateX])` with `path` (the golden's template, which keeps `{project_id}`), `model`, and `operations` mapping each method to its operationId.
    - Path ids come first, in path order, named after what they identify, singular, with no `_id`: `slug`, `project`, `work_item`, `reminder`. Everything else is keyword-only.
-   - `list` takes every option the golden gives the operation: `fields`, `expand`, `order_by`, `per_page`, `offset`, `paginate`, `cursor`, `count` and `**filters: Unpack[XsListFilters]`. `iterate` takes the same without `offset` and `count`.
+   - `list` takes every option the golden gives the operation: `fields`, `expand`, `order_by`, `per_page`, `offset`, `paginate`, `count` and `**filters: Unpack[XsListFilters]`. `iterate` takes the same without `offset` and `count`.
+   - `list` and `iterate` also take `cursor` whenever they take `paginate`. The golden does not document it, and a caller needs it to spend a `next_cursor`.
    - `retrieve`, `create` and `update` take `fields` and `expand` where the golden declares them.
    - Call the kernel (`_list`, `_iter`, `_retrieve`, `_create`, `_update`, `_delete`, `_find_one`, `_bridge`, `_action`, `_custom_action`). Never call `transport.request` yourself.
    - If an update must be able to clear a field with an explicit `None`, set `patch_exclude_unset = True` or pass `nullable_fields=` to `_update`.

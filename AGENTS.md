@@ -65,7 +65,8 @@ taking.
 `tests/unit` (v1) and `tests/v2/integration` make real HTTP requests (no mocking); the rest of `tests/v2` runs offline. Set these before running the live ones:
 
 - `PLANE_BASE_URL` — API base URL
-- `PLANE_API_KEY` or `PLANE_ACCESS_TOKEN` — authentication (exactly one)
+- `PLANE_API_KEY` or `PLANE_ACCESS_TOKEN` — authentication (exactly one). `tests/v2/integration`
+  takes `PLANE_API_KEY` only: its client fixture builds an api-key client
 - `WORKSPACE_SLUG` — test workspace
 - `AGENT_SLUG` — (optional) needed only for agent run tests (v1 and v2): the slug of an
   agent app installed in the workspace

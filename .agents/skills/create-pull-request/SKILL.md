@@ -27,13 +27,16 @@ This repo has no pull request template. The shape below is what reviewers here e
 4. **Look for private references before the first push.**
 
    ```bash
-   { git log origin/main..HEAD --format=%B; git diff origin/main...HEAD | grep '^+'; } \
+   { git log origin/main..HEAD --format=%B; git log -p --format= origin/main..HEAD | grep '^+'; } \
      | grep -n -o -E '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+|github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+'
    ```
 
+   - It reads every commit's message and added lines, because a reference that one commit adds and a later one removes is still pushed.
    - Every repository it prints, other than this one, stays only if `gh repo view <owner>/<repo> --json visibility -q .visibility` prints `PUBLIC`. Treat one you cannot check as private.
    - Also read the commit messages for a repository named without a pull request number, and for internal hostnames.
-   - A reference in the last unpushed commit: `git commit --amend` with the message reworded, and tell the user that you reworded it. In an older or a pushed commit: tell the user instead of rewriting history.
+   - A reference in the last unpushed commit: `git commit --amend` with it removed, and tell the user what you changed.
+   - A reference in an older unpushed commit: stop and ask the user before you push. Removing it rewrites history, which is theirs to approve.
+   - A reference in a commit that is already pushed: it is public already. Tell the user.
 5. **Write the title and the body** as described below. Put the body in a file outside the repo.
 6. **Push and create.**
 
@@ -107,7 +110,7 @@ black --check <the .py files you changed>            # not the whole tree: a few
 
 - For a change outside the v2 tree, run `ruff check` and `black --check` on the files you changed.
 - `mypy plane` is not gated, because `main` has errors of its own. If you ran it, compare its last line on your branch and on `main`, and report whether the count grew.
-- Live tests need a server: `tests/v2/integration` with `PLANE_BASE_URL`, `WORKSPACE_SLUG` and one of `PLANE_API_KEY` or `PLANE_ACCESS_TOKEN` set, and `tests/unit` for the v1 client. Without a server, list them under **Not run**. Never claim a test that you did not run.
+- Live tests need a server: `tests/v2/integration` with `PLANE_BASE_URL`, `PLANE_API_KEY` and `WORKSPACE_SLUG` set (an access token is not accepted there), and `tests/unit` for the v1 client. Without a server, list them under **Not run**. Never claim a test that you did not run.
 
 ## Common mistakes
 
