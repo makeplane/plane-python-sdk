@@ -279,17 +279,57 @@ def test_widgets_create_rejects_a_chart_type_the_api_does_not_create() -> None:
 
 
 @pytest.mark.parametrize(
-    ("chart_type", "config"),
+    ("chart_type", "widget_config"),
     [
         ("RICH_TEXT", {"content_html": "<p>Notes</p>"}),
-        ("CYCLE_BURN_DOWN_CHART", {"project_id": "p1", "cycle_id": "c1"}),
+        (
+            "CYCLE_BURN_DOWN_CHART",
+            {
+                "project_id": "11111111-1111-4111-8111-111111111111",
+                "cycle_id": "22222222-2222-4222-8222-222222222222",
+            },
+        ),
     ],
 )
-def test_widgets_create_accepts_rich_text_and_cycle_burn_down(
-    chart_type: WidgetWriteChartType, config: dict[str, str]
+@responses.activate
+def test_widgets_create_and_update_rich_text_and_cycle_burn_down(
+    dashboards: Dashboards, chart_type: WidgetWriteChartType, widget_config: dict[str, str]
 ) -> None:
-    widget = CreateWidget(name="Widget", chart_type=chart_type, chart_model="BASIC", config=config)
-    assert widget.model_dump(exclude_none=True)["chart_type"] == chart_type
+    responses.post(
+        f"{BASE}/d1/widgets/",
+        json={"id": "w1", "dashboard_id": "d1", "chart_type": chart_type, "config": widget_config},
+        status=201,
+    )
+    responses.patch(
+        f"{BASE}/d1/widgets/w1/",
+        json={"id": "w1", "dashboard_id": "d1", "chart_type": chart_type, "config": widget_config},
+    )
+
+    dashboards.widgets.create(
+        "acme",
+        "d1",
+        CreateWidget(
+            name="Widget", chart_type=chart_type, chart_model="BASIC", config=widget_config
+        ),
+    )
+    dashboards.widgets.update(
+        "acme",
+        "d1",
+        "w1",
+        UpdateWidget(chart_type=chart_type, chart_model="BASIC", config=widget_config),
+    )
+
+    assert json.loads(responses.calls[0].request.body) == {
+        "name": "Widget",
+        "chart_type": chart_type,
+        "chart_model": "BASIC",
+        "config": widget_config,
+    }
+    assert json.loads(responses.calls[1].request.body) == {
+        "chart_type": chart_type,
+        "chart_model": "BASIC",
+        "config": widget_config,
+    }
 
 
 @responses.activate
