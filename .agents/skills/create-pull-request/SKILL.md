@@ -27,11 +27,11 @@ This repo has no pull request template. The shape below is what reviewers here e
 4. **Look for private references before the first push.**
 
    ```bash
-   { git log origin/main..HEAD --format=%B; git log -p --format= origin/main..HEAD | grep '^+'; } \
+   { git log origin/main..HEAD --format=%B; git log -p --cc --format= origin/main..HEAD | grep '^+'; } \
      | grep -n -o -E '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+|github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+'
    ```
 
-   - It reads every commit's message and added lines, because a reference that one commit adds and a later one removes is still pushed.
+   - It reads every commit's message and added lines, because a reference that one commit adds and a later one removes is still pushed. `--cc` adds what a merge commit itself brought in, which `git log -p` alone leaves out.
    - Every repository it prints, other than this one, stays only if `gh repo view <owner>/<repo> --json visibility -q .visibility` prints `PUBLIC`. Treat one you cannot check as private.
    - Also read the commit messages for a repository named without a pull request number, and for internal hostnames.
    - A reference in the last unpushed commit: `git commit --amend` with it removed, and tell the user what you changed.

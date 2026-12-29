@@ -88,14 +88,18 @@ git show origin/main:pyproject.toml | grep '^version'    # must be X.Y.Z
 git log --oneline vA.B.C..origin/main                    # nothing merged that the release notes leave out
 gh release view vX.Y.Z                                    # must not exist yet
 git rev-parse origin/main                                 # the commit you checked
-[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse origin/main)" ] \
-  && gh workflow run publish.yml --ref main               # starts nothing if main moved since the fetch
-gh run list --workflow publish.yml --limit 1 --json headSha,status
+if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse origin/main)" ]; then
+  gh workflow run publish.yml --ref main                  # prints the URL of the run it started
+else
+  echo "main moved since the fetch: nothing started"
+fi
+gh run view <run-id> --json headSha,status,url            # the id is the number that ends that URL
 ```
 
 - The workflow publishes whatever is on `main` when it starts, then creates the tag and the GitHub release. Do not create either by hand.
-- If the guard starts nothing, `main` moved after the fetch: run the checks again from the top.
-- The run's `headSha` must be the commit you checked. If something merged in between, the release contains a change its notes leave out: tell the user at once.
+- "main moved": run the checks again from the top. An error from `gh workflow run` is a different failure, and nothing started then either: report the error as it is.
+- Check the run that you started, not the newest one in the list. If `gh` printed no URL, find it with `gh run list --workflow publish.yml --event workflow_dispatch --limit 3 --json databaseId,createdAt,headSha` and take the one created after your dispatch. It can take a few seconds to appear.
+- That run's `headSha` must be the commit you checked. If something merged in between, the release contains a change its notes leave out: tell the user at once.
 - If it uploaded to PyPI and then failed, do not run it again: the upload would be refused. Tell the user what state it stopped in.
 
 ## Common mistakes
