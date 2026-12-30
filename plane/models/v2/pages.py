@@ -11,6 +11,19 @@ from pydantic import BaseModel, ConfigDict
 PageAccess = Literal[0, 1]  # 0 = Public, 1 = Private
 
 
+class RemovedMarkup(BaseModel):
+    """What a page create or update removed from the `description_html` it was sent: the
+    tags and attributes that pages don't allow. The rest was saved. It does not list
+    markup that the page editor has no block for, which is dropped as well."""
+
+    model_config = ConfigDict(extra="allow")
+
+    tags: dict[str, int]
+    """Each tag that was removed, and how many times."""
+    attributes: dict[str, list[str]]
+    """Each tag that lost attributes, and the names of those attributes."""
+
+
 class Page(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -35,6 +48,9 @@ class Page(BaseModel):
     page_collection_id: str | None = None
     parent_id: str | None = None
     project_ids: list[str] | None = None
+    removed_markup: RemovedMarkup | None = None
+    """Only on the row a create or update answers with. The API adds it whatever
+    `fields=` says, and `fields=` cannot name it."""
     workspace_id: str | None = None
     sort_order: float | None = None
     view_props: dict[str, object] | None = None

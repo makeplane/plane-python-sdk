@@ -11,7 +11,7 @@ from plane.api.v2._kernel.errors import PlaneAPIError
 from plane.api.v2._kernel.transport import V2Transport
 from plane.api.v2.pages import ProjectPages, WikiPages
 from plane.config import Configuration
-from plane.models.v2.pages import CreatePage, UpdatePage
+from plane.models.v2.pages import CreatePage, RemovedMarkup, UpdatePage
 
 PROJECT_BASE = "https://api.example.com/api/v2/workspaces/acme/projects/ENG/pages"
 WORKSPACE_BASE = "https://api.example.com/api/v2/workspaces/acme/pages"
@@ -219,3 +219,51 @@ def test_page_lifecycle_posts_without_body(project_pages, workspace_pages, verb)
     assert getattr(workspace_pages, verb)("acme", "p1") is None
     assert len(responses.calls) == 2
     assert all(call.request.body is None for call in responses.calls)
+
+
+# -- removed_markup ----------------------------------------------------------------
+# A create or update answers with what the save removed from `description_html`. The
+# API adds the key whatever `?fields=` says, and refuses it as a `fields` value.
+
+REMOVED_MARKUP = {"tags": {"iframe": 1}, "attributes": {"p": ["onclick"]}}
+
+
+@responses.activate
+def test_project_pages_create_reads_removed_markup(project_pages: ProjectPages) -> None:
+    responses.post(
+        f"{PROJECT_BASE}/", json={"id": "p1", "removed_markup": REMOVED_MARKUP}, status=201
+    )
+
+    created = project_pages.create("acme", "ENG", CreatePage(name="Runbook"))
+
+    assert created.removed_markup == RemovedMarkup(**REMOVED_MARKUP)
+
+
+@responses.activate
+def test_workspace_pages_create_keeps_removed_markup_when_fields_narrows_the_row(
+    workspace_pages: WikiPages,
+) -> None:
+    responses.post(
+        f"{WORKSPACE_BASE}/", json={"id": "p1", "removed_markup": REMOVED_MARKUP}, status=201
+    )
+
+    created = workspace_pages.create("acme", CreatePage(name="Wiki Home"), fields=["id"])
+
+    assert created.removed_markup == RemovedMarkup(**REMOVED_MARKUP)
+    assert created.model_dump(mode="json", exclude_unset=True) == {
+        "id": "p1",
+        "removed_markup": REMOVED_MARKUP,
+    }
+
+
+@responses.activate
+def test_workspace_pages_update_keeps_removed_markup_when_fields_narrows_the_row(
+    workspace_pages: WikiPages,
+) -> None:
+    responses.patch(f"{WORKSPACE_BASE}/p1/", json={"id": "p1", "removed_markup": REMOVED_MARKUP})
+
+    updated = workspace_pages.update(
+        "acme", "p1", UpdatePage(description_html="<iframe></iframe>"), fields=["id"]
+    )
+
+    assert updated.removed_markup == RemovedMarkup(**REMOVED_MARKUP)

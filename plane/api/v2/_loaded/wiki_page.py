@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, ClassVar, cast
 
 from ....models.v2.pages import Page
 from .._kernel.loaded import Loaded, Owned, bind2
@@ -25,6 +25,8 @@ class LoadedWikiPage(Loaded, Page):
     """A wiki page row that is also the place its labels live."""
 
     model_config = {**Page.model_config, "arbitrary_types_allowed": True}
+
+    unselectable: ClassVar[frozenset[str]] = frozenset({"removed_markup"})
 
     if TYPE_CHECKING:
         # Type-checker-only declaration; `WikiPages._load` sets it with

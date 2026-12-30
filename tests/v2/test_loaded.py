@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 import pytest
 
 from plane.api.v2._kernel.errors import FieldNotRequested
@@ -78,6 +80,32 @@ def test_an_undeclared_field_the_caller_narrowed_away_stays_hidden() -> None:
     assert loaded._present == frozenset({"id", "name"})
     with pytest.raises(AttributeError, match="brand_new_field"):
         _ = loaded.brand_new_field
+
+
+# -- Fields that `fields=` cannot name ----------------------------------------------
+# The API adds some keys to an answer on its own and refuses them in `?fields=`: a page
+# create or update answers with `removed_markup`. A caller who passed `fields=` had no
+# way to ask for one, so narrowing must not hide it.
+
+
+class LoadedStateWithUnselectableGroup(Loaded, State):
+    unselectable: ClassVar[frozenset[str]] = frozenset({"group"})
+
+
+def test_a_field_that_fields_cannot_name_survives_the_narrowing() -> None:
+    row = State(id="1", name="Todo", group="backlog")
+    loaded = LoadedStateWithUnselectableGroup.build(row, ids=("acme",), fields=["id"])
+
+    assert loaded._present == frozenset({"id", "group"})
+    assert loaded.group == "backlog"
+
+
+def test_reading_one_the_server_did_not_send_does_not_say_to_request_it() -> None:
+    row = State(id="1", name="Todo")
+    loaded = LoadedStateWithUnselectableGroup.build(row, ids=("acme",), fields=["id"])
+
+    with pytest.raises(FieldNotRequested, match="`fields=` cannot ask for it"):
+        _ = loaded.group
 
 
 def test_a_name_that_is_neither_a_field_nor_an_extra_is_still_an_attribute_error() -> None:

@@ -415,6 +415,26 @@ row = client.v2.workspaces.projects.list("acme").data[0]
 row.description  # raises FieldNotRequested if the list route omitted it
 ```
 
+One kind of field is exempt: a field the API adds to an answer on its own and
+refuses in `?fields=`. A page create or update answers with `removed_markup`, the
+tags and attributes that pages don't allow and that the save removed from your
+`description_html`. It is on the row whatever `fields=` says:
+
+```python
+page = client.v2.workspaces.wiki.pages.update(
+    "acme", page_id, UpdatePage(description_html=html), fields=["id"]
+)
+removed = page.removed_markup
+if removed is not None:
+    removed.tags        # {"iframe": 1}: each removed tag, and how many times
+    removed.attributes  # {"p": ["onclick"]}: each tag that lost attributes
+```
+
+It does not list markup that the page editor has no block for, which is dropped as
+well. A row from `retrieve` or `list` does not carry it, and neither does an answer
+from a server that does not send it yet: reading it then raises `FieldNotRequested`
+on a Loaded row (a wiki page) and is `None` on a plain `Page` (a project page).
+
 ### Typing is not decorative
 
 Field names, `order_by` values and filter keyword names are all generated
