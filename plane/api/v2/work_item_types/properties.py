@@ -128,7 +128,10 @@ class WorkItemTypeProperties(
         *,
         remove: Sequence[str] = (),
     ) -> WorkItemPropertyAttachResult:
-        """Add or remove property definitions atomically and return the changed IDs."""
+        """Add or remove property definitions atomically and return the changed IDs.
+
+        Needs a Plane release later than v4.1.4, whose property-link route takes a
+        different request body."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,
@@ -237,7 +240,10 @@ class WorkspaceWorkItemTypeProperties(
         *,
         remove: Sequence[str] = (),
     ) -> WorkItemPropertyAttachResult:
-        """Add or remove property definitions atomically and return the changed IDs."""
+        """Add or remove property definitions atomically and return the changed IDs.
+
+        Needs a Plane release later than v4.1.4, whose property-link route takes a
+        different request body."""
         return self._custom_action(
             "link",
             model=WorkItemPropertyAttachResult,

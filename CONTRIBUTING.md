@@ -57,7 +57,10 @@ export WORKSPACE_SLUG="your-workspace"
   only.
 - The agent run tests also need `AGENT_SLUG`, the slug of an agent app installed in the workspace. The v2 tests
   that act as the agent need `AGENT_BOT_TOKEN` too.
-- `tests/scripts` holds longer end-to-end scripts that pytest leaves out by default. Run them with
+- `tests/scripts` holds longer end-to-end scripts. They are programs, not pytest tests, so run one directly:
+  `python tests/scripts/test_work_items.py`.
+  [tests/scripts/TEST_SCRIPT_USAGE.md](tests/scripts/TEST_SCRIPT_USAGE.md) lists them. The one pytest file
+  there, `test_generate_v2_constants.py`, tests the constants generator offline:
   `pytest tests/scripts/ --override-ini="addopts="`.
 
 Use a workspace you can afford to lose: these suites create and delete real data. Never commit a key.
