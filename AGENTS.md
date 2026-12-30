@@ -37,7 +37,9 @@ pytest tests/unit/
 pytest tests/unit/test_projects.py
 pytest tests/unit/test_projects.py::TestProjectsAPICRUD::test_create_project
 
-# Integration/script tests (excluded by default via addopts)
+# tests/scripts is excluded by default via addopts. This runs its one pytest file, the
+# offline tests of the constants generator. The other files there are programs that call
+# a live API: python tests/scripts/test_work_items.py (tests/scripts/TEST_SCRIPT_USAGE.md)
 pytest tests/scripts/ --override-ini="addopts="
 
 # Formatting & linting. CI lints the v2 scope below. Outside it the tree has older ruff
