@@ -63,8 +63,8 @@ The commands need the dev environment: in a virtualenv, `pip install -e . && pip
    - `tests/v2/integration/test_<resource>.py`: the live test. Copy `tests/v2/integration/test_stickies.py` for plain CRUD, or `test_page_labels.py` for a bridge. When the server lacks the feature (it answers 402), call `skip_absent_capability` from `._guard`, never `pytest.skip`.
 
 8. **Docs.**
-   - `README.md`: the list under "What else is wired", and a short example if the resource is new.
-   - `AGENTS.md` and `README.md` state counts in prose. Recount each one that your change moves; do not add one to a number that may already be wrong.
+   - `README.md` is installation and setup only, so a new resource does not change it. The user guides are published on developers.plane.so, and their source is not in this repo: say in the pull request what they need to add.
+   - `AGENTS.md` states counts in prose. Recount each one that your change moves; do not add one to a number that may already be wrong.
 
      ```bash
      # resource classes, then navigable classes
