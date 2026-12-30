@@ -23,6 +23,11 @@ R = TypeVar("R")
 class Loaded:
     """Mixin over a pydantic row: absent fields raise instead of reading as `None`."""
 
+    unselectable: ClassVar[frozenset[str]] = frozenset()
+    """Fields the API adds to an answer on its own and refuses in `?fields=`, such as
+    the `removed_markup` of a page create or update. The caller had no way to ask for
+    one, so `fields=` does not hide one the server sent."""
+
     _ids: tuple[Any, ...]
     _id_names: tuple[str, ...]
     _present: frozenset[str]
@@ -54,7 +59,9 @@ class Loaded:
             # Expansions are additive to the sparse field selection.
             if "all" not in requested:
                 expanded = expand.split(",") if isinstance(expand, str) else (expand or ())
-                returned &= requested | {name.strip() for name in expanded} | {"id"}
+                returned &= (
+                    requested | {name.strip() for name in expanded} | {"id"} | cls.unselectable
+                )
         # Read values straight off `row` rather than `row.model_dump()`: a dump
         # recursively flattens nested models (e.g. `Estimate.points:
         # list[EstimatePoint]`) into plain dicts, and `model_construct` below does
@@ -85,6 +92,11 @@ class Loaded:
             if name.startswith("_"):
                 raise AttributeError(name)
             if name in type(self).model_fields:
+                if name in type(self).unselectable:
+                    raise FieldNotRequested(
+                        f"{type(self).__name__}.{name} is not on this row: the API adds "
+                        f"it to some answers on its own, and `fields=` cannot ask for it."
+                    )
                 present = object.__getattribute__(self, "_present")
                 raise FieldNotRequested(
                     f"{type(self).__name__}.{name} is not available on this row: the "

@@ -213,6 +213,7 @@ from .pages import (
     Page,
     PageAccess,
     PageLabel,
+    RemovedMarkup,
     UpdatePage,
     UpdatePageLabel,
 )
@@ -523,6 +524,7 @@ __all__ = [
     "PageLabel",
     "CreatePageLabel",
     "UpdatePageLabel",
+    "RemovedMarkup",
     "PermissionScheme",
     "PrincipalKind",
     "Priority",

@@ -199,7 +199,11 @@ PlaneClient
     `None` — a `None` you get back is a real null. **Presence is computed from the
     response** (`row.model_fields_set`), narrowed by `fields=` when the caller passed
     one — never from the request alone, because the API defers fields on collection
-    reads even when no `fields=` is in play. `Owned(resource, ids, names)` is the
+    reads even when no `fields=` is in play. The narrowing leaves out a row type's
+    `unselectable` set: fields the API adds to an answer on its own and refuses in
+    `?fields=`, which the caller had no way to ask for (`LoadedWikiPage.unselectable`
+    names `removed_markup`, which a page create or update answers with).
+    `Owned(resource, ids, names)` is the
     other half: it prepends a parent's already-bound ids ahead of a child method's own
     arguments, and raises `TypeError` up front if the child's leading parameters
     aren't ordered the way `names` expects, rather than silently sending values into
