@@ -20,6 +20,7 @@ from plane.models.v2.dashboards import (
     UpdateDashboard,
     UpdateWidget,
     Widget,
+    WidgetWriteChartType,
 )
 
 BASE = "https://api.example.com/api/v2/workspaces/acme/dashboards"
@@ -270,7 +271,65 @@ def test_widgets_create_sends_the_body(dashboards: Dashboards) -> None:
 
 def test_widgets_create_rejects_a_chart_type_the_api_does_not_create() -> None:
     with pytest.raises(ValueError):
-        CreateWidget(name="Notes", chart_type="RICH_TEXT", chart_model="BASIC")  # type: ignore[arg-type]
+        CreateWidget(
+            name="Created vs resolved",
+            chart_type="WORK_ITEMS_CREATED_VS_RESOLVED",  # type: ignore[arg-type]
+            chart_model="BASIC",
+        )
+
+
+@pytest.mark.parametrize(
+    ("chart_type", "widget_config"),
+    [
+        ("RICH_TEXT", {"content_html": "<p>Notes</p>"}),
+        (
+            "CYCLE_BURN_DOWN_CHART",
+            {
+                "project_id": "11111111-1111-4111-8111-111111111111",
+                "cycle_id": "22222222-2222-4222-8222-222222222222",
+            },
+        ),
+    ],
+)
+@responses.activate
+def test_widgets_create_and_update_rich_text_and_cycle_burn_down(
+    dashboards: Dashboards, chart_type: WidgetWriteChartType, widget_config: dict[str, str]
+) -> None:
+    responses.post(
+        f"{BASE}/d1/widgets/",
+        json={"id": "w1", "dashboard_id": "d1", "chart_type": chart_type, "config": widget_config},
+        status=201,
+    )
+    responses.patch(
+        f"{BASE}/d1/widgets/w1/",
+        json={"id": "w1", "dashboard_id": "d1", "chart_type": chart_type, "config": widget_config},
+    )
+
+    dashboards.widgets.create(
+        "acme",
+        "d1",
+        CreateWidget(
+            name="Widget", chart_type=chart_type, chart_model="BASIC", config=widget_config
+        ),
+    )
+    dashboards.widgets.update(
+        "acme",
+        "d1",
+        "w1",
+        UpdateWidget(chart_type=chart_type, chart_model="BASIC", config=widget_config),
+    )
+
+    assert json.loads(responses.calls[0].request.body) == {
+        "name": "Widget",
+        "chart_type": chart_type,
+        "chart_model": "BASIC",
+        "config": widget_config,
+    }
+    assert json.loads(responses.calls[1].request.body) == {
+        "chart_type": chart_type,
+        "chart_model": "BASIC",
+        "config": widget_config,
+    }
 
 
 @responses.activate
