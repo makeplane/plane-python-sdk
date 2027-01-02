@@ -1,5 +1,6 @@
 """RFC 9457 problem+json errors for api_v2."""
 
+from functools import partial
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -43,6 +44,22 @@ class PlaneAPIError(PlaneError):
         self.title = title
         self.errors = errors
         self.response = response
+
+    def __reduce__(self) -> tuple:
+        # The constructor is keyword-only, so `PlaneError.__reduce__`'s positional
+        # arguments would fail to rebuild this in `pickle.loads` or `copy.copy`.
+        rebuild = partial(
+            type(self),
+            status=self.status,
+            type=self.type,
+            code=self.code,
+            detail=self.detail,
+            title=self.title,
+            errors=self.errors,
+            response=self.response,
+        )
+        # The state is what `copy.deepcopy` copies; the partial's arguments stay shared.
+        return (rebuild, (), self.__dict__)
 
     @classmethod
     def from_payload(cls, status: int, payload: Any) -> "PlaneAPIError":
