@@ -58,7 +58,8 @@ class PlaneAPIError(PlaneError):
             errors=self.errors,
             response=self.response,
         )
-        return (rebuild, ())
+        # The state is what `copy.deepcopy` copies; the partial's arguments stay shared.
+        return (rebuild, (), self.__dict__)
 
     @classmethod
     def from_payload(cls, status: int, payload: Any) -> "PlaneAPIError":

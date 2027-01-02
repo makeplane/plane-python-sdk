@@ -91,3 +91,18 @@ def test_plane_api_error_survives_pickling_and_copying(clone) -> None:
     assert type(copied) is PlaneAPIError
     assert str(copied) == str(err)
     assert vars(copied) == vars(err)
+
+
+def test_a_deep_copy_of_plane_api_error_shares_nothing_and_keeps_added_attributes() -> None:
+    err = PlaneAPIError.from_payload(
+        400, {"detail": "bad", "errors": [{"field": "name", "message": "required"}]}
+    )
+    err.request_id = "abc"
+
+    copied = copy.deepcopy(err)
+    copied.errors[0].message = "changed"
+    copied.response["detail"] = "changed"
+
+    assert err.errors[0].message == "required"
+    assert err.response["detail"] == "bad"
+    assert copied.request_id == "abc"
